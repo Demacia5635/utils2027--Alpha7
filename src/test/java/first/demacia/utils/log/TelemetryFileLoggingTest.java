@@ -50,8 +50,8 @@ class TelemetryFileLoggingTest {
   }
 
   @Test
-  void telemetryValueStillReachesNetworkTables() {
-    try (DoubleSubscriber dashboard = inst.getDoubleTopic("/Telemetry/motors/arm/Voltage").subscribe(0)) {
+  void telemetryValueReachesNetworkTablesUnderLog() {
+    try (DoubleSubscriber dashboard = inst.getDoubleTopic("/Log/motors/arm/Voltage").subscribe(0)) {
       TelemetryFileLogging.install(inst, log);
 
       Telemetry.log("motors/arm/Voltage", 3.5);

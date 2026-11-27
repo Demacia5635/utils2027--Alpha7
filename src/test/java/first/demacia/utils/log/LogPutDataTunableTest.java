@@ -12,12 +12,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.hardware.hal.HAL;
-import org.wpilib.networktables.BooleanSubscriber;
-import org.wpilib.networktables.FloatSubscriber;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.tunable.MockTunableBackend;
 import org.wpilib.tunable.TunableRegistry;
 import org.wpilib.util.function.BooleanConsumer;
+
+import first.demacia.utils.log.Log.LogLevel;
 
 class LogPutDataTunableTest {
   private static MockTunableBackend backend;
@@ -25,8 +25,10 @@ class LogPutDataTunableTest {
   @BeforeAll
   static void setUp() {
     HAL.initialize();
+    // Load Log first: it registers the NetworkTables backend, which the mock then overrides
+    Log.clearEntries();
     backend = new MockTunableBackend();
-    TunableRegistry.registerBackend("/", backend);
+    TunableRegistry.registerBackend("/test/putData", backend);
   }
 
   /** Simulates an edit made on the dashboard. */
@@ -45,25 +47,25 @@ class LogPutDataTunableTest {
     CommandScheduler.getInstance().run();
   }
 
-  private static FloatSubscriber logFloat(String name) {
-    return NetworkTableInstance.getDefault().getTable("Log").getFloatTopic(name).subscribe(Float.NaN);
-  }
-
-  private static BooleanSubscriber logBoolean(String name) {
-    return NetworkTableInstance.getDefault().getTable("Log").getBooleanTopic(name).subscribe(false);
+  /**
+   * Whether Log published a value to the dashboard itself. The Tunables go to the mock backend,
+   * so any /Log topic would be a second copy of the same value.
+   */
+  private static boolean onDashboard(String name) {
+    return NetworkTableInstance.getDefault().getTopic("/Log/" + name).exists();
   }
 
   // ---- double ----
 
   @Test
-  void doubleValueIsLogged() {
+  void doubleValueIsLoggedToFileOnly() {
     String name = "test/putData/double logged";
     double[] value = {1.5};
-    try (FloatSubscriber log = logFloat(name)) {
-      Log.putData(name, () -> value[0], v -> value[0] = v);
-      runLoop();
-      assertEquals(1.5f, log.get(), 1e-6);
-    }
+    LogEntry<Double> entry = Log.putData(name, () -> value[0], v -> value[0] = v);
+    runLoop();
+    assertEquals(LogLevel.LOG_ONLY, entry.getLogLevel());
+    assertEquals(1.5f, entry.getData().getFloat(), 1e-6);
+    assertFalse(onDashboard(name));
   }
 
   @Test
@@ -87,12 +89,10 @@ class LogPutDataTunableTest {
   void doubleDashboardEditIsLogged() {
     String name = "test/putData/double edit logged";
     double[] value = {0};
-    try (FloatSubscriber log = logFloat(name)) {
-      Log.putData(name, () -> value[0], v -> value[0] = v);
-      editDouble(name, 7.0);
-      runLoop();
-      assertEquals(7.0f, log.get(), 1e-6);
-    }
+    LogEntry<Double> entry = Log.putData(name, () -> value[0], v -> value[0] = v);
+    editDouble(name, 7.0);
+    runLoop();
+    assertEquals(7.0f, entry.getData().getFloat(), 1e-6);
   }
 
   @Test
@@ -112,14 +112,14 @@ class LogPutDataTunableTest {
   // ---- boolean ----
 
   @Test
-  void booleanValueIsLogged() {
+  void booleanValueIsLoggedToFileOnly() {
     String name = "test/putData/boolean logged";
     boolean[] flag = {true};
-    try (BooleanSubscriber log = logBoolean(name)) {
-      Log.putData(name, () -> flag[0], v -> flag[0] = v);
-      runLoop();
-      assertTrue(log.get());
-    }
+    LogEntry<Boolean> entry = Log.putData(name, () -> flag[0], v -> flag[0] = v);
+    runLoop();
+    assertEquals(LogLevel.LOG_ONLY, entry.getLogLevel());
+    assertTrue(entry.getData().getBoolean());
+    assertFalse(onDashboard(name));
   }
 
   @Test
@@ -177,19 +177,16 @@ class LogPutDataTunableTest {
   }
 
   @Test
-  void groupValuesAreLogged() {
+  void groupValuesAreNotPublishedTwice() {
     String name = "test/putData/group logged";
     double[] kP = {0.5};
     boolean[] enabled = {true};
-    try (FloatSubscriber kPLog = logFloat(name + "/kP");
-        BooleanSubscriber enabledLog = logBoolean(name + "/enabled")) {
-      Log.putData(name, "PID", builder -> builder
-          .addDoubleProperty("kP", () -> kP[0], v -> kP[0] = v)
-          .addBooleanProperty("enabled", () -> enabled[0], v -> enabled[0] = v));
-      runLoop();
+    Log.putData(name, "PID", builder -> builder
+        .addDoubleProperty("kP", () -> kP[0], v -> kP[0] = v)
+        .addBooleanProperty("enabled", () -> enabled[0], v -> enabled[0] = v));
+    runLoop();
 
-      assertEquals(0.5f, kPLog.get(), 1e-6);
-      assertTrue(enabledLog.get());
-    }
+    assertFalse(onDashboard(name + "/kP"));
+    assertFalse(onDashboard(name + "/enabled"));
   }
 }

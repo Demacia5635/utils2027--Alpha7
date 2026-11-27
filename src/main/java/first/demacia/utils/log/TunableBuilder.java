@@ -4,7 +4,6 @@ import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
-import java.util.function.Supplier;
 
 import org.wpilib.command2.Command;
 import org.wpilib.tunable.TunableTable;
@@ -15,8 +14,8 @@ import org.wpilib.util.function.BooleanConsumer;
  * {@link Log#putData(String, String, java.util.function.Consumer)}.
  * <p>
  * The 2027 replacement for the 2026 {@code SendableBuilder} used in {@code initSendable}:
- * every property is published as a dashboard-editable Tunable and its getter is also
- * logged with {@link Log#putData(String, Supplier)}.
+ * every property is published once, as a dashboard-editable Tunable, and its getter is
+ * written to the log file only.
  * </p>
  */
 public final class TunableBuilder {
@@ -42,7 +41,7 @@ public final class TunableBuilder {
     Objects.requireNonNull(setter, "setter");
     table.publishDouble(name, getter, setter);
     if (logValues) {
-      Log.putData(path + "/" + name, (Supplier<Double>) getter::getAsDouble);
+      Log.putDataToFile(path + "/" + name, getter::getAsDouble);
     }
     return this;
   }
@@ -59,7 +58,7 @@ public final class TunableBuilder {
     Objects.requireNonNull(setter, "setter");
     table.publishBoolean(name, getter, setter);
     if (logValues) {
-      Log.putData(path + "/" + name, (Supplier<Boolean>) getter::getAsBoolean);
+      Log.putDataToFile(path + "/" + name, getter::getAsBoolean);
     }
     return this;
   }

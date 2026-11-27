@@ -11,7 +11,6 @@ import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.tunable.ComplexTunable;
 import org.wpilib.tunable.Selectable;
 import org.wpilib.tunable.TunableTable;
-import org.wpilib.tunable.Tunables;
 
 import first.demacia.utils.Data;
 import first.demacia.utils.elastic.ElasticGenerator;
@@ -61,7 +60,7 @@ public abstract class BaseMotor implements MotorInterface {
     addLog();
     setName(name);
     Log.publishTelemetry("motors/" + name, this);
-    Tunables.getTable("motors/" + name).publishDouble("test Value", this::getTestValue, this::setTestValue);
+    Log.putData("motors/" + name + "/test Value", this::getTestValue, this::setTestValue);
     Log.log(name + " motor initialized");
     ElasticGenerator.getInstance().registerMotor(this);
     Sysid.registerMotor(this);
@@ -120,7 +119,7 @@ public abstract class BaseMotor implements MotorInterface {
     Log.putData("motors/" + name + "/current value", this::getCurrentValue);
     Log.putData("motors/" + name + "/is Connected", this::isConnected);
 
-    Tunables.publish("motors/" + getName() + "/test value command",
+    Log.putData("motors/" + getName() + "/test value command",
         new RunCommand(() -> applyControlModeValue(valueControlMode, testValue))
             .finallyDo(interrupted -> stop()));
 
@@ -131,7 +130,7 @@ public abstract class BaseMotor implements MotorInterface {
       valueControlModeChooser.add(mode.name(), mode);
     }
     valueControlModeChooser.onChange(mode -> this.valueControlMode = mode);
-    Tunables.publish("motors/" + getName() + "/Value Control Mode Chooser", valueControlModeChooser);
+    Log.putData("motors/" + getName() + "/Value Control Mode Chooser", valueControlModeChooser);
 
     configPidFf(0);
     configMotionMagic();
@@ -400,7 +399,7 @@ public abstract class BaseMotor implements MotorInterface {
       applyPidFfConfigs(slot);
     }).ignoringDisable(true);
 
-    Tunables.publish("motors/" + getName() + "/PID+FF config slot " + slot, new ComplexTunable() {
+    Log.putData("motors/" + getName() + "/PID+FF config slot " + slot, new ComplexTunable() {
       @Override
       public String getTunableType() {
         return "PID+FF Config";
@@ -444,7 +443,7 @@ public abstract class BaseMotor implements MotorInterface {
   private void configMotionMagic() {
     Command configMotionMagicCmd = new InstantCommand(this::applyMotionMagicConfigs).ignoringDisable(true);
 
-    Tunables.publish("motors/" + getName() + "/Motion Magic Config", new ComplexTunable() {
+    Log.putData("motors/" + getName() + "/Motion Magic Config", new ComplexTunable() {
       @Override
       public String getTunableType() {
         return "Motion Magic Config";

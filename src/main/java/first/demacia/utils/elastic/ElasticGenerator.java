@@ -7,10 +7,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import org.wpilib.net.WebServer;
-import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.system.Filesystem;
-import org.wpilib.telemetry.Telemetry;
-import org.wpilib.tunable.Tunables;
 import org.wpilib.util.Pair;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.framework.RobotBase;
@@ -28,10 +25,8 @@ public class ElasticGenerator {
 
     private static final String pathOnRobot = "/home/lvuser/elastic_layouts";
 
-    /** NetworkTables root of values published with the 2027 Telemetry API (read-only). */
-    private static final String TELEMETRY = "/Telemetry/";
-    /** NetworkTables root of values published with the 2027 Tunables API (editable, commands, choosers). */
-    private static final String TUNABLES = "/Tunables/";
+    /** NetworkTables root of every value on the dashboard: Log entries, Telemetry and Tunables. */
+    private static final String LOG = Log.NT_ROOT + "/";
 
     private static final int MAX_COLS = 10;
     private static final int MAX_ROWS = 4;
@@ -45,8 +40,12 @@ public class ElasticGenerator {
 
     private Cancoder[] chassisCancoders = new Cancoder[4];
 
+    /** Result of the last layout save, shown on the dashboard */
+    private String status = "";
+
     private ElasticGenerator() {
-        Tunables.publish("elastic/Generate Layout", new InstantCommand(this::generateAndPublishLayout).ignoringDisable(true));
+        Log.putData("elastic/Generate Layout", new InstantCommand(this::generateAndPublishLayout).ignoringDisable(true));
+        Log.putData("elastic/Status", () -> status);
         
         File dir;
         if (RobotBase.isSimulation()) {
@@ -140,11 +139,11 @@ public class ElasticGenerator {
                 StandardOpenOption.WRITE
             );
             
-           Telemetry.log("elastic/Status", "Saved at: " + file.getAbsolutePath());
+            status = "Saved at: " + file.getAbsolutePath();
             Log.log("Elastic layout saved successfully at: " + file.getAbsolutePath());  
         } catch (IOException e) {
             Log.log("Failed to save Elastic layout: " + e.getMessage());
-           Telemetry.log("elastic/Status", "Failed to save: " + e.getMessage());
+            status = "Failed to save: " + e.getMessage();
         }
     }
 
@@ -171,10 +170,9 @@ public class ElasticGenerator {
 
             while (motorIndex < allMotors.size() && row < MAX_ROWS) {
                 MotorInterface motor = allMotors.get(motorIndex);
-                String motorPath = TUNABLES + "motors/" + motor.getName();
-                String logManagerMotorPath = "/Log/motors/" + motor.getName();
+                String motorPath = LOG + "motors/" + motor.getName();
                 
-                widgets.add(createWidget("Boolean Box", motor.getName(), col, row, 1, 1, logManagerMotorPath + "/is Connected", "\"data_type\": \"boolean\""));
+                widgets.add(createWidget("Boolean Box", motor.getName(), col, row, 1, 1, motorPath + "/is Connected", "\"data_type\": \"boolean\""));
                 col++;
                 widgets.add(createWidget("ComboBox Chooser", "Value Control", col, row, 1, 1, motorPath + "/Value Control Mode Chooser", ""));
                 col++;
@@ -184,7 +182,7 @@ public class ElasticGenerator {
                 col += 2;
                 widgets.add(createWidget("Command", "Run", col, row, 1, 1, motorPath + "/test value command", "\"show_type\": true"));
                 col++;
-                widgets.add(createWidget("Text Display", "Current Values", col, row, 1, 1, logManagerMotorPath + "/current value", "\"data_type\": \"double\", \"show_submit_button\": true"));
+                widgets.add(createWidget("Text Display", "Current Values", col, row, 1, 1, motorPath + "/current value", "\"data_type\": \"double\", \"show_submit_button\": true"));
                 col++;
 
                 if (col > MAX_COLS - MOTOR_WIDTH) { 
@@ -196,9 +194,9 @@ public class ElasticGenerator {
 
             while (sensorIndex < allSensors.size() && row < MAX_ROWS) {
                 SensorInterface sensor = allSensors.get(sensorIndex);
-                String sensorTopic = TELEMETRY + "sensors/" + sensor.getName() + "/is Connected";
+                String sensorTopic = LOG + "sensors/" + sensor.getName() + "/is Connected";
                 
-                if (NetworkTableInstance.getDefault().getTable("Telemetry").getSubTable("sensors").getSubTable(sensor.getName()).containsKey("is Connected")) {
+                if (Log.table.getSubTable("sensors").getSubTable(sensor.getName()).containsKey("is Connected")) {
                     widgets.add(createWidget("Boolean Box", sensor.getName(), col, row, 1, 1, sensorTopic, "\"data_type\": \"boolean\""));
                     col++;
                 }
@@ -233,48 +231,48 @@ public class ElasticGenerator {
         sb.append("      \"name\": \"Chassis\",\n");
         sb.append("      \"grid_layout\": {\n        \"layouts\": [],\n        \"containers\": [\n");
         
-        sb.append(createWidget("Field", "Field", 0, 0, 2, 4, TUNABLES + "chassis/field", "\"field_rotation\": 90.0"));
+        sb.append(createWidget("Field", "Field", 0, 0, 2, 4, LOG + "chassis/field", "\"field_rotation\": 90.0"));
         
         String gyroName = Chassis.getInstance().gyro.getName();
         if (Chassis.getInstance().gyro != null) {
             sb.append(",\n");
-            sb.append(createWidget("Large Text Display", gyroName, 2, 0, 2, 2, TELEMETRY + "sensors/" + gyroName + "/yaw Degree", "\"data_type\": \"double\""));
+            sb.append(createWidget("Large Text Display", gyroName, 2, 0, 2, 2, LOG + "sensors/" + gyroName + "/yaw Degree", "\"data_type\": \"double\""));
         }
 
         sb.append(",\n");
-        sb.append(createWidget("Toggle Button", "Reset Gyro", 4, 0, 2, 1, TUNABLES + "chassis/reset gyro", "\"data_type\": \"boolean\""));
+        sb.append(createWidget("Toggle Button", "Reset Gyro", 4, 0, 2, 1, LOG + "chassis/reset gyro", "\"data_type\": \"boolean\""));
         sb.append(",\n");
-        sb.append(createWidget("Toggle Button", "Reset 180", 4, 1, 2, 1, TUNABLES + "chassis/reset gyro 180", "\"data_type\": \"boolean\""));
+        sb.append(createWidget("Toggle Button", "Reset 180", 4, 1, 2, 1, LOG + "chassis/reset gyro 180", "\"data_type\": \"boolean\""));
 
         sb.append(",\n");
-        sb.append(createWidget("Command", "Reset Odometry", 8, 0, 2, 1, TUNABLES + "chassis/reset odmetry", "\"show_type\": true"));
+        sb.append(createWidget("Command", "Reset Odometry", 8, 0, 2, 1, LOG + "chassis/reset odmetry", "\"show_type\": true"));
 
         chassisCancoders = Chassis.getInstance().getCancoders();
         if (chassisCancoders != null) {
             for (Cancoder cancoder : chassisCancoders) {
                 if (cancoder.getName().contains("Front Left") || cancoder.getName().contains("FrontLeft") || cancoder.getName().contains("FL")) {
                     sb.append(",\n");
-                    sb.append(createWidget("Text Display", "Front Left Abs", 2, 2, 1, 1, TELEMETRY + "sensors/" + chassisCancoders[0].getName() + "/Abs Position", "\"data_type\": \"double\""));
+                    sb.append(createWidget("Text Display", "Front Left Abs", 2, 2, 1, 1, LOG + "sensors/" + chassisCancoders[0].getName() + "/Abs Position", "\"data_type\": \"double\""));
                 }
                 if (cancoder.getName().contains("Front Right") || cancoder.getName().contains("FrontRight") || cancoder.getName().contains("FR")) {
                     sb.append(",\n");
-                    sb.append(createWidget("Text Display", "Front Right Abs", 3, 2, 1, 1, TELEMETRY + "sensors/" + chassisCancoders[1].getName() + "/Abs Position", "\"data_type\": \"double\""));
+                    sb.append(createWidget("Text Display", "Front Right Abs", 3, 2, 1, 1, LOG + "sensors/" + chassisCancoders[1].getName() + "/Abs Position", "\"data_type\": \"double\""));
                 }
                 if (cancoder.getName().contains("Back Left") || cancoder.getName().contains("BackLeft") || cancoder.getName().contains("BL")) {
                     sb.append(",\n");
-                    sb.append(createWidget("Text Display", "Back Left Abs", 2, 3, 1, 1, TELEMETRY + "sensors/" + chassisCancoders[2].getName() + "/Abs Position", "\"data_type\": \"double\""));
+                    sb.append(createWidget("Text Display", "Back Left Abs", 2, 3, 1, 1, LOG + "sensors/" + chassisCancoders[2].getName() + "/Abs Position", "\"data_type\": \"double\""));
                 }
                 if (cancoder.getName().contains("Back Right") || cancoder.getName().contains("BackRight") || cancoder.getName().contains("BR")) {
                     sb.append(",\n");
-                    sb.append(createWidget("Text Display", "Back Right Abs", 3, 3, 1, 1, TELEMETRY + "sensors/" + chassisCancoders[3].getName() + "/Abs Position", "\"data_type\": \"double\""));
+                    sb.append(createWidget("Text Display", "Back Right Abs", 3, 3, 1, 1, LOG + "sensors/" + chassisCancoders[3].getName() + "/Abs Position", "\"data_type\": \"double\""));
                 }
             }
         }
 
         sb.append(",\n");
-        sb.append(createWidget("Toggle Button", "Coast Chassis", 4, 2, 2, 1, TUNABLES + "chassis/set coast", "\"data_type\": \"boolean\""));
+        sb.append(createWidget("Toggle Button", "Coast Chassis", 4, 2, 2, 1, LOG + "chassis/set coast", "\"data_type\": \"boolean\""));
         sb.append(",\n");
-        sb.append(createWidget("Toggle Button", "Brake Chassis", 4, 3, 2, 1, TUNABLES + "chassis/set brake", "\"data_type\": \"boolean\""));
+        sb.append(createWidget("Toggle Button", "Brake Chassis", 4, 3, 2, 1, LOG + "chassis/set brake", "\"data_type\": \"boolean\""));
 
         sb.append("\n        ]\n      }\n    }");
         return sb.toString();
@@ -292,10 +290,10 @@ public class ElasticGenerator {
     
         List<String> visionWidgets = new ArrayList<>();
     
-        visionWidgets.add(createWidget("Field", "Quest Robot Field", 0, 0, 2, 3, TUNABLES + "quest/Quest Robot Field", "\"field_rotation\": 90.0"));
-        visionWidgets.add(createWidget("Command", "Reset Quest Pose", 0, 3, 2, 1, TUNABLES + "quest/Reset Quest Pose", "\"show_type\": true"));
-        visionWidgets.add(createWidget("Boolean Box", "is quest connected", 0, 4, 1, 1, "/Log/quest/is connected", "\"data_type\": \"boolean\""));
-        visionWidgets.add(createWidget("Boolean Box", "is quest working", 1, 4, 1, 1, "/Log/quest/is working", "\"data_type\": \"boolean\""));
+        visionWidgets.add(createWidget("Field", "Quest Robot Field", 0, 0, 2, 3, LOG + "quest/Quest Robot Field", "\"field_rotation\": 90.0"));
+        visionWidgets.add(createWidget("Command", "Reset Quest Pose", 0, 3, 2, 1, LOG + "quest/Reset Quest Pose", "\"show_type\": true"));
+        visionWidgets.add(createWidget("Boolean Box", "is quest connected", 0, 4, 1, 1, LOG + "quest/is connected", "\"data_type\": \"boolean\""));
+        visionWidgets.add(createWidget("Boolean Box", "is quest working", 1, 4, 1, 1, LOG + "quest/is working", "\"data_type\": \"boolean\""));
 
         sb.append(String.join(",\n", visionWidgets));
     
@@ -330,7 +328,7 @@ public class ElasticGenerator {
     
             while (tagIndex < allTags.size() && col < MAX_COLS) {
                 Camera tag = allTags.get(tagIndex);
-                String tagPath = TUNABLES + "tags/" + tag.getName();
+                String tagPath = LOG + "tags/" + tag.getName();
     
                 widgets.add(createWidget("Field", tag.getName() + " Field", col, 0, 2, 3, tagPath + "/field-tag " + tag.getName(), "\"field_rotation\": 90.0"));
                 widgets.add(createWidget("Boolean Box", "See " + tag.getName(), col, 3, 1, 1, tagPath + "/" + tag.getName() + " see tag", "\"data_type\": \"boolean\""));
@@ -381,7 +379,7 @@ public class ElasticGenerator {
             while (motorIndex < allMotors.size() && col < MAX_COLS) {
                 MotorInterface motor = allMotors.get(motorIndex);
                 
-                String motorPath = TUNABLES + "motors/" + motor.getName();
+                String motorPath = LOG + "motors/" + motor.getName();
                 
                 StringBuilder listLayout = new StringBuilder();
                 double xPos = col * 128.0;
@@ -416,7 +414,7 @@ public class ElasticGenerator {
                     listLayout.append("                \"height\": 128.0,\n");
                     listLayout.append("                \"type\": \"Command\",\n");
                     listLayout.append("                \"properties\": {\n");
-                    listLayout.append("                  \"topic\": \"").append(TUNABLES).append(commandName).append("\",\n"); 
+                    listLayout.append("                  \"topic\": \"").append(LOG).append(commandName).append("\",\n"); 
                     listLayout.append("                  \"show_type\": true,\n");
                     listLayout.append("                  \"maximize_button_space\": false\n");
                     listLayout.append("                }\n");
@@ -492,7 +490,7 @@ public class ElasticGenerator {
             if (allMotors.isEmpty()) {
                 containers.add(createWidget("Text Display", "Status", 0, 0, 4, 1, "", "\"data_type\": \"string\""));
             } else {
-                containers.add(createWidget("Toggle Button", "sysid Command", 0, 0, 2, 1, TUNABLES + "sysID/sysidCommand", "\"data_type\": \"boolean\""));
+                containers.add(createWidget("Toggle Button", "sysid Command", 0, 0, 2, 1, LOG + "sysID/sysidCommand", "\"data_type\": \"boolean\""));
             }
 
             sb.append(String.join(",\n", containers));
@@ -517,8 +515,8 @@ public class ElasticGenerator {
             BaseMechanism mech = mechanisms.get(i);
             
             int tabIndex = 1;
-            String mechPath = TELEMETRY + mech.getName();
-            String mechTunablePath = TUNABLES + mech.getName();
+            String mechPath = LOG + mech.getName();
+            String mechTunablePath = LOG + mech.getName();
             int motorIndex = 0;
             int sensorIndex = 0;
             boolean firstTab = true;
@@ -550,7 +548,7 @@ public class ElasticGenerator {
                     int requiredRows = 4;
                     if (powerCmds.contains(new Pair<>(mech, motor))) requiredRows++;
                     if (autoCalibration.contains(new Pair<>(mech, motor))) requiredRows++;
-                    if (NetworkTableInstance.getDefault().getTable("Tunables").getSubTable(mech.getName()).getSubTable(motorName).containsSubTable(motorName + " Calibration Command")) requiredRows++;
+                    if (Log.table.getSubTable(mech.getName()).getSubTable(motorName).containsSubTable(motorName + " Calibration Command")) requiredRows++;
                     
                     boolean needsExtraCol = requiredRows > MAX_ROWS;
                     
@@ -579,7 +577,7 @@ public class ElasticGenerator {
                         yOffset++;
                     }
 
-                    if (NetworkTableInstance.getDefault().getTable("Tunables").getSubTable(mech.getName()).getSubTable(motorName).containsSubTable(motorName + " Calibration Command")) {
+                    if (Log.table.getSubTable(mech.getName()).getSubTable(motorName).containsSubTable(motorName + " Calibration Command")) {
                         if (yOffset >= MAX_ROWS) { yOffset = 0; xOffset += WIDGET_WIDTH; }
                         widgets.add(createWidget("Command", "Calibration Command " + motorName, xOffset, yOffset, WIDGET_WIDTH, 1, baseTunableTopic + motorName + " Calibration Command", "\"show_type\": true"));
                         yOffset++;
@@ -612,7 +610,7 @@ public class ElasticGenerator {
                         }
                         
                         SensorInterface sensor = mech.getSensor(sensorIndex);
-                        String sensorTopic = TELEMETRY + "sensors/" + sensor.getName() + "/value";
+                        String sensorTopic = LOG + "sensors/" + sensor.getName() + "/value";
                         
                         if (sensor instanceof first.demacia.utils.sensors.DigitalSensorInterface) {
                             widgets.add(createWidget("Boolean Box", sensor.getName(), xOffset, yOffset, WIDGET_WIDTH, 1, sensorTopic, "\"data_type\": \"boolean\""));

@@ -6,7 +6,6 @@ import first.demacia.utils.motors.MotorInterface;
 import first.demacia.utils.sensors.SensorInterface;
 import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.tunable.Selectable;
-import org.wpilib.tunable.Tunables;
 
 /**
  * An extension of BaseMechanism that introduces the concept of States.
@@ -98,8 +97,8 @@ public class StateBaseMechanism extends BaseMechanism {
         // Listener to update the local state variable when dashboard selection changes
         stateChooser.onChange(state -> this.state = state);
         
-        Tunables.publish(getName() + "/" + getName() + " State Chooser", stateChooser);
-        Tunables.getTable(getName()).publishValue(getName() + " Test Values",
+        Log.putData(getName() + "/" + getName() + " State Chooser", stateChooser);
+        Log.putData(getName() + "/" + getName() + " Test Values",
             this::getTestValues, this::setTestValues, double[].class);
 
         for (int i = 0; i < getState().getValues().length; i++){

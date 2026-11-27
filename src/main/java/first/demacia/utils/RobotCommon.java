@@ -2,14 +2,15 @@ package first.demacia.utils;
 
 import org.wpilib.tunable.ComplexTunable;
 import org.wpilib.tunable.TunableTable;
-import org.wpilib.tunable.Tunables;
+
+import first.demacia.utils.log.Log;
 
 public class RobotCommon implements ComplexTunable {
     private static boolean isRed = true;
     private static boolean isComp = false;
 
     static {
-        Tunables.publish("RC", new RobotCommon());
+        Log.putData("RC", new RobotCommon());
     }
 
     public static void init() {}

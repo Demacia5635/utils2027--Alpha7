@@ -10,12 +10,11 @@ import org.wpilib.command2.button.Trigger;
 import org.wpilib.driverstation.Gamepad;
 import org.wpilib.framework.TimedRobot;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.TunableBoolean;
-import org.wpilib.tunable.Tunables;
 
 import first.demacia.utils.chassis.Chassis;
 import first.demacia.utils.chassis.DriveCommand;
+import first.demacia.utils.log.Log;
 import first.demacia.utils.motors.TalonFXConfig;
 import first.demacia.utils.motors.TalonFXMotor;
 import first.demacia.utils.motors.BaseMotorConfig.Canbus;
@@ -32,8 +31,8 @@ public class Robot extends TimedRobot {
   /** Called once at the beginning of the robot program. */
   public Robot() {
     Chassis.initialize(RobotChassisConstants.CHASSIS_CONFIG);
-    Tunables.publish("publish", new DriveCommand(Chassis.getInstance(), controller));
-      TunableBoolean driveToggle = Tunables.addBoolean("DRIVE COMMAND", false);
+    Log.putData("publish", new DriveCommand(Chassis.getInstance(), controller));
+      TunableBoolean driveToggle = Log.addBoolean("DRIVE COMMAND", false);
       new Trigger(driveToggle).whileTrue(new DriveCommand(Chassis.getInstance(), controller));
     
     // new TalonFXMotor(new TalonFXConfig("motor", 30, Canbus.Rio));

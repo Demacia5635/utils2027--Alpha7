@@ -10,22 +10,23 @@ import org.wpilib.telemetry.TelemetryRegistry;
 /**
  * Makes every {@code Telemetry.log} value reach the log file as well as the dashboard.
  * <p>
- * RobotBase registers a NetworkTables-only Telemetry backend, and Log turns off recording
- * NetworkTables to the file, so values logged with Telemetry (every {@code logTo} of motors,
- * sensors and mechanisms) were shown on the dashboard but never saved.
+ * RobotBase registers a NetworkTables-only Telemetry backend under {@code /Telemetry}, and Log
+ * turns off recording NetworkTables to the file, so values logged with Telemetry (every
+ * {@code logTo} of motors, sensors and mechanisms) were shown on the dashboard but never saved.
  * </p>
  */
 public class TelemetryFileLogging {
   /**
    * Replaces the default Telemetry backend with one that writes to both NetworkTables, under
-   * {@code /Telemetry} as before, and the DataLog, under {@code Telemetry}.
+   * {@link Log#NT_ROOT} with every other value the robot publishes, and the DataLog, under
+   * {@code Telemetry}.
    *
    * @param inst The NetworkTables instance the dashboard reads
    * @param log  The DataLog to write to
    */
   public static void install(NetworkTableInstance inst, DataLog log) {
     TelemetryRegistry.registerBackend("", new MultiTelemetryBackend(
-        new NetworkTablesTelemetryBackend(inst, "/Telemetry"),
+        new NetworkTablesTelemetryBackend(inst, Log.NT_ROOT),
         new DataLogTelemetryBackend(log, "Telemetry")));
   }
 }

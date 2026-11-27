@@ -25,7 +25,9 @@ import org.wpilib.driverstation.DriverStation;
 import org.wpilib.util.Alert.Level;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryLoggable;
+import org.wpilib.backend.NetworkTablesTunableBackend;
 import org.wpilib.tunable.ComplexTunable;
+import org.wpilib.tunable.TunableRegistry;
 import org.wpilib.tunable.TunableTable;
 import org.wpilib.tunable.Tunables;
 import org.wpilib.tunable.TunableBoolean;
@@ -67,8 +69,13 @@ public class Log extends SubsystemBase {
 
   /** The main DataLog instance for file writing */
   public static DataLog log;
+  /**
+   * The NetworkTables root of everything the robot publishes: Log entries, Telemetry and Tunables.
+   * WPILib's defaults ({@code /Telemetry} and {@code /Tunables}) are replaced in the constructor.
+   */
+  public static final String NT_ROOT = "/Log";
   /** The NetworkTable instance for the "Log" table */
-  public static NetworkTable table = NetworkTableInstance.getDefault().getTable("Log");
+  public static NetworkTable table = NetworkTableInstance.getDefault().getTable(NT_ROOT);
 
   /** List of currently active console alerts */
   private static ArrayList<ConsoleAlert> activeConsole;
@@ -100,16 +107,18 @@ public class Log extends SubsystemBase {
     DataLogManager.logNetworkTables(false);
     log = DataLogManager.getLog();
     TelemetryFileLogging.install(NetworkTableInstance.getDefault(), log);
+    // RobotBase publishes Tunables under /Tunables; move them (and any already published) under /Log
+    TunableRegistry.registerBackend("", new NetworkTablesTunableBackend(NetworkTableInstance.getDefault(), NT_ROOT));
     DriverStation.startDataLog(log);
 
     activeConsole = new ArrayList<>();
     log("log manager is ready");
 
-     TunableBoolean runSysidTrigger = Tunables.addBoolean("sysID/sysidCommand", false);
+    TunableBoolean runSysidTrigger = addBoolean("sysID/sysidCommand", false);
     new Trigger(runSysidTrigger).onTrue(
         new SysidCommand().andThen(() -> runSysidTrigger.set(false)));
 
-    TunableBoolean loadLatestLogTrigger = Tunables.addBoolean("replay/LoadLatestLog", false);
+    TunableBoolean loadLatestLogTrigger = addBoolean("replay/LoadLatestLog", false);
     new Trigger(loadLatestLogTrigger).onTrue(
         new LogReplayCommand().andThen(() -> loadLatestLogTrigger.set(false)));
     RobotCommon.init();
@@ -251,16 +260,49 @@ public class Log extends SubsystemBase {
   public static void removeTelemetry(String path) {
     logManager.telemetryObjects.remove(path);
   }
-    public static void putData(String key, ComplexTunable tunable) {
+  /**
+   * Publishes an object the dashboard can control (a Command, Field2d, Selectable chooser or any
+   * other {@link ComplexTunable}) under {@link #NT_ROOT}.
+   *
+   * @param key     The Tunable path
+   * @param tunable The object to publish
+   */
+  public static void putData(String key, ComplexTunable tunable) {
     Tunables.publish(key, tunable);
+  }
+
+  /**
+   * Adds a boolean the dashboard can toggle (for example a button that triggers a command),
+   * published under {@link #NT_ROOT}.
+   *
+   * @param name         The Tunable path
+   * @param initialValue The starting value
+   * @return The Tunable, to read or reset from robot code
+   */
+  public static TunableBoolean addBoolean(String name, boolean initialValue) {
+    return Tunables.addBoolean(name, initialValue);
+  }
+
+  /**
+   * Makes a value of any type editable from the dashboard (for example a {@code double[]}).
+   * The value is published only as a Tunable and is not written to the log file.
+   *
+   * @param <T>    The value type
+   * @param name   The Tunable path
+   * @param getter Reads the current value
+   * @param setter Applies a value edited on the dashboard
+   * @param type   The class of the value
+   */
+  public static <T> void putData(String name, Supplier<T> getter, Consumer<T> setter, Class<T> type) {
+    Tunables.publishValue(name, getter, setter, type);
   }
 
   /**
    * Logs a double and makes it editable from the dashboard.
    * <p>
    * The 2027 replacement for the 2026 {@code builder.addDoubleProperty(name, getter, setter)}
-   * in {@code initSendable}. The getter is logged like {@link #putData(String, Supplier)}
-   * and the getter and setter are published as a Tunable at the same path.
+   * in {@code initSendable}. The getter and setter are published once, as a Tunable, and the
+   * getter is written to the log file only, so the value does not show up twice on the dashboard.
    * </p>
    *
    * @param name   The log entry name and Tunable path
@@ -272,15 +314,15 @@ public class Log extends SubsystemBase {
     Objects.requireNonNull(getter, "getter");
     Objects.requireNonNull(setter, "setter");
     Tunables.publishDouble(name, getter, setter);
-    return putData(name, (Supplier<Double>) getter::getAsDouble);
+    return putDataToFile(name, getter::getAsDouble);
   }
 
   /**
    * Logs a boolean and makes it editable from the dashboard.
    * <p>
    * The 2027 replacement for the 2026 {@code builder.addBooleanProperty(name, getter, setter)}
-   * in {@code initSendable}. The getter is logged like {@link #putData(String, Supplier)}
-   * and the getter and setter are published as a Tunable at the same path.
+   * in {@code initSendable}. The getter and setter are published once, as a Tunable, and the
+   * getter is written to the log file only, so the value does not show up twice on the dashboard.
    * </p>
    *
    * @param name   The log entry name and Tunable path
@@ -292,7 +334,20 @@ public class Log extends SubsystemBase {
     Objects.requireNonNull(getter, "getter");
     Objects.requireNonNull(setter, "setter");
     Tunables.publishBoolean(name, getter, setter);
-    return putData(name, (Supplier<Boolean>) getter::getAsBoolean);
+    return putDataToFile(name, getter::getAsBoolean);
+  }
+
+  /**
+   * Logs a value to the log file only, for values whose dashboard copy is a Tunable.
+   *
+   * @param <T>      The type of data
+   * @param name     The log entry name
+   * @param supplier The supplier to log
+   * @return The created LogEntry
+   */
+  @SuppressWarnings("unchecked")
+  static <T> LogEntry<T> putDataToFile(String name, Supplier<T> supplier) {
+    return putData(name, new Supplier[] {supplier}, LogLevel.LOG_ONLY, "", true);
   }
 
   /**

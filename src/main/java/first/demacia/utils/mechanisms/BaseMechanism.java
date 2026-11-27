@@ -5,10 +5,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.SubsystemBase;
-import org.wpilib.tunable.Tunables;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
 import first.demacia.utils.motors.MotorInterface;
@@ -91,16 +89,22 @@ public class BaseMechanism extends SubsystemBase {
 
         // Create individual Brake/Coast buttons for each motor
         for (String motorName : motorNames) {
-            Tunables.publish(getName() + "/" + motorName + "/set brake " + motorName, 
+            Log.putData(getName() + "/" + motorName + "/set brake " + motorName,
                 new InstantCommand(() -> setNeutralMode(motorName, true)).ignoringDisable(true));
-            Tunables.publish(getName() + "/" + motorName + "/set coast " + motorName, 
+            Log.putData(getName() + "/" + motorName + "/set coast " + motorName,
                 new InstantCommand(() -> setNeutralMode(motorName, false)).ignoringDisable(true));
+
+            MotorInterface motor = this.motors.get(motorName).motor;
+            String motorPath = getName() + "/" + motorName + "/" + motorName;
+            Log.putData(motorPath + " has Calibrated", () -> getIsCalibration(motorName));
+            Log.putData(motorPath + " wanted value", motor::getWantedValue);
+            Log.putData(motorPath + " current Value", motor::getCurrentVoltage);
         }
 
         // Create global Brake/Coast buttons for the whole mechanism
-        Tunables.publish(getName() + "/set coast " + getName(), 
+        Log.putData(getName() + "/set coast " + getName(), 
                 new InstantCommand(() -> setNeutralMode(false)).ignoringDisable(true));
-        Tunables.publish(getName() + "/set brake " + getName(), 
+        Log.putData(getName() + "/set brake " + getName(), 
                 new InstantCommand(() -> setNeutralMode(true)).ignoringDisable(true));
         
         Log.publishTelemetry(name, this);
@@ -115,7 +119,7 @@ public class BaseMechanism extends SubsystemBase {
     public void withPowerCommand(String motorName, DoubleSupplier powerSupplier) {
         ElasticGenerator.getInstance().registerPowerCommand(this, motors.get(motorName).motor);
 
-        Tunables.publish(getName() + "/" + motorName + "/set power command " + motorName, 
+        Log.putData(getName() + "/" + motorName + "/set power command " + motorName, 
             new PowerCommand(this, motorName, powerSupplier));
     }
 
@@ -294,7 +298,7 @@ public class BaseMechanism extends SubsystemBase {
         
         ElasticGenerator.getInstance().registerAutoCalibration(this, motors.get(motorName).motor);
     
-        Tunables.publish(getName() + "/" + motorName + "/" + motorName + " manual reset", new InstantCommand(() -> {
+        Log.putData(getName() + "/" + motorName + "/" + motorName + " manual reset", new InstantCommand(() -> {
             node.motor.setEncoderPosition(resetPos);
             node.hasCalibrated = true;
             Log.log(node.hasCalibrated);
@@ -770,12 +774,6 @@ public class BaseMechanism extends SubsystemBase {
     public void periodic() {
         for (MotorNode node : motors.values()) {
             node.autoCalibration.run();
-        }
-
-        for (int i = 0; i < motorsAmount; i++){
-            Telemetry.log(getName() + "/" + motorNames[i] + "/" + motorNames[i] + " has Calibrated", getIsCalibration(i));
-            Telemetry.log(getName() + "/" + motorNames[i] + "/" + motorNames[i] + " wanted value", motors.get(motorNames[i]).motor.getWantedValue());
-            Telemetry.log(getName() + "/" + motorNames[i] + "/" + motorNames[i] + " current Value", motors.get(motorNames[i]).motor.getCurrentVoltage());
         }
     }
 }

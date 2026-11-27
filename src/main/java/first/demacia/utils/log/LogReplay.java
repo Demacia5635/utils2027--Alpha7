@@ -7,7 +7,6 @@ import first.demacia.utils.log.Log.LogLevel;
 import first.demacia.utils.log.LogReader.Entry;
 import first.demacia.utils.log.LogReader.EntryPoint;
 import org.wpilib.tunable.ComplexTunable;
-import org.wpilib.tunable.Tunables;
 
 import org.wpilib.tunable.TunableTable;
 public class LogReplay implements ComplexTunable {
@@ -101,7 +100,7 @@ public class LogReplay implements ComplexTunable {
     public static void init() {
         if (instance == null) {
             instance = new LogReplay();
-            Tunables.publish("replay", instance);
+            Log.putData("replay", instance);
         }
     }
 

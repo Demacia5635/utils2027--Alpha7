@@ -12,7 +12,6 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.smartdashboard.Field2d;
-import org.wpilib.telemetry.Telemetry;
 
 import first.demacia.utils.log.Log;
 
@@ -39,6 +38,11 @@ public class ObjectPose{
   private CameraConfig camera;
   private Pose2d objectPose;
 
+  /** Which pose chooseObjectPose picked, shown on the dashboard */
+  private String targetStatus = "No Target";
+  /** Distance from the robot to the current target, in meters */
+  private double distanceToTarget = 0;
+
   // Deadzone and tracking parameters
   private static final double DEADZONE_DISTANCE = 0.5; // meters - adjust based on your robot size
   private static final double MAX_TARGET_JUMP = 1.0; // meters - max distance target can move between frames
@@ -58,6 +62,8 @@ public class ObjectPose{
 
     Log.publishTelemetry("fieldObject" + camera.getName(), field);
     Log.publishTelemetry("fieldrobot" + camera.getName(), robotfield);
+    Log.putData("Target Status", () -> targetStatus);
+    Log.putData("Distance to Target", () -> distanceToTarget);
     
     // SmartDashboard.putNumber("tx", camera.getX());
     // SmartDashboard.putNumber("ty", camera.getY());
@@ -79,10 +85,10 @@ public class ObjectPose{
     // Case 1: No current target detected
     if (!hasCurrentTarget) {
       if (hasPreviousTarget) {
-        Telemetry.log("Target Status", "Using Previous (Lost)");
+        targetStatus = "Using Previous (Lost)";
         return previousObjectPose;
       } else {
-        Telemetry.log("Target Status", "No Target");
+        targetStatus = "No Target";
         return Pose2d.ZERO;
       }
     }
@@ -110,23 +116,23 @@ public class ObjectPose{
 
       if (!previousInDeadzone && isSameTarget) {
         // Previous is NOT in deadzone and is the same target - use previous
-        Telemetry.log("Target Status", "Using Previous (Current in Deadzone)");
+        targetStatus = "Using Previous (Current in Deadzone)";
         return previousObjectPose;
       }
     }
 
     // Case 3: Use current target (it's good or we have no better option)
     if (currentInDeadzone) {
-      Telemetry.log("Target Status", "Current (In Deadzone)");
+      targetStatus = "Current (In Deadzone)";
     } else {
-      Telemetry.log("Target Status", "Current (Good)");
+      targetStatus = "Current (Good)";
     }
 
     // Update previous for next cycle
     previousObjectPose = currentObjectPose;
     hasPreviousTarget = true;
 
-    Telemetry.log("Distance to Target", currentDistance);
+    distanceToTarget = currentDistance;
     
     return currentObjectPose;
   }
