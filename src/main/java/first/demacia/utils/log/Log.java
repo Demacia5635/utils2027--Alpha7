@@ -125,7 +125,7 @@ public class Log extends SubsystemBase {
 
     Consumer<String> warn = message -> log(message, Severity.WARNING);
     root = new LogTable(Telemetry.getTable());
-    values = new LoggedValues(root, debugPaths, warn);
+    values = new LoggedValues(root, debugPaths, warn, RobotCommon::getIsComp);
     tuning = new Tuning(TunableRegistry.getTable("/"), log, warn);
     alerts = new Alerts(ElasticNotifier.networkTables(NetworkTableInstance.getDefault()),
         Timer::getTimestamp, Log::isElasticConnected, DataLogManager::log);

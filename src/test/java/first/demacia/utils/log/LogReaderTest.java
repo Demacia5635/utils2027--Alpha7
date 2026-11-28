@@ -35,7 +35,7 @@ class LogReaderTest {
     writer = new DataLogWriter(file.toString());
     TelemetryRegistry.registerBackend("",
         LogBackend.create(inst, writer, new DebugPaths(), () -> false));
-    values = new LoggedValues(new LogTable(Telemetry.getTable()), new DebugPaths(), s -> {});
+    values = new LoggedValues(new LogTable(Telemetry.getTable()), new DebugPaths(), s -> {}, () -> false);
   }
 
   @AfterEach

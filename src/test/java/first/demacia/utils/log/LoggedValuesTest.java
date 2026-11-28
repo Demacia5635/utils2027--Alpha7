@@ -23,6 +23,7 @@ class LoggedValuesTest {
   private MockTelemetryBackend backend;
   private DebugPaths debugPaths;
   private List<String> warnings;
+  private boolean[] isComp;
   private LoggedValues values;
 
   @BeforeEach
@@ -31,7 +32,8 @@ class LoggedValuesTest {
     TelemetryRegistry.registerBackend("", backend);
     debugPaths = new DebugPaths();
     warnings = new ArrayList<>();
-    values = new LoggedValues(new LogTable(Telemetry.getTable()), debugPaths, warnings::add);
+    isComp = new boolean[] {false};
+    values = new LoggedValues(new LogTable(Telemetry.getTable()), debugPaths, warnings::add, () -> isComp[0]);
   }
 
   @AfterEach
@@ -64,6 +66,63 @@ class LoggedValuesTest {
     values.update();
 
     assertEquals(2.0, backend.getLastValue("/arm/angle", Double.class));
+  }
+
+  @Test
+  void unchangedValueIsNotWrittenAgain() {
+    values.add("arm/angle", () -> 1.0, Log.Dashboard.ALWAYS);
+    values.update();
+
+    backend.clear();
+    values.update();
+
+    assertNull(backend.getLastAction("/arm/angle"));
+  }
+
+  @Test
+  void arrayChangedInPlaceIsWrittenAgain() {
+    double[] pose = {1.5, 2.5};
+    values.add("arm/pose", () -> pose, Log.Dashboard.ALWAYS);
+    values.update();
+
+    pose[0] = 3.5;
+    backend.clear();
+    values.update();
+
+    assertArrayEquals(new double[] {3.5, 2.5}, backend.getLastValue("/arm/pose", double[].class));
+  }
+
+  @Test
+  void unchangedValueIsWrittenAgainWhenCompetitionModeChanges() {
+    // A DEBUG value that changed during competition never reached the dashboard;
+    // it must be written again once competition ends, even though it did not change since
+    values.add("arm/angle", () -> 1.0, Log.Dashboard.ALWAYS);
+    values.update();
+
+    isComp[0] = true;
+    backend.clear();
+    values.update();
+
+    assertEquals(1.0, backend.getLastValue("/arm/angle", Double.class));
+  }
+
+  @Test
+  void registrationMadeDuringUpdateIsWrittenNextUpdate() {
+    boolean[] registered = {false};
+    values.add("parent", table -> {
+      if (!registered[0]) {
+        registered[0] = true;
+        values.add("child", () -> 7.0, Log.Dashboard.ALWAYS);
+      }
+    }, Log.Dashboard.ALWAYS);
+    // Registered after "parent", so the update is still iterating when "child" is added
+    values.add("sibling", () -> 1.0, Log.Dashboard.ALWAYS);
+
+    values.update();
+    values.update();
+
+    assertEquals(7.0, backend.getLastValue("/child", Double.class));
+    assertTrue(warnings.isEmpty(), warnings.toString());
   }
 
   @Test

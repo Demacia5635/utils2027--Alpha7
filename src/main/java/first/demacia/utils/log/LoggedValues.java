@@ -1,9 +1,12 @@
 package first.demacia.utils.log;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -14,24 +17,51 @@ final class LoggedValues {
   private final LogTable root;
   private final DebugPaths debugPaths;
   private final Consumer<String> warn;
+  private final BooleanSupplier isComp;
   private final Map<String, Consumer<LogTable>> entries = new LinkedHashMap<>();
+  /** The entries as of the last change to them, iterated by {@link #update()}; null after a change */
+  private List<Map.Entry<String, Consumer<LogTable>>> snapshot;
   private final Set<String> warned = new HashSet<>();
+  /** The last value written for each supplier path, for values that cannot change in place */
+  private final Map<String, Object> lastWritten = new HashMap<>();
+  private boolean wasComp = false;
 
-  LoggedValues(LogTable root, DebugPaths debugPaths, Consumer<String> warn) {
+  /**
+   * @param root The table values are written to
+   * @param debugPaths Receives the paths registered as DEBUG
+   * @param warn Receives a warning for a failing or re-registered value
+   * @param isComp Whether the robot is in competition; when it changes, every value is written again
+   *     so DEBUG values hidden from the dashboard during competition show their current value
+   */
+  LoggedValues(LogTable root, DebugPaths debugPaths, Consumer<String> warn, BooleanSupplier isComp) {
     this.root = root;
     this.debugPaths = debugPaths;
     this.warn = warn;
+    this.isComp = isComp;
   }
 
   /**
-   * Registers a value that is read and written on every update.
+   * Registers a value that is read on every update and written when it changed.
    *
    * @param path The log path
    * @param supplier Provides the value; a null value is skipped
    * @param level DEBUG keeps the path off the dashboard during competition
    */
   void add(String path, Supplier<?> supplier, Log.Dashboard level) {
-    register(path, level, table -> table.put(path, supplier.get()));
+    register(path, level, table -> {
+      Object value = supplier.get();
+      if (!isImmutable(value)) {
+        // An array or other object may have changed in place, so it is always written
+        lastWritten.remove(path);
+        table.put(path, value);
+        return;
+      }
+      if (value.equals(lastWritten.get(path))) {
+        return;
+      }
+      table.put(path, value);
+      lastWritten.put(path, value);
+    });
   }
 
   /**
@@ -59,13 +89,28 @@ final class LoggedValues {
    */
   void remove(String path) {
     entries.remove(path);
+    snapshot = null;
     warned.remove(path);
+    lastWritten.remove(path);
   }
 
-  /** Writes every registered value; a failing one is warned about once and does not stop the rest. */
+  /**
+   * Writes every registered value that changed and every object; a failing one is warned about once
+   * and does not stop the rest.
+   */
   void update() {
-    // Copy so that a registration made by a loggable does not break the iteration
-    for (Map.Entry<String, Consumer<LogTable>> entry : new LinkedHashMap<>(entries).entrySet()) {
+    boolean comp = isComp.getAsBoolean();
+    if (comp != wasComp) {
+      wasComp = comp;
+      lastWritten.clear();
+    }
+
+    // Iterate a copy so that a registration made by a loggable does not break the iteration;
+    // the copy is rebuilt only after registrations change, not on every loop
+    if (snapshot == null) {
+      snapshot = List.copyOf(entries.entrySet());
+    }
+    for (Map.Entry<String, Consumer<LogTable>> entry : snapshot) {
       try {
         entry.getValue().accept(root);
       } catch (RuntimeException e) {
@@ -82,9 +127,19 @@ final class LoggedValues {
     if (level == Log.Dashboard.DEBUG) {
       debugPaths.add(path);
     }
+    snapshot = null;
     if (entries.put(path, writer) != null) {
       warn.accept("Log path " + path + " was registered twice; the later registration replaces the earlier one");
     }
     warned.remove(path);
+    lastWritten.remove(path);
+  }
+
+  /** True for values that cannot change after they are returned, so comparing them finds every change. */
+  private static boolean isImmutable(Object value) {
+    return value instanceof Double || value instanceof Float || value instanceof Long
+        || value instanceof Integer || value instanceof Short || value instanceof Byte
+        || value instanceof Boolean || value instanceof Character || value instanceof String
+        || value instanceof Enum;
   }
 }
