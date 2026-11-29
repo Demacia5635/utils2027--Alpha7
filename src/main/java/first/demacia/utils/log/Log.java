@@ -392,6 +392,19 @@ public class Log extends SubsystemBase {
   }
 
   /**
+   * Raises or clears an alert, and while it stays active repeats the log line and Elastic pop-up
+   * every {@code repeatSeconds}, for example {@code Log.alert("Arm motor stuck", isStuck(), 5)}.
+   * Call it every loop. The minimum interval is 1 second; 0 means no repeat.
+   *
+   * @param message       The alert text, keep it constant
+   * @param active        Whether the condition holds
+   * @param repeatSeconds Seconds between repeats while the condition holds
+   */
+  public static void alert(String message, boolean active, double repeatSeconds) {
+    alerts.alert(message, active, repeatSeconds);
+  }
+
+  /**
    * Raises an alert once and leaves it active.
    *
    * @param message The alert text

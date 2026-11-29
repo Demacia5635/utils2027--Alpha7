@@ -12,7 +12,8 @@ import org.wpilib.util.Alert;
 
 /**
  * One-line alerts for {@code periodic()} code: a WPILib alert plus an Elastic pop-up on the
- * rising edge of the condition.
+ * rising edge of the condition. An alert can also repeat its log line and pop-up every few seconds
+ * while the condition stays true, for example a motor that stays stuck.
  *
  * <p>The pop-up is held until Elastic has been connected for 2 seconds, since Elastic subscribes
  * to the pop-up topic a moment after it connects. A held pop-up whose condition cleared is
@@ -45,6 +46,10 @@ public final class Alerts implements AutoCloseable {
     final String description;
     final Alert alert;
     boolean active;
+    /** Seconds between repeats while active; 0 means no repeat. */
+    double repeatSeconds;
+    /** When the alert was last raised (rising edge or repeat). */
+    double lastRaised;
     double lastNotification = Double.NEGATIVE_INFINITY;
 
     Entry(String message, Log.Severity severity, String description, Alert.Level level) {
@@ -89,6 +94,20 @@ public final class Alerts implements AutoCloseable {
    * @param active whether the condition currently holds
    */
   public void alert(String message, boolean active) {
+    alert(message, active, 0);
+  }
+
+  /**
+   * Raises or clears an alert, and while it stays active repeats the log line and pop-up every
+   * {@code repeatSeconds}. Call it every loop with the current condition. The interval restarts
+   * on every rising edge. Values below 1 second are raised to 1 second; 0 or less means no
+   * repeat, like {@link #alert(String, boolean)}.
+   *
+   * @param message the alert text, keep it constant between calls
+   * @param active whether the condition currently holds
+   * @param repeatSeconds seconds between repeats while active
+   */
+  public void alert(String message, boolean active, double repeatSeconds) {
     Entry entry = entries.get(message);
     if (entry == null) {
       if (entries.size() >= MESSAGE_LIMIT) {
@@ -98,11 +117,20 @@ public final class Alerts implements AutoCloseable {
       entry = new Entry(message, Log.Severity.WARNING, "", Alert.Level.MEDIUM);
       entries.put(message, entry);
     }
+    entry.repeatSeconds = repeatSeconds > 0
+        ? Math.max(repeatSeconds, MIN_NOTIFICATION_INTERVAL) : 0;
     boolean risingEdge = active && !entry.active;
     entry.active = active;
     entry.alert.set(active);
+    double now = clockSeconds.getAsDouble();
     if (risingEdge) {
+      entry.lastRaised = now;
       fileLog.accept("[ALERT - " + entry.severity.name() + "] " + message);
+      showPopup(entry);
+    } else if (active && entry.repeatSeconds > 0
+        && now - entry.lastRaised >= entry.repeatSeconds) {
+      entry.lastRaised = now;
+      fileLog.accept("[ALERT - " + entry.severity.name() + "] " + message + " (still active)");
       showPopup(entry);
     }
   }

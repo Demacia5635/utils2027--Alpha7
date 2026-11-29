@@ -146,4 +146,69 @@ class AlertsTest {
     alerts.alert("bad CAN id");
     assertEquals(1, sent.size());
   }
+
+  @Test
+  void repeatingAlertNotifiesEveryIntervalWhileActive() {
+    elasticReady();
+
+    alerts.alert("Motor stuck", true, 3);
+    assertEquals(1, sent.size());
+
+    now += 2.9;
+    alerts.alert("Motor stuck", true, 3);
+    assertEquals(1, sent.size());
+
+    now += 0.1;
+    alerts.alert("Motor stuck", true, 3);
+    assertEquals(2, sent.size());
+
+    now += 3;
+    alerts.alert("Motor stuck", true, 3);
+    assertEquals(3, sent.size());
+    assertEquals(3, fileLines.size());
+    assertTrue(fileLines.get(1).contains("still active"));
+  }
+
+  @Test
+  void repeatingAlertStopsWhenConditionClears() {
+    elasticReady();
+
+    alerts.alert("Motor stuck", true, 3);
+    now += 1;
+    alerts.alert("Motor stuck", false, 3);
+    now += 10;
+    alerts.alert("Motor stuck", false, 3);
+    assertEquals(1, sent.size());
+
+    // A new rising edge restarts the interval from now
+    alerts.alert("Motor stuck", true, 3);
+    assertEquals(2, sent.size());
+    now += 2;
+    alerts.alert("Motor stuck", true, 3);
+    assertEquals(2, sent.size());
+  }
+
+  @Test
+  void zeroIntervalMeansNoRepeat() {
+    elasticReady();
+
+    alerts.alert("Arm hot", true, 0);
+    now += 100;
+    alerts.alert("Arm hot", true, 0);
+
+    assertEquals(1, sent.size());
+  }
+
+  @Test
+  void repeatHeldUntilElasticReady() {
+    alerts.alert("Motor stuck", true, 3);
+    now += 3;
+    alerts.alert("Motor stuck", true, 3);
+    assertEquals(0, sent.size());
+    assertEquals(2, fileLines.size());
+
+    elasticReady();
+    // The held pop-ups are sent once, not one per missed repeat
+    assertEquals(1, sent.size());
+  }
 }
