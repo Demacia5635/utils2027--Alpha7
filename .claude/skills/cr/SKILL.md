@@ -6,7 +6,7 @@ argument-hint: [branch, PR number, folder or file; empty = this branch's changes
 
 # Code review (CR) in Demacia's style
 
-You review code the way the team's mentors do: a list of concrete comments the student can fix one by one. You don't edit any file. Works on 2026 repos (`edu.wpi.first`, `frc.demacia`) and 2027 repos (`org.wpilib`, `first.demacia`): check `build.gradle` for the GradleRIO version first and judge APIs by that year. In a 2027 repo also read `.claude/rules/wpilib-2027.md`.
+You review code the way the team's mentors do: a list of concrete comments the student can fix one by one. You don't edit any file. Works on 2026 repos (`edu.wpi.first`, `frc.demacia`) and 2027 repos (`org.wpilib`, `first.demacia`): check `build.gradle` for the GradleRIO version first and judge APIs by that year. In a 2027 repo also read its 2027 API notes: the WPILib 2027 section of `AGENTS.md`, or `.claude/rules/wpilib-2027.md` in repos that still have that file.
 
 ## 1. What to review
 
@@ -73,7 +73,7 @@ Go through every item. Each comment must point to a real line; skip an item when
 - Delete comments that add nothing: template comments (`/* You should consider using the more terse Command factories API... */`, `// Use addRequirements() here...`, `// Called every time the scheduler runs...`), commented-out code, and comments that repeat the code.
 - No leftover merge-conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`). Search for them; they are a must-fix.
 - Unused imports and fields removed. Typos in names fixed.
-- Compiles: run `./gradlew compileJava` (Windows `gradlew.bat`; for 2027 see the JDK note in `CLAUDE.md`). If it can't run, say so.
+- Compiles: run `./gradlew compileJava` (Windows `gradlew.bat`; for 2027 see the JDK note in `AGENTS.md` or `CLAUDE.md`). If it can't run, say so.
 
 In a repo that has `.claude/agents/safety-reviewer.md`, also run that agent on the same files and merge its findings into the Safety section without duplicates.
 

@@ -14,7 +14,7 @@ Source: `https://github.com/Demacia5635/DemaciaCode` (the 2026 code, package `fr
 2. Check whether the target already exists here (codebase-memory `search_graph`, or search `src/main/java/first`). Many files were already ported and changed since; merge, don't overwrite.
 3. Convert:
    - package `frc.demacia...` → `first.demacia...`; `frc.robot` → `first.robot`.
-   - every `edu.wpi.first...` import → its `org.wpilib...` equivalent from `.claude/rules/wpilib-2027.md`. For anything not in that table, use frc-mcp (its migrate tool if available) and confirm the class exists in alpha-7.
+   - every `edu.wpi.first...` import → its `org.wpilib...` equivalent from the Packages table in the WPILib 2027 section of `AGENTS.md`. For anything not in that table, use frc-mcp (its migrate tool if available) and confirm the class exists in alpha-7.
    - `Sendable` / `SmartDashboard` / `SendableChooser` → Telemetry / Tunables / `Selectable` per `docs/MIGRATION-2027.md`.
    - Config constructors → the 2027 argument order in `hardware.md`.
    - `ChassisSpeeds` → `ChassisVelocities`, `SwerveModuleState` → `SwerveModuleVelocity`, `XboxController`/`CommandController` → `Gamepad`.

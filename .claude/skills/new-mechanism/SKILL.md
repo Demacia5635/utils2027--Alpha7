@@ -5,7 +5,7 @@ description: Create a new robot subsystem (arm, elevator, intake, shooter, climb
 
 # New mechanism (2027)
 
-Read `.claude/rules/mechanisms.md`, `.claude/rules/hardware.md` and `.claude/rules/wpilib-2027.md` first if they are not loaded.
+Read `.claude/rules/mechanisms.md` and `.claude/rules/hardware.md` first if they are not loaded. The 2027 API traps are in the WPILib 2027 section of `AGENTS.md`.
 
 ## 1. Ask or decide
 

@@ -1,0 +1,17 @@
+# Codex project settings. Codex reads this file only after you trust the
+# repository. Claude Code uses .mcp.json and .claude/settings.json instead.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+# WPILib, Phoenix 6 and REVLib docs for the season this repo targets.
+[mcp_servers.frc]
+command = "frc-mcp"
+args = ["serve"]
+startup_timeout_sec = 30
+
+# Code graph of this repo. The first index_repository call can take a while.
+[mcp_servers.codebase-memory]
+command = "codebase-memory-mcp"
+args = []
+startup_timeout_sec = 30
+tool_timeout_sec = 180

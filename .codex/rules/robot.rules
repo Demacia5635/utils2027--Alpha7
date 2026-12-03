@@ -1,0 +1,6 @@
+# Guard direct deployment commands in addition to the project-wide instruction.
+prefix_rule(
+    pattern = [["gradlew", "./gradlew", "gradlew.bat", "./gradlew.bat", ".\\gradlew", ".\\gradlew.bat", "gradle"], ["deploy", ":deploy"]],
+    decision = "forbidden",
+    justification = "Deploying sends code to the robot. A person does that by hand from WPILib VS Code.",
+)
