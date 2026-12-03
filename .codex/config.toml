@@ -1,0 +1,10 @@
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+[mcp_servers.frc]
+command = "frc-mcp"
+args = ["serve"]
+
+[mcp_servers.codebase-memory]
+command = "codebase-memory-mcp"
+args = []

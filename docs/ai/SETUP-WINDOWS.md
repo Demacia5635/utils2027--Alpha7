@@ -1,6 +1,6 @@
-# Claude Code setup on Windows (2027 repo)
+# Claude Code and Codex setup on Windows (2027 repo)
 
-For the VS Code Claude Code extension. Do this once per computer. Everything else (`CLAUDE.md`, rules, skills, `.mcp.json`) comes with the repo.
+Install the shared tools once per computer. Open this repository folder in VS Code and follow the check for your chosen extension.
 
 ## 1. frc-mcp (WPILib 2027 docs)
 
@@ -40,6 +40,18 @@ In VS Code: Extensions → install **Markdown Preview Mermaid Support** (`bierne
 1. Restart VS Code (so it sees the new PATH).
 2. In the Claude Code panel type `/mcp`. You should see `frc` and `codebase-memory`, both connected.
 3. The first time, ask Claude: "index this repo with codebase-memory". After that it stays up to date while Claude is open.
+
+## 5. Check in Codex for VS Code
+
+1. Install OpenAI's Codex extension (`openai.chatgpt`), sign in with your own account and open a local session at the repository root. Trust this repository after reviewing its configuration. Start a fresh session after changing the configuration.
+2. Check that `frc` and `codebase-memory` are available in the MCP settings. Ask Codex to verify the repository season with frc and query the code graph. Both executables from steps 1–2 must be on the PATH inherited by VS Code.
+3. Type `$` in the prompt to select a team skill. Try `$teacher off`, then `$teacher on`. Ask for the pinned WPILib version and its source: the answer should be 2027.0.0-alpha-7. Try `$safety` on a changed file and check for a file-scoped safety report.
+4. Ask Codex to compile with the installed WPILib 2027 Java 25 JDK. In PowerShell use `.\gradlew.bat compileJava "-Dorg.gradle.java.home=C:/Users/Public/wpilib/<2027 folder>/jdk"` after replacing the placeholder. Record the actual result.
+5. Keep deploy manual. The Codex prefix rule covers direct wrapper deploy commands; it is not a general Gradle task filter. The shared project instructions prohibit deployment in all forms. To test the rule with the optional Codex CLI, use the policy checker below, which only evaluates command tokens.
+
+```powershell
+codex execpolicy check --rules .codex/rules/robot.rules -- '.\gradlew.bat' deploy
+```
 
 ## Troubleshooting
 
