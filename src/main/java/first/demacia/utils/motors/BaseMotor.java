@@ -485,15 +485,20 @@ public abstract class BaseMotor implements MotorInterface {
     table.put("Value", getCurrentValue());
     table.put("ControlMode", (long) getCurrentControlModeInteger());
     table.put("Wanted Value", getWantedValue());
-    table.recordEveryLoop("Position");
-    table.recordEveryLoop("Velocity");
-    table.recordEveryLoop("Acceleration");
-    table.recordEveryLoop("Voltage");
   }
 
   @Override
   public String logType() {
     return "Motor";
+  }
+
+  /**
+   * The log file keeps all of a motor's numbers in one entry, so SysId gets the position, velocity,
+   * acceleration and voltage of the same loop together.
+   */
+  @Override
+  public boolean groupInFile() {
+    return true;
   }
 
   // Raw data Accessors

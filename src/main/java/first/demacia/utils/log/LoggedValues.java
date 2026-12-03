@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 final class LoggedValues {
   private final LogTable root;
   private final DebugPaths debugPaths;
+  private final GroupPaths groupPaths;
   private final Consumer<String> warn;
   private final BooleanSupplier isComp;
   private final Map<String, Consumer<LogTable>> entries = new LinkedHashMap<>();
@@ -29,13 +30,16 @@ final class LoggedValues {
   /**
    * @param root The table values are written to
    * @param debugPaths Receives the paths registered as DEBUG
+   * @param groupPaths Receives the paths of objects grouped in the log file
    * @param warn Receives a warning for a failing or re-registered value
    * @param isComp Whether the robot is in competition; when it changes, every value is written again
    *     so DEBUG values hidden from the dashboard during competition show their current value
    */
-  LoggedValues(LogTable root, DebugPaths debugPaths, Consumer<String> warn, BooleanSupplier isComp) {
+  LoggedValues(LogTable root, DebugPaths debugPaths, GroupPaths groupPaths, Consumer<String> warn,
+      BooleanSupplier isComp) {
     this.root = root;
     this.debugPaths = debugPaths;
+    this.groupPaths = groupPaths;
     this.warn = warn;
     this.isComp = isComp;
   }
@@ -65,20 +69,25 @@ final class LoggedValues {
   }
 
   /**
-   * Registers an object that writes its own values on every update.
+   * Registers an object that writes its own values on every update. If the object is grouped in the
+   * file, its numbers are also written as one array at {@code path}.
    *
    * @param path The log path of the object's table
    * @param loggable The object
    * @param level DEBUG keeps the path off the dashboard during competition
    */
   void add(String path, Loggable loggable, Log.Dashboard level) {
+    FileGroup group = loggable.groupInFile() ? new FileGroup(groupPaths) : null;
     register(path, level, table -> {
-      LogTable objectTable = table.table(path);
+      LogTable objectTable = table.table(path, group);
       String type = loggable.logType();
       if (type != null) {
         objectTable.setType(type);
       }
       loggable.log(objectTable);
+      if (group != null) {
+        group.write(table, path);
+      }
     });
   }
 

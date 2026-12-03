@@ -25,7 +25,8 @@ public class LogReader {
 
     private static Predicate<EntryInfo> filter;
 
-    private record ActiveLogData(String type, List<Entry> targetEntries) {}
+    /** @param grouped True for a group entry: each array element goes to its own target entry */
+    private record ActiveLogData(String type, List<Entry> targetEntries, boolean grouped) {}
     public record EntryInfo(String name, String type, String metadata) {}
 
     public static class Entry {
@@ -64,7 +65,8 @@ public class LogReader {
     /**
      * Reads a log file and groups its entries by parent path, for example
      * {@code "Telemetry/motors/arm"} holds {@code Position}, {@code Velocity}, ...
-     * Entries under {@code Telemetry/replay/} are skipped.
+     * A group entry (see {@link Loggable#groupInFile()}) is read as one entry per value, as if each
+     * value had been written on its own. Entries under {@code Telemetry/replay/} are skipped.
      *
      * @param file   The .wpilog file
      * @param filter Selects the entries to read; null reads all
@@ -230,7 +232,11 @@ public class LogReader {
                 vals[i] = Double.longBitsToDouble(Long.reverseBytes(dataInputStream.readLong()));
             }
             skipRemainder(dataInputStream, payloadSize - count * 8);
-            addValue(targets, vals, timestamp);
+            if (activeData.grouped()) {
+                addGroupValues(targets, vals, timestamp);
+            } else {
+                addValue(targets, vals, timestamp);
+            }
 
         } else if (type.equals("int64[]")) {
             int count = payloadSize / 8;
@@ -320,6 +326,15 @@ public class LogReader {
         }
     }
 
+    /** Adds each number of a group entry's array to the entry of the value it belongs to. */
+    private static void addGroupValues(List<Entry> targets, double[] values, long timestamp) {
+        for (int i = 0; i < Math.min(values.length, targets.size()); i++) {
+            if (targets.get(i) != null) {
+                targets.get(i).data.add(new EntryPoint(values[i], timestamp));
+            }
+        }
+    }
+
     private static void skipRemainder(DataInputStream dataInputStream, int bytes) throws IOException {
         if (bytes > 0) dataInputStream.skipBytes(bytes);
     }
@@ -352,32 +367,47 @@ public class LogReader {
             String metadata = readString(dataInputStream, metaLength);
 
             List<Entry> targets = new ArrayList<>();
+            List<String> fields = type.equals("double[]") ? FileGroup.parseFields(metadata) : null;
 
-            EntryInfo info = new EntryInfo(name, type, metadata);
-
-            if (filter.test(info) && !name.startsWith(REPLAY_PREFIX)) {
-                String fieldName = name;
-                String groupName = "";
-
-                if (name.contains("/")) {
-                    fieldName = name.substring(name.lastIndexOf('/') + 1);
-                    groupName = name.substring(0, name.lastIndexOf('/'));
+            if (fields != null) {
+                for (String field : fields) {
+                    targets.add(addEntry(new EntryInfo(name + "/" + field, "double", metadata)));
                 }
-
-                Entry newEntry = new Entry(groupName, fieldName);
-                entries.add(newEntry);
-                groups.computeIfAbsent(groupName, key -> new ArrayList<>()).add(newEntry);
-                targets.add(newEntry);
             } else {
-                targets.add(null);
+                targets.add(addEntry(new EntryInfo(name, type, metadata)));
             }
 
-            activeEntriesMap.put(entryId, new ActiveLogData(type, targets));
+            activeEntriesMap.put(entryId, new ActiveLogData(type, targets, fields != null));
         } else {
             if (payloadSize > 1) {
                 dataInputStream.skipBytes(payloadSize - 1);
             }
         }
+    }
+
+    /**
+     * Adds an entry that passes the filter to its parent path's group.
+     *
+     * @return The new entry, or null if the filter rejects it or it is a replay entry
+     */
+    private static Entry addEntry(EntryInfo info) {
+        String name = info.name();
+        if (!filter.test(info) || name.startsWith(REPLAY_PREFIX)) {
+            return null;
+        }
+
+        String fieldName = name;
+        String groupName = "";
+
+        if (name.contains("/")) {
+            fieldName = name.substring(name.lastIndexOf('/') + 1);
+            groupName = name.substring(0, name.lastIndexOf('/'));
+        }
+
+        Entry newEntry = new Entry(groupName, fieldName);
+        entries.add(newEntry);
+        groups.computeIfAbsent(groupName, key -> new ArrayList<>()).add(newEntry);
+        return newEntry;
     }
 
     private static String readString(DataInputStream dataInputStream, int length) throws IOException {

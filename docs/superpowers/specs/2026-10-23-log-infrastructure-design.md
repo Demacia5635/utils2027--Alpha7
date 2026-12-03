@@ -52,7 +52,7 @@ Problems this design removes:
 | 2 | Migration | Rewrite inside the existing `Log` class; keep the class name and most call sites |
 | 3 | Wrapping depth | Full: no `org.wpilib.telemetry` / `org.wpilib.tunable` imports outside `log` |
 | 4 | Dashboard vs file | Everything always goes to the file. Each value chooses `ALWAYS` or `DEBUG` for the dashboard; `DEBUG` values stop updating NT while `RobotCommon.getIsComp()` is true |
-| 5 | File format | One entry per value (`Telemetry/motors/X/Position`); drop the grouped arrays; `LogReader`, SysId and `LogReplay` read the new format |
+| 5 | File format | One entry per value (`Telemetry/motors/X/Position`); drop the grouped arrays; `LogReader`, SysId and `LogReplay` read the new format. **Amended 2026-12-03:** a `Loggable` can return `groupInFile() = true` (motors do); its numbers then go to the file as one `double[]` entry at its path (`Telemetry/motors/X`) whose metadata lists the names once, `{"fields":["Position",...]}`, while the dashboard keeps one topic per value. `LogReader` splits the group back into one entry per value |
 | 6 | Tunable changes | Recorded to the file under `Tunables/<path>` whenever the value changes from the dashboard |
 | 7 | Alerts | Port the 2026 `Log.alert(message, active)` / `Log.alert(message)` with edge detection and Elastic pop-ups |
 | 8 | Signal timestamps | Values are stamped with the current time. Signals are refreshed in the same loop right before they are logged, so the error is a few milliseconds. `Data.toLogTimestamp` is removed with the rest of `Data`'s logging code |
@@ -253,7 +253,8 @@ and stop updating NT. Tunables are always published; they are not affected by co
   skips unchanged values, so a constant voltage during a dynamic test would drop samples and shift
   the pairing. Therefore a motor writes these four values **every loop** (`LogTable.recordEveryLoop`,
   which calls WPILib `keepDuplicates`) — the same amount of data as today's grouped array, which is
-  also appended every loop.
+  also appended every loop. **Amended 2026-12-03:** motors are now grouped in the file (decision 5),
+  so the four values are always in the same record and `recordEveryLoop` is no longer needed for them.
 - `LogReplay` — replays per-entry data through `Log.putData` under `replay/<original path>`;
   `LogReader` skips entries under `Telemetry/replay/`.
 
