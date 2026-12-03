@@ -43,11 +43,13 @@ In VS Code: Extensions → install **Markdown Preview Mermaid Support** (`bierne
 
 ## 5. Check in Codex for VS Code
 
-1. Install OpenAI's Codex extension (`openai.chatgpt`), sign in with your own account and open a local session at the repository root. Trust this repository after reviewing its configuration. Start a fresh session after changing the configuration.
-2. Check that `frc` and `codebase-memory` are available in the MCP settings. Ask Codex to verify the repository season with frc and query the code graph. Both executables from steps 1–2 must be on the PATH inherited by VS Code.
-3. Type `$` in the prompt to select a team skill. Try `$teacher off`, then `$teacher on`. Ask for the pinned WPILib version and its source: the answer should be 2027.0.0-alpha-7. Try `$safety` on a changed file and check for a file-scoped safety report.
-4. Ask Codex to compile with the installed WPILib 2027 Java 25 JDK. In PowerShell use `.\gradlew.bat compileJava "-Dorg.gradle.java.home=C:/Users/Public/wpilib/<2027 folder>/jdk"` after replacing the placeholder. Record the actual result.
-5. Keep deploy manual. The Codex prefix rule covers direct wrapper deploy commands; it is not a general Gradle task filter. The shared project instructions prohibit deployment in all forms. To test the rule with the optional Codex CLI, use the policy checker below, which only evaluates command tokens.
+1. Install OpenAI's Codex extension (`openai.chatgpt`). On the workshop computers, Demacia Switch signs you in with your sub-team's account when you click your name; on your own computer, sign in with ChatGPT. Open the repository root folder, not a subfolder: Codex reads `AGENTS.md` from the repository root down to the folder it runs in.
+2. Trust this repository when Codex asks (or later with `/permissions`). Until you do, Codex ignores `.codex/config.toml`, `.codex/rules/` and the project MCP servers. Start a fresh session after changing the configuration.
+3. Check that `frc` and `codebase-memory` are available in the MCP settings (`/mcp`). Ask Codex to verify the repository season with frc and query the code graph. Both executables from steps 1–2 must be on the PATH inherited by VS Code.
+4. Type `$` in the prompt to select a team skill. Try `$teacher off`, then `$teacher on`. Ask for the pinned WPILib version and its source: the answer should be 2027.0.0-alpha-7. Try `$safety` on a changed file and check for a file-scoped safety report. If `$safety` fails with a model error, change `model` in `.codex/agents/safety-reviewer.toml` to a model your plan lists (for example `gpt-6.1-sol`).
+5. Ask Codex to compile with the installed WPILib 2027 Java 25 JDK. In PowerShell use `.\gradlew.bat compileJava "-Dorg.gradle.java.home=C:/Users/Public/wpilib/<2027 folder>/jdk"` after replacing the placeholder. Record the actual result. If the sandbox blocks Gradle (no network, or it can't write to `%USERPROFILE%\.gradle`), Codex asks to run the command outside the sandbox: approve `compileJava`, `build` and `test`, and never approve a command that contains `deploy`.
+6. Pick the model for the job. The workshop default from Demacia Switch is GPT-6 Luna on low effort, to save the sub-team's shared limit. For real 2027 code switch to GPT-6.2 Sol on medium effort (the picker under the prompt, or `/model`). `/status` shows how much of the limit is left.
+7. Keep deploy manual. The Codex prefix rule covers direct wrapper deploy commands; it is not a general Gradle task filter. The shared project instructions prohibit deployment in all forms. To test the rule with the optional Codex CLI, use the policy checker below, which only evaluates command tokens.
 
 ```powershell
 codex execpolicy check --rules .codex/rules/robot.rules -- '.\gradlew.bat' deploy
@@ -58,3 +60,5 @@ codex execpolicy check --rules .codex/rules/robot.rules -- '.\gradlew.bat' deplo
 - `codebase-memory` shows failed → the program isn't on PATH. Close all VS Code windows and open again, or put the full path to `codebase-memory-mcp.exe` in `.mcp.json` on your computer only (don't commit it).
 - `frc` shows failed → run `frc-mcp sync` again. frc-mcp doesn't work through a proxy.
 - Updating codebase-memory later: run the same `install.ps1` again.
+- Codex doesn't show `frc`, `codebase-memory`, the team skills or the deploy rule → the repository isn't trusted, or you opened a subfolder. Open the repository root, trust it, and start a new session.
+- Codex shows `frc` or `codebase-memory` as failed → the program isn't on the PATH that VS Code started with. Close all VS Code windows and open again.

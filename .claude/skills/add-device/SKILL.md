@@ -5,7 +5,7 @@ description: Add a motor or sensor using the Demacia config/wrapper classes on W
 
 # Add a device (2027)
 
-Read `.claude/rules/hardware.md` and `.claude/rules/wpilib-2027.md` first if they are not loaded.
+Read `.claude/rules/hardware.md` first if it is not loaded. The 2027 API traps are in the WPILib 2027 section of `AGENTS.md`.
 
 ## A. An existing device type (most common)
 
@@ -23,7 +23,7 @@ Follow an existing pair exactly, for example `LimitSwitch` + `LimitSwitchConfig`
 - `Xxx extends <WPILib or vendor class> implements DigitalSensorInterface | AnalogSensorInterface | SensorInterface`.
 - In the constructor: store the name, `Log.publishTelemetry("sensors/" + name, this)`, `ElasticGenerator.getInstance().registerSensor(this)`, and add file logging like the sibling does.
 - Implement `getName()`, `get()`, `checkElectronics()` and `logTo(TelemetryTable table)`.
-- WPILib hardware classes are under `org.wpilib.hardware.*` (see `wpilib-2027.md`). Verify the class exists in alpha-7 with frc-mcp before extending it.
+- WPILib hardware classes are under `org.wpilib.hardware.*` (see the WPILib 2027 section of `AGENTS.md`). Verify the class exists in alpha-7 with frc-mcp before extending it.
 
 ## C. A new motor controller
 
