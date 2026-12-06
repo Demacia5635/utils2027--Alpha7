@@ -3,7 +3,7 @@
 In 2027, `SmartDashboard`, `Sendable`, `SendableBuilder`, `SendableRegistry` and `SendableChooser` were removed. They are replaced by two APIs:
 
 - **Telemetry** (`org.wpilib.telemetry`) is read-only output. It appears in NetworkTables under `/Telemetry/...`.
-- **Tunables** (`org.wpilib.tunable`) are values the dashboard can change, plus commands and choosers. They appear under `/Tunables/...`.
+- **Tunables** (`org.wpilib.tunable`) are values the dashboard can change, plus commands and choosers. They appear under `/Tunables/...`
 
 ## Conventions in this library
 
