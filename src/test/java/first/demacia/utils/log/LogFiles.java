@@ -44,4 +44,21 @@ final class LogFiles {
     });
     return values;
   }
+
+  /**
+   * Reads the start record of every entry in a DataLog: its name, type and metadata.
+   *
+   * @param wpilog The bytes of a .wpilog file
+   * @return The start records, keyed by entry name
+   */
+  static Map<String, DataLogRecord.StartRecordData> starts(byte[] wpilog) {
+    Map<String, DataLogRecord.StartRecordData> starts = new HashMap<>();
+    new DataLogReader(ByteBuffer.wrap(wpilog)).forEach(record -> {
+      if (record.isStart()) {
+        DataLogRecord.StartRecordData start = record.getStartData();
+        starts.put(start.name, start);
+      }
+    });
+    return starts;
+  }
 }

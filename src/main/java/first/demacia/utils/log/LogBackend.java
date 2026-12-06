@@ -9,6 +9,7 @@ import org.wpilib.backend.DataLogTelemetryBackend;
 import org.wpilib.backend.NetworkTablesTelemetryBackend;
 import org.wpilib.datalog.DataLog;
 import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.telemetry.DiscardTelemetryBackend;
 import org.wpilib.telemetry.TelemetryBackend;
 import org.wpilib.telemetry.TelemetryEntry;
 import org.wpilib.util.protobuf.Protobuf;
@@ -16,15 +17,20 @@ import org.wpilib.util.struct.Struct;
 
 /**
  * Telemetry backend that sends every value to the log file, and to the dashboard unless the path is
- * a debug path and the robot is in competition.
+ * a debug path and the robot is in competition. Values of a grouped object go to the dashboard
+ * only, and the group's array to the file only (see {@link GroupPaths}).
  * <p>
  * The competition check happens on every write, so switching modes takes effect on the next value.
  * </p>
  */
 final class LogBackend implements TelemetryBackend {
+  /** Stands in for the file or the dashboard on a path that one of them does not get */
+  private static final TelemetryEntry DISCARD = new DiscardTelemetryBackend().getEntry("");
+
   private final TelemetryBackend dashboard;
   private final TelemetryBackend file;
   private final DebugPaths debugPaths;
+  private final GroupPaths groupPaths;
   private final BooleanSupplier isComp;
   private final ConcurrentMap<String, TelemetryEntry> entries = new ConcurrentHashMap<>();
 
@@ -32,13 +38,15 @@ final class LogBackend implements TelemetryBackend {
    * @param dashboard  Backend the dashboard reads
    * @param file       Backend that writes the log file
    * @param debugPaths Paths hidden from the dashboard in competition
+   * @param groupPaths Grouped values, kept out of the file, and group arrays, kept off the dashboard
    * @param isComp     Whether the robot is currently in competition
    */
   LogBackend(TelemetryBackend dashboard, TelemetryBackend file, DebugPaths debugPaths,
-      BooleanSupplier isComp) {
+      GroupPaths groupPaths, BooleanSupplier isComp) {
     this.dashboard = Objects.requireNonNull(dashboard, "dashboard");
     this.file = Objects.requireNonNull(file, "file");
     this.debugPaths = Objects.requireNonNull(debugPaths, "debugPaths");
+    this.groupPaths = Objects.requireNonNull(groupPaths, "groupPaths");
     this.isComp = Objects.requireNonNull(isComp, "isComp");
   }
 
@@ -49,19 +57,22 @@ final class LogBackend implements TelemetryBackend {
    * @param inst       The NetworkTables instance the dashboard reads
    * @param log        The DataLog to write to
    * @param debugPaths Paths hidden from the dashboard in competition
+   * @param groupPaths Grouped values, kept out of the file, and group arrays, kept off the dashboard
    * @param isComp     Whether the robot is currently in competition
    * @return The new backend
    */
   static LogBackend create(NetworkTableInstance inst, DataLog log, DebugPaths debugPaths,
-      BooleanSupplier isComp) {
+      GroupPaths groupPaths, BooleanSupplier isComp) {
     return new LogBackend(new NetworkTablesTelemetryBackend(inst, "/Telemetry"),
-        new DataLogTelemetryBackend(log, "Telemetry"), debugPaths, isComp);
+        new DataLogTelemetryBackend(log, "Telemetry"), debugPaths, groupPaths, isComp);
   }
 
   @Override
   public TelemetryEntry getEntry(String path) {
     return entries.computeIfAbsent(path, p -> new Entry(
-        file.getEntry(p), dashboard.getEntry(p), debugPaths.contains(p), isComp));
+        groupPaths.toFile(p) ? file.getEntry(p) : DISCARD,
+        groupPaths.toDashboard(p) ? dashboard.getEntry(p) : DISCARD,
+        debugPaths.contains(p), isComp));
   }
 
   @Override

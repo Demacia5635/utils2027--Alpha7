@@ -120,12 +120,13 @@ public class Log extends SubsystemBase {
     TunableRegistry.setReportWarning(msg -> warnOnce("Tunables: " + msg));
 
     debugPaths = new DebugPaths();
+    GroupPaths groupPaths = new GroupPaths();
     TelemetryRegistry.registerBackend("", LogBackend.create(
-        NetworkTableInstance.getDefault(), log, debugPaths, RobotCommon::getIsComp));
+        NetworkTableInstance.getDefault(), log, debugPaths, groupPaths, RobotCommon::getIsComp));
 
     Consumer<String> warn = message -> log(message, Severity.WARNING);
     root = new LogTable(Telemetry.getTable());
-    values = new LoggedValues(root, debugPaths, warn, RobotCommon::getIsComp);
+    values = new LoggedValues(root, debugPaths, groupPaths, warn, RobotCommon::getIsComp);
     tuning = new Tuning(TunableRegistry.getTable("/"), log, warn);
     alerts = new Alerts(ElasticNotifier.networkTables(NetworkTableInstance.getDefault()),
         Timer::getTimestamp, Log::isElasticConnected, DataLogManager::log);
