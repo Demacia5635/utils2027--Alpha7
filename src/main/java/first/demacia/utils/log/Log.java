@@ -133,8 +133,8 @@ public class Log extends SubsystemBase {
     logManager = new Log();
     log("log manager is ready");
 
-    button("sysID/sysidCommand", new SysidCommand());
-    button("replay/LoadLatestLog", new LogReplayCommand());
+    putData("sysID/sysidCommand", new SysidCommand());
+    putData("replay/LoadLatestLog", new LogReplayCommand());
     RobotCommon.init();
   }
 
@@ -225,7 +225,7 @@ public class Log extends SubsystemBase {
    * @param path  The log path
    * @param value The value
    */
-  public static void put(String path, double value) {
+  public static void putData(String path, double value) {
     root.put(path, value);
   }
 
@@ -235,7 +235,7 @@ public class Log extends SubsystemBase {
    * @param path  The log path
    * @param value The value
    */
-  public static void put(String path, boolean value) {
+  public static void putData(String path, boolean value) {
     root.put(path, value);
   }
 
@@ -245,7 +245,7 @@ public class Log extends SubsystemBase {
    * @param path  The log path
    * @param value The value
    */
-  public static void put(String path, String value) {
+  public static void putData(String path, String value) {
     root.put(path, value);
   }
 
@@ -256,7 +256,7 @@ public class Log extends SubsystemBase {
    * @param path  The log path
    * @param value The value
    */
-  public static <T> void put(String path, T value) {
+  public static <T> void putData(String path, T value) {
     root.put(path, value);
   }
 
@@ -278,7 +278,7 @@ public class Log extends SubsystemBase {
    * @param getter Reads the current value
    * @param setter Applies an edit
    */
-  public static void tune(String path, DoubleSupplier getter, DoubleConsumer setter) {
+  public static void putData(String path, DoubleSupplier getter, DoubleConsumer setter) {
     tuning.number(path, getter, setter);
   }
 
@@ -289,7 +289,7 @@ public class Log extends SubsystemBase {
    * @param getter Reads the current value
    * @param setter Applies an edit
    */
-  public static void tune(String path, BooleanSupplier getter, BooleanConsumer setter) {
+  public static void putData(String path, BooleanSupplier getter, BooleanConsumer setter) {
     tuning.flag(path, getter, setter);
   }
 
@@ -300,7 +300,7 @@ public class Log extends SubsystemBase {
    * @param type  The type shown by the dashboard
    * @param group Adds the group's values
    */
-  public static void tune(String path, String type, TunableGroup group) {
+  public static void putData(String path, String type, TunableGroup group) {
     tuning.group(path, type, group);
   }
 
@@ -310,7 +310,7 @@ public class Log extends SubsystemBase {
    * @param path  The dashboard path
    * @param field The field
    */
-  public static void tune(String path, Field2d field) {
+  public static void putData(String path, Field2d field) {
     tuning.field(path, field);
   }
 
@@ -321,7 +321,7 @@ public class Log extends SubsystemBase {
    * @param getter Reads the current values
    * @param setter Applies an edit
    */
-  public static void tuneArray(String path, Supplier<double[]> getter, Consumer<double[]> setter) {
+  public static void putData(String path, Supplier<double[]> getter, Consumer<double[]> setter) {
     tuning.array(path, getter, setter);
   }
 
@@ -342,7 +342,7 @@ public class Log extends SubsystemBase {
    * @param path    The dashboard path
    * @param command The command to run
    */
-  public static void button(String path, Command command) {
+  public static void putData(String path, Command command) {
     tuning.button(path, command);
   }
 
