@@ -56,7 +56,7 @@ public abstract class BaseMotor implements MotorInterface {
     addLog();
     setName(name);
     Log.putData("motors/" + name, this);
-    Log.tune("motors/" + name + "/test Value", this::getTestValue, this::setTestValue);
+    Log.putData("motors/" + name + "/test Value", this::getTestValue, this::setTestValue);
     Log.log(name + " motor initialized");
     ElasticGenerator.getInstance().registerMotor(this);
     Sysid.registerMotor(this);
@@ -100,7 +100,7 @@ public abstract class BaseMotor implements MotorInterface {
   }
 
   private void addLog() {
-    Log.button("motors/" + getName() + "/test value command",
+    Log.putData("motors/" + getName() + "/test value command",
         new RunCommand(() -> applyControlModeValue(valueControlMode, testValue))
             .finallyDo(interrupted -> stop()));
 
@@ -384,7 +384,7 @@ public abstract class BaseMotor implements MotorInterface {
       applyPidFfConfigs(slot);
     }).ignoringDisable(true);
 
-    Log.tune("motors/" + getName() + "/PID+FF config slot " + slot, "PID+FF Config", t -> {
+    Log.putData("motors/" + getName() + "/PID+FF config slot " + slot, "PID+FF Config", t -> {
       boolean[] flags = getSysidFlags();
 
       t.number("KP", () -> config.pidFfParams[slot].kP(), (v) -> config.pidFfParams[slot].setKP(v));
@@ -413,7 +413,7 @@ public abstract class BaseMotor implements MotorInterface {
   private void configMotionMagic() {
     Command configMotionMagicCmd = new InstantCommand(this::applyMotionMagicConfigs).ignoringDisable(true);
 
-    Log.tune("motors/" + getName() + "/Motion Magic Config", "Motion Magic Config", t -> {
+    Log.putData("motors/" + getName() + "/Motion Magic Config", "Motion Magic Config", t -> {
       t.number("Vel", () -> config.maxVelocity, (maxVelocity) -> config.maxVelocity = maxVelocity);
       t.number("Acc", () -> config.maxAcceleration, (maxAcceleration) -> config.maxAcceleration = maxAcceleration);
       t.number("Jerk", () -> config.maxJerk, (maxJerk) -> config.maxJerk = maxJerk);

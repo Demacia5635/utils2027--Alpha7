@@ -91,16 +91,16 @@ public class BaseMechanism extends SubsystemBase implements Loggable {
 
         // Create individual Brake/Coast buttons for each motor
         for (String motorName : motorNames) {
-            Log.button(getName() + "/" + motorName + "/set brake " + motorName, 
+            Log.putData(getName() + "/" + motorName + "/set brake " + motorName, 
                 new InstantCommand(() -> setNeutralMode(motorName, true)).ignoringDisable(true));
-            Log.button(getName() + "/" + motorName + "/set coast " + motorName, 
+            Log.putData(getName() + "/" + motorName + "/set coast " + motorName, 
                 new InstantCommand(() -> setNeutralMode(motorName, false)).ignoringDisable(true));
         }
 
         // Create global Brake/Coast buttons for the whole mechanism
-        Log.button(getName() + "/set coast " + getName(), 
+        Log.putData(getName() + "/set coast " + getName(), 
                 new InstantCommand(() -> setNeutralMode(false)).ignoringDisable(true));
-        Log.button(getName() + "/set brake " + getName(), 
+        Log.putData(getName() + "/set brake " + getName(), 
                 new InstantCommand(() -> setNeutralMode(true)).ignoringDisable(true));
         
         Log.putData(name, this);
@@ -115,7 +115,7 @@ public class BaseMechanism extends SubsystemBase implements Loggable {
     public void withPowerCommand(String motorName, DoubleSupplier powerSupplier) {
         ElasticGenerator.getInstance().registerPowerCommand(this, motors.get(motorName).motor);
 
-        Log.button(getName() + "/" + motorName + "/set power command " + motorName, 
+        Log.putData(getName() + "/" + motorName + "/set power command " + motorName, 
             new PowerCommand(this, motorName, powerSupplier));
     }
 
@@ -294,7 +294,7 @@ public class BaseMechanism extends SubsystemBase implements Loggable {
         
         ElasticGenerator.getInstance().registerAutoCalibration(this, motors.get(motorName).motor);
     
-        Log.button(getName() + "/" + motorName + "/" + motorName + " manual reset", new InstantCommand(() -> {
+        Log.putData(getName() + "/" + motorName + "/" + motorName + " manual reset", new InstantCommand(() -> {
             node.motor.setEncoderPosition(resetPos);
             node.hasCalibrated = true;
             Log.log(node.hasCalibrated);

@@ -7,7 +7,7 @@ public class RobotCommon {
     private static boolean isComp = false;
 
     static {
-        Log.tune("RC", "RobotCommon", t -> {
+        Log.putData("RC", "RobotCommon", t -> {
             t.flag("is red", RobotCommon::getIsRed, RobotCommon::setIsRed);
             t.flag("is comp", RobotCommon::getIsComp, RobotCommon::setIsComp);
         });

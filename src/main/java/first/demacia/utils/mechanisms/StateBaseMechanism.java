@@ -98,7 +98,7 @@ public class StateBaseMechanism extends BaseMechanism {
         // Listener to update the local state variable when dashboard selection changes
         stateChooser.onChange(state -> this.state = state);
         
-        Log.tuneArray(getName() + "/" + getName() + " Test Values", this::getTestValues, this::setTestValues);
+        Log.putData(getName() + "/" + getName() + " Test Values", this::getTestValues, this::setTestValues);
 
         for (int i = 0; i < getState().getValues().length; i++){
             final int index = i;

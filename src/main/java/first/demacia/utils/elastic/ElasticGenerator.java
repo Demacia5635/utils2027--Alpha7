@@ -138,11 +138,11 @@ public class ElasticGenerator {
                 StandardOpenOption.WRITE
             );
             
-            Log.put("elastic/Status", "Saved at: " + file.getAbsolutePath());
+            Log.putData("elastic/Status", "Saved at: " + file.getAbsolutePath());
             Log.log("Elastic layout saved successfully at: " + file.getAbsolutePath());  
         } catch (IOException e) {
             Log.log("Failed to save Elastic layout: " + e.getMessage());
-            Log.put("elastic/Status", "Failed to save: " + e.getMessage());
+            Log.putData("elastic/Status", "Failed to save: " + e.getMessage());
         }
     }
 
