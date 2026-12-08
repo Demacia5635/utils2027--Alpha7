@@ -9,6 +9,10 @@ public class RobotCommon {
 
     static {
         SmartDashboard.putData("RC", new RobotCommon());
+        builder.addBooleanProperty("is red", () -> getIsRed(), (val) -> setIsRed(val));
+        builder.addBooleanProperty("is comp", () -> getIsComp(), (val) -> setIsComp(val));
+
+        Log.
     }
 
     public static void init() {}
@@ -27,12 +31,5 @@ public class RobotCommon {
 
     public static void setIsComp(boolean newIsComp){
         isComp = newIsComp;
-    }
-
-    @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.setSmartDashboardType("RobotCommon");
-        builder.addBooleanProperty("is red", () -> getIsRed(), (val) -> setIsRed(val));
-        builder.addBooleanProperty("is comp", () -> getIsComp(), (val) -> setIsComp(val));
     }
 }
