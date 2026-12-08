@@ -8,9 +8,16 @@ import org.wpilib.telemetry.TelemetryTable;
  */
 public final class LogTable {
   private final TelemetryTable table;
+  /** Collects this table's numbers when its object is grouped in the log file; null otherwise */
+  private final FileGroup group;
 
   LogTable(TelemetryTable table) {
+    this(table, null);
+  }
+
+  private LogTable(TelemetryTable table, FileGroup group) {
     this.table = table;
+    this.group = group;
   }
 
   /**
@@ -21,6 +28,33 @@ public final class LogTable {
    */
   public LogTable table(String name) {
     return new LogTable(table.getTable(name));
+  }
+
+  /**
+   * Gets a child table whose numbers are also collected into a group.
+   *
+   * @param name The child name; may contain slashes
+   * @param group The group, or null for an ordinary table
+   * @return The child table
+   */
+  LogTable table(String name, FileGroup group) {
+    return new LogTable(table.getTable(name), group);
+  }
+
+  /** @return The path of this table, with a trailing slash */
+  String path() {
+    return table.getPath();
+  }
+
+  /**
+   * Sets a property of a value, which the log file stores as the entry's metadata.
+   *
+   * @param name The value name
+   * @param key The property key
+   * @param value The property value, as JSON
+   */
+  void setProperty(String name, String key, String value) {
+    table.setProperty(name, key, value);
   }
 
   /**
@@ -40,6 +74,9 @@ public final class LogTable {
    * @param value The value
    */
   public void put(String name, double value) {
+    if (group != null) {
+      group.put(table.getPath(), name, value);
+    }
     table.log(name, value);
   }
 
@@ -113,6 +150,10 @@ public final class LogTable {
    */
   public <T> void put(String name, T value) {
     if (value == null) {
+      return;
+    }
+    if (group != null && (value instanceof Double || value instanceof Float)) {
+      put(name, ((Number) value).doubleValue());
       return;
     }
     // TelemetryTable's generic log has no array branch and would log value.toString()

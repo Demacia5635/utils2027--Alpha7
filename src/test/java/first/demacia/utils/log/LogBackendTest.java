@@ -1,5 +1,6 @@
 package first.demacia.utils.log;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -21,6 +22,7 @@ class LogBackendTest {
   private MockTelemetryBackend dashboard;
   private MockTelemetryBackend file;
   private DebugPaths debugPaths;
+  private GroupPaths groupPaths;
   private boolean isComp;
 
   @BeforeEach
@@ -28,6 +30,7 @@ class LogBackendTest {
     dashboard = new MockTelemetryBackend();
     file = new MockTelemetryBackend();
     debugPaths = new DebugPaths();
+    groupPaths = new GroupPaths();
     isComp = false;
   }
 
@@ -37,7 +40,7 @@ class LogBackendTest {
   }
 
   private void registerMocks() {
-    TelemetryRegistry.registerBackend("", new LogBackend(dashboard, file, debugPaths, () -> isComp));
+    TelemetryRegistry.registerBackend("", new LogBackend(dashboard, file, debugPaths, groupPaths, () -> isComp));
   }
 
   @Test
@@ -109,11 +112,33 @@ class LogBackendTest {
   }
 
   @Test
+  void groupedValueSkipsTheFile() {
+    groupPaths.addField("/motors/arm/Voltage");
+    registerMocks();
+
+    Telemetry.log("motors/arm/Voltage", 3.5);
+
+    assertEquals(3.5, dashboard.getLastValue("/motors/arm/Voltage", Double.class));
+    assertNull(file.getLastAction("/motors/arm/Voltage"));
+  }
+
+  @Test
+  void groupArraySkipsTheDashboard() {
+    groupPaths.addGroup("/motors/arm");
+    registerMocks();
+
+    Telemetry.log("motors/arm", new double[] {1.0, 2.0});
+
+    assertNull(dashboard.getLastAction("/motors/arm"));
+    assertArrayEquals(new double[] {1.0, 2.0}, file.getLastValue("/motors/arm", double[].class));
+  }
+
+  @Test
   void createWritesTelemetryToTheLogFile() {
     ByteArrayOutputStream stream = new ByteArrayOutputStream();
     try (NetworkTableInstance inst = NetworkTableInstance.create();
         DataLogWriter log = new DataLogWriter(stream)) {
-      TelemetryRegistry.registerBackend("", LogBackend.create(inst, log, debugPaths, () -> isComp));
+      TelemetryRegistry.registerBackend("", LogBackend.create(inst, log, debugPaths, groupPaths, () -> isComp));
 
       Telemetry.log("motors/arm/Voltage", 3.5);
       // An in-memory DataLogWriter only copies its buffer to the stream on flush, not on close
@@ -130,7 +155,7 @@ class LogBackendTest {
     try (NetworkTableInstance inst = NetworkTableInstance.create();
         DataLogWriter log = new DataLogWriter(new ByteArrayOutputStream());
         DoubleSubscriber subscriber = inst.getDoubleTopic("/Telemetry/motors/arm/Voltage").subscribe(0)) {
-      TelemetryRegistry.registerBackend("", LogBackend.create(inst, log, debugPaths, () -> isComp));
+      TelemetryRegistry.registerBackend("", LogBackend.create(inst, log, debugPaths, groupPaths, () -> isComp));
 
       Telemetry.log("motors/arm/Voltage", 3.5);
 

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 import org.wpilib.datalog.DataLogReader;
 import org.wpilib.datalog.DataLogRecord;
 
@@ -15,7 +16,7 @@ import org.wpilib.datalog.DataLogRecord;
  * Usage: tools/check-log.ps1 [path-to.wpilog]   (default: the newest file in logs/)
  */
 public class CheckLog {
-  record Info(String name, String type, List<Object> values) {}
+  record Info(String name, String type, String metadata, List<Object> values) {}
 
   static int failures = 0;
 
@@ -64,24 +65,19 @@ public class CheckLog {
   }
 
   static void checkMotors(Map<String, Info> entries) {
-    Map<String, Map<String, Integer>> motors = new TreeMap<>();
-    for (Info info : entries.values()) {
-      if (!info.name.startsWith("Telemetry/motors/")) continue;
-      String rest = info.name.substring("Telemetry/motors/".length());
-      int slash = rest.lastIndexOf('/');
-      if (slash < 0) continue;
-      motors.computeIfAbsent(rest.substring(0, slash), k -> new HashMap<>())
-          .put(rest.substring(slash + 1), info.values.size());
-    }
-    if (motors.isEmpty()) {
-      check("motors are logged under Telemetry/motors/", false, "no motor entries");
-      return;
-    }
-    for (var motor : motors.entrySet()) {
-      Map<String, Integer> c = motor.getValue();
-      List<Integer> counts = Arrays.asList(c.get("Position"), c.get("Velocity"), c.get("Acceleration"), c.get("Voltage"));
-      boolean equal = !counts.contains(null) && counts.stream().distinct().count() == 1;
-      check("SysId series have equal length: " + motor.getKey(), equal, "Pos/Vel/Acc/Volt = " + counts);
+    // A grouped motor is one double[] entry whose metadata lists its value names: {"fields":[...]}
+    List<Info> motors = entries.values().stream()
+        .filter(info -> info.name.startsWith("Telemetry/motors/") && info.metadata.contains("\"fields\""))
+        .toList();
+    check("motors are logged as one entry each under Telemetry/motors/", !motors.isEmpty(),
+        motors.isEmpty() ? "no motor groups" : motors.size() + " motors");
+    for (Info motor : motors) {
+      List<String> missing = Stream.of("Position", "Velocity", "Acceleration", "Voltage")
+          .filter(field -> !motor.metadata.contains("\"" + field + "\"")).toList();
+      check("motor entry has the SysId values: " + motor.name, motor.type.equals("double[]") && missing.isEmpty(),
+          motor.type + ", missing " + missing);
+      check("motor values are not also written one by one: " + motor.name,
+          !entries.containsKey(motor.name + "/Position"), "");
     }
   }
 
@@ -122,7 +118,7 @@ public class CheckLog {
     new DataLogReader(file.getPath()).forEach(record -> {
       if (record.isStart()) {
         var start = record.getStartData();
-        Info info = new Info(start.name, start.type, new ArrayList<>());
+        Info info = new Info(start.name, start.type, start.metadata, new ArrayList<>());
         byId.put(start.entry, info);
         byName.put(start.name, info);
       } else if (!record.isControl()) {
