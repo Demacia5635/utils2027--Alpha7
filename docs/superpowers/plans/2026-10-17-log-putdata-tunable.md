@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Season 2027 APIs only (`org.wpilib.*`; never `edu.wpi.first.*`). `BooleanConsumer` is `org.wpilib.util.function.BooleanConsumer`.
+- Season 2027 APIs only (`org.wpilib.*`; never `org.wpilib.*`). `BooleanConsumer` is `org.wpilib.util.function.BooleanConsumer`.
 - Overload signatures, exactly:
   - `public static LogEntry<Double> putData(String name, DoubleSupplier getter, DoubleConsumer setter)`
   - `public static LogEntry<Boolean> putData(String name, BooleanSupplier getter, BooleanConsumer setter)`

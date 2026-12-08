@@ -4,21 +4,21 @@
 
 package first.demacia.utils.chassis;
 
+import org.wpilib.math.util.kinematics.ChassisSpeeds;
+import org.wpilib.framework.RobotState;
 import org.wpilib.command2.Command;
-import org.wpilib.driverstation.Gamepad;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.math.kinematics.ChassisVelocities;
 import first.demacia.utils.RobotCommon;
+import first.demacia.utils.controller.CommandController;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class DriveCommand extends Command {
   private Chassis chassis;
-  private Gamepad controller;
-  private ChassisVelocities velocities;
+  private CommandController controller;
+  private ChassisSpeeds speeds;
   private boolean precisionMode;
 
   /** Creates a new DriveCommand. */
-  public DriveCommand(Chassis chassis, Gamepad controller) {
+  public DriveCommand(Chassis chassis, CommandController controller) {
     this.chassis = chassis;
     this.controller = controller;
     precisionMode = false;
@@ -54,7 +54,7 @@ public class DriveCommand extends Command {
     double joyY = controller.getLeftX() * direction;
     
     // Calculate r]otation from trigger axes
-    double rot = controller.getRightTrigger() - controller.getLeftTrigger();
+    double rot = controller.getLeftTrigger() - controller.getRightTrigger();
     
     double velX = Math.pow(joyX, 2) * chassis.getMaxDriveVelocity() * Math.signum(joyX);
     double velY = Math.pow(joyY, 2) * chassis.getMaxDriveVelocity() * Math.signum(joyY);
@@ -65,9 +65,8 @@ public class DriveCommand extends Command {
         // velRot /= 4;
     }
 
-    velocities = new ChassisVelocities(velX, velY, velRot);
-    velocities = velocities.toRobotRelative(chassis.getGyroAngle());
-    chassis.setVelocitiesFieldRel(velocities);
+    speeds = new ChassisSpeeds(velX, velY, velRot);
+    chassis.setSpeedsFieldRel(speeds);
   }
 
   // Called once the command ends or is interrupted.

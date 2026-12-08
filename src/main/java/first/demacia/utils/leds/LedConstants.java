@@ -9,7 +9,7 @@ public class LedConstants {
 
   /**
    * the blink time between what is color and what is off <br></br>
-   * {@code Timer.getTimestamp() % BLINK_TIME != 0 ? color : Color.BLACK}
+   * {@code Timer.getTimestamp() % BLINK_TIME != 0 ? color : Color.kBlack}
    */
   public static final double BLINK_TIME = 3;
 }

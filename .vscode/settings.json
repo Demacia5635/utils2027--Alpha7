@@ -53,9 +53,9 @@
     "javax.swing.*",
     "javax.management.*",
     "javax.smartcardio.*",
-    "org.wpilib.math.proto.*",
-    "org.wpilib.math.**.proto.*",
-    "org.wpilib.math.**.struct.*",
+    "org.wpilib.math.util.proto.*",
+    "org.wpilib.math.util.**.proto.*",
+    "org.wpilib.math.util.**.struct.*",
   ],
   "java.debug.settings.enableRunDebugCodeLens": false,
   "java.dependency.enableDependencyCheckup": false

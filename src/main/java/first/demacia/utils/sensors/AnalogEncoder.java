@@ -1,11 +1,11 @@
 package first.demacia.utils.sensors;
 
-import first.demacia.utils.log.LogTable;
-
-
-
+import java.util.function.Supplier;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.simulation.AnalogEncoderSim;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.Log.LogLevel;
 
 /**
  * Analog absolute encoder wrapper (e.g., MA3, REV Through Bore).
@@ -36,7 +36,9 @@ import first.demacia.utils.log.Log;
  * </pre>
  */
 public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder implements AnalogSensorInterface{
-    AnalogEncoderConfig config;
+    private AnalogEncoderConfig config;
+
+    private AnalogEncoderSim sim;
 
     /**
      * Creates an analog encoder.
@@ -46,8 +48,13 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
     public AnalogEncoder(AnalogEncoderConfig config){
         super(config.echoChannel, config.fullRange, config.offset);
         this.config = config;
+        if (RobotBase.isSimulation()) {
+            sim = new AnalogEncoderSim(this);
+        }
+        setName(config.name);
         configEncoder();
-        Log.putData("sensors/" + config.name, this);
+        addLog();
+        SmartDashboard.putData("sensors/" + config.name, this);
         Log.log(getName() + " analog encoder initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
@@ -57,6 +64,14 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
         setVoltagePercentageRange(config.minRange, config.maxRange);
     }
 
+    @SuppressWarnings("unchecked")
+    private void addLog() {
+        Log.putData(getName() + ": Position", 
+            new Supplier[]{
+                this::get
+            }
+            , LogLevel.LOG_ONLY, "sensors", false);
+    }
 
     /**
      * Checks sensor health (no-op for analog inputs).
@@ -94,13 +109,9 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
     }
     
     @Override
-    public void log(LogTable table) {
-        table.put("value", get());
-        table.put("Position", get());
-    }
-
-    @Override
-    public String logType() {
-        return "AbsoluteEncoder";
+    public void initSendable(SendableBuilder builder) {
+        builder.setSmartDashboardType("AbsoluteEncoder");
+        builder.addDoubleProperty("Value", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
+        builder.addDoubleProperty("Position", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
     }
 }

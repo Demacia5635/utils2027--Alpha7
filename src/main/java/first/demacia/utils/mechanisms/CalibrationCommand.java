@@ -5,8 +5,9 @@
 package first.demacia.utils.mechanisms;
 
 import java.util.function.BooleanSupplier;
-import org.wpilib.command2.Command;
+
 import org.wpilib.system.Timer;
+import org.wpilib.command2.Command;
 import first.demacia.utils.motors.MotorInterface;
 
 /**
@@ -89,8 +90,10 @@ public class CalibrationCommand extends Command {
     timer.stop();
     timer.reset();
     motor.stop();
-    motor.setEncoderPosition(resetPos);
-    mechanism.setCalibration(motorName, true);
+    if (!interrupted) {
+      motor.setEncoderPosition(resetPos);
+      mechanism.setCalibration(motorName, true);
+    }
   }
 
   // Returns true when the command should end.

@@ -1,19 +1,18 @@
 package first.demacia.utils.sensors;
 
-import first.demacia.utils.log.LogTable;
-
- import com.ctre.phoenix6.hardware.Pigeon2; 
- import com.ctre.phoenix6.configs.Pigeon2Configuration;
-import org.wpilib.math.geometry.Rotation2d;
+import com.ctre.phoenix6.hardware.Pigeon2;
+import com.ctre.phoenix6.configs.Pigeon2Configuration;
+import org.wpilib.math.util.geometry.Rotation2d;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.LinearAcceleration;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.system.Timer;
-
 import first.demacia.utils.Data;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.motors.BaseMotorConfig.Canbus;
+import first.demacia.utils.log.Log.LogLevel;
+import java.util.function.Supplier;
 
 /**
  * CTRE Pigeon2 IMU (Inertial Measurement Unit) wrapper.
@@ -46,36 +45,35 @@ import first.demacia.utils.motors.BaseMotorConfig.Canbus;
  * double heading = gyro.getCurrentYaw();  // Radians
  * 
  * // Use for field-relative drive
- * ChassisVelocities velocities = ChassisVelocities.fromFieldRelativevelocities(
+ * ChassisSpeeds speeds = ChassisSpeeds.fromFieldRelativeSpeeds(
  *     vx, vy, omega,
  *     new Rotation2d(gyro.getCurrentYaw())
  * );
  * </pre>
  */
 public class Pigeon extends Pigeon2 implements SensorInterface{
-    PigeonConfig config;
-    String name;
-    Pigeon2Configuration pigeonConfig;
+    private PigeonConfig config;
+    private Pigeon2Configuration pigeonConfig;
 
-    Data<Angle> yawSignal;
-    Data<Angle> pitchSignal;
-    Data<Angle> rollSignal;
-    Data<AngularVelocity> xVelocitySignal;
-    Data<AngularVelocity> yVelocitySignal;
-    Data<AngularVelocity> zVelocitySignal;
-    Data<LinearAcceleration> xAccelerationSignal;
-    Data<LinearAcceleration> yAccelerationSignal;
-    Data<LinearAcceleration> zAccelerationSignal;
+    private Data<Angle> yawSignal;
+    private Data<Angle> pitchSignal;
+    private Data<Angle> rollSignal;
+    private Data<AngularVelocity> xVelocitySignal;
+    private Data<AngularVelocity> yVelocitySignal;
+    private Data<AngularVelocity> zVelocitySignal;
+    private Data<LinearAcceleration> xAccelerationSignal;
+    private Data<LinearAcceleration> yAccelerationSignal;
+    private Data<LinearAcceleration> zAccelerationSignal;
 
-    double lastXVelocity;
-    double lastXTimestamp;
-    double lastXAcceleration;
-    double lastYVelocity;
-    double lastYTimestamp;
-    double lastYAcceleration;
-    double lastZVelocity;
-    double lastZTimestamp;
-    double lastZAcceleration;
+    private double lastXVelocity;
+    private double lastXTimestamp;
+    private double lastXAcceleration;
+    private double lastYVelocity;
+    private double lastYTimestamp;
+    private double lastYAcceleration;
+    private double lastZVelocity;
+    private double lastZTimestamp;
+    private double lastZAcceleration;
 
     /**
      * Creates a Pigeon2 IMU.
@@ -85,11 +83,12 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
     public Pigeon(PigeonConfig config){
         super(config.id, config.canbus.canbus);
         this.config = config;
-        name = config.name;
+        setName(config.name);
         configPigeon();
         setStatusSignals();
-        Log.putData("sensors/" + config.name, this);
-		Log.log(name + " pigeon initialized");
+        addLog();
+        SmartDashboard.putData("sensors/" + config.name, this);
+		Log.log(getName() + " pigeon initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
 
@@ -135,10 +134,26 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
      */
     public void checkElectronics() {
         if (getFaultField().getValue() != 0) {
-            Log.log(name + " have a fault: " + getFaultField().getValue());
+            Log.log(getName() + " have a fault: " + getFaultField().getValue());
         }
     }
 
+    @SuppressWarnings({"unchecked"})
+    private void addLog() {
+        Log.putData(getName() + ": yaw, pitch, roll", 
+            new Data[]{
+                yawSignal,
+                pitchSignal,
+                rollSignal
+            }
+            , LogLevel.LOG_ONLY, "sensors", false);
+            
+        Log.putData(getName() + ": is Connected", 
+            new Supplier[]{
+                this::isConnected
+            }
+            , LogLevel.LOG_ONLY, "sensors", false);
+    }
 
     /**
      * Gets the sensor name.
@@ -339,26 +354,22 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
     }
 
     @Override
-    public void log(LogTable table) {
-        table.put("is Connected", isConnected());
-        table.put("value", getCurrentYaw());
-        table.put("yaw", getCurrentYaw());
-        table.put("yaw Degree", getCurrentYawDegree());
-        table.put("pitch", getCurrentPitch());
-        table.put("roll", getCurrentRoll());
-        table.put("x velocity", getXVelocity());
-        table.put("y velocity", getYVelocity());
-        table.put("z velocity", getZVelocity());
-        table.put("x acceleration", getXAcceleration());
-        table.put("y acceleration", getYAcceleration());
-        table.put("z acceleration", getZAcceleration());
-        table.put("x angular acceleration", getXAngularAcceleration());
-        table.put("y angular acceleration", getYAngularAcceleration());
-        table.put("z angular acceleration", getZAngularAcceleration());
-    }
-
-    @Override
-    public String logType() {
-        return "Gyro";
+    public void initSendable(SendableBuilder builder) {
+        builder.setSmartDashboardType("Gyro");
+        builder.addBooleanProperty("is Connected", this::isConnected, null);
+        builder.addDoubleProperty("Value", this::getCurrentYaw, RobotBase.isSimulation() ? yaw -> setYaw(Math.toDegrees(yaw)) : null);
+        builder.addDoubleProperty("yaw", this::getCurrentYaw, RobotBase.isSimulation() ? yaw -> setYaw(Math.toDegrees(yaw)) : null);
+        builder.addDoubleProperty("yaw Degree", this::getCurrentYawDegree, RobotBase.isSimulation() ? yawDeg -> setYaw(yawDeg) : null);
+        builder.addDoubleProperty("pitch", this::getCurrentPitch, RobotBase.isSimulation() ? pitch -> getSimState().setPitch(Math.toDegrees(pitch)) : null);
+        builder.addDoubleProperty("roll", this::getCurrentRoll, RobotBase.isSimulation() ? roll -> getSimState().setRoll(Math.toDegrees(roll)) : null);
+        builder.addDoubleProperty("x velocity", this::getXVelocity, RobotBase.isSimulation() ? xVelocity -> getSimState().setAngularVelocityX(Math.toDegrees(xVelocity)) : null);
+        builder.addDoubleProperty("y velocity", this::getYVelocity, RobotBase.isSimulation() ? yVelocity -> getSimState().setAngularVelocityY(Math.toDegrees(yVelocity)) : null);
+        builder.addDoubleProperty("z velocity", this::getZVelocity, RobotBase.isSimulation() ? zVelocity -> getSimState().setAngularVelocityZ(Math.toDegrees(zVelocity)) : null);
+        builder.addDoubleProperty("x acceleration", this::getXAcceleration, null);
+        builder.addDoubleProperty("y acceleration", this::getYAcceleration, null);
+        builder.addDoubleProperty("z acceleration", this::getZAcceleration, null);
+        builder.addDoubleProperty("x angular acceleration", this::getXAngularAcceleration, null);
+        builder.addDoubleProperty("y angular acceleration", this::getYAngularAcceleration, null);
+        builder.addDoubleProperty("z angular acceleration", this::getZAngularAcceleration, null);
     }
 }

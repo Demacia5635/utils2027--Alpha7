@@ -61,7 +61,7 @@ public class ChassisConfig {
 
     /**
      * Sets maximum rotational velocity.
-     * * @param maxOmegaVelocity Maximum rotation velocity in rad/s
+     * * @param maxOmegaVelocity Maximum rotation speed in rad/s
      * @return this config for chaining
      */
     public ChassisConfig withMaxOmegaVelocity(double maxOmegaVelocity){

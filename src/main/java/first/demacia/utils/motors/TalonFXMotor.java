@@ -1,7 +1,6 @@
 package first.demacia.utils.motors;
 
-import org.wpilib.framework.RobotBase;
-
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
@@ -12,7 +11,9 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
+import org.wpilib.framework.RobotBase;
 import first.demacia.utils.Data;
+import first.demacia.utils.RobotCommon;
 import first.demacia.utils.log.Log;
 
 /**
@@ -50,22 +51,20 @@ public class TalonFXMotor extends BaseMotor {
 
     if (RobotBase.isSimulation()) {
       motor.getSimState().setSupplyVoltage(12);
-      
-      new Data(() -> {
-        double vel = getCurrentVelocity();
-        double pos = getCurrentPosition();
-    
-        double newPos = pos + vel * 0.02;
-        double newPosRot = newPos * config.motorRatio * (config.inverted ? -1 : 1);
 
-        motor.getSimState().setRawRotorPosition(newPosRot);
+      new Data(() -> {
+        double simVoltage = motor.getSimState().getMotorVoltage() * (config.inverted ? -1 : 1);
+        double velocity = calculateSimVelocity(simVoltage);
+
+        motor.getSimState().setRotorVelocity(toSimValue(velocity));
+        motor.getSimState().addRotorPosition(toSimValue(velocity * RobotCommon.CYCLE_DT));
         return 0;
       });
     }
   }
 
   protected void createMotor() {
-    motor = new TalonFX(config.id, config.canbus.canbus);
+    motor = new TalonFX(config.id, new CANBus(config.canbus));
   }
 
   protected void createMotorConfig() {
@@ -179,58 +178,37 @@ public class TalonFXMotor extends BaseMotor {
 
   protected void stopMotor() {
     motor.stopMotor();
-
-    if (RobotBase.isSimulation()) {
-      motor.getSimState().setRotorVelocity(0);
-    }
   }
 
   protected void setMotorDuty(double power) {
     motor.setControl(dutyCycle.withOutput(power));
-
-    if (RobotBase.isSimulation()) {
-      motor.getSimState().setRotorVelocity(power * MAX_SIM_VEL * config.motorRatio * (config.inverted ? -1 : 1));
-    }
   }
 
   protected void setMotorVoltage(double voltage) {
     motor.setControl(voltageOut.withOutput(voltage));
-
-    if (RobotBase.isSimulation()) {
-      double power = voltage / 12.0;
-      motor.getSimState().setRotorVelocity(power * MAX_SIM_VEL * config.motorRatio * (config.inverted ? -1 : 1));
-    }
   }
 
   protected void setMotorVelocity(double velocity, double feedForward) {
     motor.setControl(velocityVoltage.withVelocity(velocity).withFeedForward(feedForward));
-
-    if (RobotBase.isSimulation()) {
-      motor.getSimState().setRotorVelocity(velocity * config.motorRatio * (config.inverted ? -1 : 1));
-    }
   }
 
   protected void setMotorPositionVoltage(double position, double feedForward) {
     motor.setControl(positionVoltage.withPosition(position).withFeedForward(feedForward));
-
-    if (RobotBase.isSimulation()) {
-      motor.getSimState().setRawRotorPosition(position * config.motorRatio * (config.inverted ? -1 : 1));
-    }
   }
 
   protected void setMotorMotionMagic(double position, double feedForward) {
     motor.setControl(motionMagicVoltage.withPosition(position).withFeedForward(feedForward));
+  }
 
-    if (RobotBase.isSimulation()) {
-      motor.getSimState().setRawRotorPosition(position * config.motorRatio * (config.inverted ? -1 : 1));
-    }
+  private double toSimValue(double value) {
+    return value * config.motorRatio * (config.inverted ? -1 : 1);
   }
 
   @Override
   public void checkElectronics() {
     int fault = motor.getFaultField().getValue();
     if (fault != 0) {
-      Log.log(getName() + " has fault num: " + fault);
+      Log.log(getName() + " has fault num: " + fault, AlertType.kError);
     }
   }
 
@@ -242,5 +220,5 @@ public class TalonFXMotor extends BaseMotor {
   @Override
   public void setEncoderPosition(double position) {
     motor.setPosition(position);
-  }
+  } 
 }

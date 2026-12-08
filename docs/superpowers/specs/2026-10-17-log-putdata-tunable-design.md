@@ -53,7 +53,7 @@ Each overload:
    and existing `removeInComp` behavior. `LogEntry` is not changed.
 
 Imports: `java.util.function.{DoubleSupplier, DoubleConsumer, BooleanSupplier}` and
-`org.wpilib.util.function.BooleanConsumer` (2027 package, verified with frc-mcp; 2026 was `edu.wpi.first.util.function`).
+`org.wpilib.util.function.BooleanConsumer` (2027 package, verified with frc-mcp; 2026 was `org.wpilib.util.function`).
 
 ### Paths
 

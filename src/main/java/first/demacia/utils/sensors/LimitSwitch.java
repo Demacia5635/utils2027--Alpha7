@@ -1,11 +1,13 @@
 package first.demacia.utils.sensors;
 
-import first.demacia.utils.log.LogTable;
-
-
+import java.util.function.Supplier;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.discrete.DigitalInput;
+import org.wpilib.simulation.DIOSim;
+
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.Log.LogLevel;
 
 /**
  * Digital limit switch sensor wrapper.
@@ -29,10 +31,10 @@ import first.demacia.utils.log.Log;
  * </pre>
  */
 public class LimitSwitch extends DigitalInput implements DigitalSensorInterface{
-    LimitSwitchConfig config;
-    String name;
+    private LimitSwitchConfig config;
+    private boolean inverted;
 
-    boolean inverted;
+    private DIOSim sim;
 
     /**
      * Creates a limit switch sensor.
@@ -42,10 +44,14 @@ public class LimitSwitch extends DigitalInput implements DigitalSensorInterface{
     public LimitSwitch(LimitSwitchConfig config){
         super(config.echoChannel);
         this.config = config;
-		name = config.name;
+        if (RobotBase.isSimulation()) {
+            sim = new DIOSim(this);
+        }
+        setName(config.name);
         configLimitSwitch();
-        Log.putData("sensors/" + config.name, this);
-		Log.log(name + " limit switch initialized");
+        addLog();
+        SmartDashboard.putData("sensors/" + config.name, this);
+		Log.log(getName() + " limit switch initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
 
@@ -53,6 +59,14 @@ public class LimitSwitch extends DigitalInput implements DigitalSensorInterface{
         inverted = config.isInverted;
     }
 
+    @SuppressWarnings("unchecked")
+    private void addLog() {
+        Log.putData(getName() + ": isTriggered", 
+            new Supplier[]{
+                this::get
+            }
+            , LogLevel.LOG_ONLY, "sensors", false);
+    }
 
     /**
      * Checks sensor health (no-op for simple digital inputs).
@@ -86,14 +100,8 @@ public class LimitSwitch extends DigitalInput implements DigitalSensorInterface{
     }
 
     @Override
-    public void log(LogTable table) {
-        table.put("value", get());
-        table.put("Value", get());
-        table.put("isTriggered", get());
-    }
-
-    @Override
-    public String logType() {
-        return "Digital Input";
+    public void initSendable(SendableBuilder builder) {
+        builder.setSmartDashboardType("Digital Input");
+        builder.addBooleanProperty("Value", this::get, RobotBase.isSimulation() ? val -> sim.setValue(val != inverted) : null);
     }
 }

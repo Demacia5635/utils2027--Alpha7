@@ -1,6 +1,6 @@
 package first.demacia.utils.leds;
 
-import org.wpilib.util.Color;
+import org.wpilib.framework.util.Color;
 import org.wpilib.command2.SubsystemBase;
 
 /**Strip of led */
@@ -87,7 +87,7 @@ public class LedStrip extends SubsystemBase{
    * turn the strip off
    */
   public void turnOff() {
-    setColor(Color.BLACK);
+    setColor(Color.kBlack);
   }
   
   /**
@@ -119,4 +119,13 @@ public class LedStrip extends SubsystemBase{
     return ans;
   }
 
+  /**
+   * put the colors in network table
+   */
+  @Override
+  public void initSendable(SendableBuilder builder) {
+    super.initSendable(builder);
+    
+    // builder.addStringArrayProperty("Colors", this::getColorsAsHex, null);
+  }
 }

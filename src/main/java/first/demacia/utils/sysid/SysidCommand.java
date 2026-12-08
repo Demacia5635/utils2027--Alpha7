@@ -3,6 +3,7 @@ package first.demacia.utils.sysid;
 import java.util.List;
 import java.util.Map;
 import org.wpilib.command2.InstantCommand;
+import first.demacia.sysid.Sysid;
 import first.demacia.utils.log.Log;
 import first.demacia.utils.log.LogReader;
 import first.demacia.utils.log.LogReader.Entry;
@@ -12,7 +13,7 @@ import first.demacia.utils.motors.MotorInterface;
 public class SysidCommand extends InstantCommand {
     public SysidCommand() {
         super(() -> {
-            Map<String, List<Entry>> groupedEntries = LogReader.getGroups(true, info -> info.name().startsWith("Telemetry/motors/"));
+            Map<String, List<Entry>> groupedEntries = LogReader.getGroups(true, info -> info.metadata().contains("motor"));
             
             if (groupedEntries == null || groupedEntries.isEmpty()) {
                 Log.log("No motor logs found for SysID analysis.");
@@ -44,7 +45,7 @@ public class SysidCommand extends InstantCommand {
                         motor.setConfigPidFf(params, 0);
                         Log.log("Successfully updated PID for: " + rawName);
                     } else {
-                        Log.log("Failed to calculate valid PID for: " + rawName);
+                        Log.alert("Failed to calculate valid PID for: " + rawName);
                     }
 
                     if (maxVelocity > 0) {

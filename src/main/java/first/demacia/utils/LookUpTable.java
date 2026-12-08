@@ -37,7 +37,7 @@ import first.demacia.utils.log.Log;
  * 
  * <p><b>Use Cases:</b></p>
  * <ul>
- *   <li>Shooter characterization (distance → velocity, angle)</li>
+ *   <li>Shooter characterization (distance → speed, angle)</li>
  *   <li>Elevator feed-forward (height → voltage)</li>
  *   <li>Odometry correction (position → error correction)</li>
  *   <li>Auto path parameters (time → position, velocity, acceleration)</li>

@@ -1,26 +1,35 @@
 package first.demacia.utils.chassis;
 
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.math.util.geometry.Rotation2d;
+import org.wpilib.math.util.kinematics.SwerveModulePosition;
+import org.wpilib.math.util.kinematics.SwerveModuleState;
+import org.wpilib.system.Timer;
+import first.demacia.utils.log.Log;
 import first.demacia.utils.motors.MotorInterface;
 import first.demacia.utils.sensors.Cancoder;
 
 /**
  * Individual swerve module controller.
  * 
- * <p>Manages one corner of the swerve drive: steer motor, drive motor, and absolute encoder.</p>
+ * <p>
+ * Manages one corner of the swerve drive: steer motor, drive motor, and
+ * absolute encoder.
+ * </p>
  * 
- * <p><b>Features:</b></p>
+ * <p>
+ * <b>Features:</b>
+ * </p>
  * <ul>
- *   <li>Automatic optimization (shortest path to target angle)</li>
- *   <li>Absolute encoder integration for zero-retention</li>
- *   <li>Separate control of steer and drive</li>
+ * <li>Automatic optimization (shortest path to target angle)</li>
+ * <li>Absolute encoder integration for zero-retention</li>
+ * <li>Separate control of steer and drive</li>
  * </ul>
  * 
- * <p><b>Angle Optimization:</b> When commanded to rotate >90°, the module will
- * reverse drive direction and rotate <90° instead for faster response.</p>
+ * <p>
+ * <b>Angle Optimization:</b> When commanded to rotate >90°, the module will
+ * reverse drive direction and rotate <90° instead for faster response.
+ * </p>
  */
 public class SwerveModule {
     public String name;
@@ -28,6 +37,11 @@ public class SwerveModule {
     private MotorInterface steerMotor;
     private MotorInterface driveMotor;
     private Cancoder cancoder;
+
+    private double initializedSteerPosition;
+    private boolean isDriveStop;
+
+    private Timer motorAndCancoderOpositeTimer;
 
     public SwerveModule(SwerveModuleConfig config) {
         this.config = config;
@@ -37,6 +51,14 @@ public class SwerveModule {
         name = config.name;
 
         steerMotor.setEncoderPosition(getAbsoluteAngle() - config.steerOffset);
+
+        initializedSteerPosition = getAbsoluteAngle() - config.steerOffset;
+        isDriveStop = true;
+
+        driveMotor.setDisplayPositionOverride(this::getDrivePosition);
+        driveMotor.setDisplayVelocityOverride(this::getDriveVel);
+
+        motorAndCancoderOpositeTimer = new Timer();
     }
 
     /**
@@ -65,13 +87,19 @@ public class SwerveModule {
     public double getAbsoluteAngle() {
         return cancoder.getCurrentAbsPosition();
     }
-    
+
     public void resetModule() {
         steerMotor.setEncoderPosition(0);
+        initializedSteerPosition = 0;
     }
 
     public void setSteerPower(double power) {
         steerMotor.setDuty(power);
+        checkMotorAndCancoderOposite();
+
+        if (isDriveStop) {
+            driveMotor.setVelocity(-config.steerVelToDriveVel * steerMotor.getCurrentVelocity());
+        }
     }
 
     /**
@@ -80,12 +108,26 @@ public class SwerveModule {
      * @param positionRadians Target angle in radians
      */
     public void setSteerPosition(double positionRadians) {
-        if(Math.abs(positionRadians - steerMotor.getCurrentPosition()) <= Math.toRadians(0.5) ) steerMotor.setDuty(0);
-        steerMotor.setPositionVoltage(positionRadians);
+        if (Math.abs(positionRadians - steerMotor.getCurrentPosition()) <= Math.toRadians(0.5)) {
+            steerMotor.setDuty(0);
+        } else {
+            steerMotor.setPositionVoltage(positionRadians);
+        }
+        checkMotorAndCancoderOposite();
+
+        if (isDriveStop) {
+            driveMotor.setVelocity(-config.steerVelToDriveVel * steerMotor.getCurrentVelocity());
+        }
     }
 
     public void setDrivePower(double power) {
-        driveMotor.setDuty(power);
+        if (power == 0) {
+            isDriveStop = true;
+            driveMotor.setVelocity(-config.steerVelToDriveVel * getSteerVel());
+        } else {
+            isDriveStop = false;
+            driveMotor.setDuty(power);
+        }
     }
 
     /**
@@ -94,26 +136,29 @@ public class SwerveModule {
      * @param velocityMetersPerSecond Target velocity
      */
     public void setDriveVelocity(double velocityMetersPerSecond) {
-        driveMotor.setVelocity(velocityMetersPerSecond);
+        isDriveStop = false;
+        driveMotor.setVelocity(velocityMetersPerSecond - config.steerVelToDriveVel * getSteerVel());
     }
 
     /**
      * Sets the desired state for this module (velocity and angle).
      * 
-     * <p>Automatically optimizes the state to minimize rotation.
-     * If target angle is >90° away, reverses drive direction.</p>
+     * <p>
+     * Automatically optimizes the state to minimize rotation.
+     * If target angle is >90° away, reverses drive direction.
+     * </p>
      * 
-     * @param state Target state with velocity (m/s) and angle (Rotation2d)
+     * @param state Target state with speed (m/s) and angle (Rotation2d)
      */
-    public void setState(SwerveModuleVelocity state) {
+    public void setState(SwerveModuleState state) {
         double wantedAngle = state.angle.getRadians();
         double diff = wantedAngle - steerMotor.getCurrentPosition();
-        double vel = state.velocity;
+        double vel = state.speedMetersPerSecond;
         diff = MathUtil.angleModulus(diff);
-        if(diff > 0.5 * Math.PI) {
+        if (diff > 0.5 * Math.PI) {
             vel = -vel;
-            diff = diff-Math.PI;
-        } else if(diff < -0.5 * Math.PI) {
+            diff = diff - Math.PI;
+        } else if (diff < -0.5 * Math.PI) {
             vel = -vel;
             diff = diff + Math.PI;
         }
@@ -127,14 +172,14 @@ public class SwerveModule {
         if (vel == 0) {
             setDrivePower(0);
         } else {
-            setDriveVelocity(vel - steerMotor.getCurrentVelocity() * config.steerVelToDriveVel);
+            setDriveVelocity(vel);
         }
     }
 
     public double getSteerAngle() {
         return steerMotor.getCurrentAngle();
     }
-    
+
     public Rotation2d getSteerRotation() {
         return new Rotation2d(getSteerAngle());
     }
@@ -148,7 +193,15 @@ public class SwerveModule {
     }
 
     public double getDriveVel() {
-        return driveMotor.getCurrentVelocity();
+        return driveMotor.getCurrentVelocity() + config.steerVelToDriveVel * steerMotor.getCurrentVelocity();
+    }
+
+    public double getDrivePosition() {
+        if (config.driveConfig.id == 1) {
+            // Log.log(driveMotor.getCurrentPosition());
+        }
+        return driveMotor.getCurrentPosition()
+                + config.steerVelToDriveVel * (steerMotor.getCurrentPosition() - initializedSteerPosition);
     }
 
     /**
@@ -157,7 +210,7 @@ public class SwerveModule {
      * @return Current drive position (meters) and steer angle
      */
     public SwerveModulePosition getModulePosition() {
-        return new SwerveModulePosition(driveMotor.getCurrentPosition(), Rotation2d.fromRadians(steerMotor.getCurrentPosition()));
+        return new SwerveModulePosition(getDrivePosition(), Rotation2d.fromRadians(steerMotor.getCurrentPosition()));
     }
 
     /**
@@ -165,8 +218,24 @@ public class SwerveModule {
      * 
      * @return Current velocity (m/s) and angle (Rotation2d)
      */
-    public SwerveModuleVelocity getState() {
-        return new SwerveModuleVelocity(getDriveVel(), getSteerRotation());
+    public SwerveModuleState getState() {
+        return new SwerveModuleState(getDriveVel(), getSteerRotation());
+    }
+
+    public void checkMotorAndCancoderOposite() {
+        if (Math.abs(steerMotor.getCurrentVelocity()) > 0.1 &&
+                Math.abs(cancoder.getCurrentVelocity()) > 0.1 &&
+                Math.signum(steerMotor.getCurrentVelocity()) != Math.signum(cancoder.getCurrentVelocity())) {
+            if (!motorAndCancoderOpositeTimer.isRunning()) {
+                motorAndCancoderOpositeTimer.restart();
+            } else if (motorAndCancoderOpositeTimer.hasElapsed(0.1)) {
+                Log.alert("cancoder and motor velocity are with opposite sigh in " + name);
+                motorAndCancoderOpositeTimer.stop();
+            }
+        } else if (motorAndCancoderOpositeTimer.isRunning()) {
+            motorAndCancoderOpositeTimer.stop();
+            motorAndCancoderOpositeTimer.reset();
+        }
     }
 
     /**

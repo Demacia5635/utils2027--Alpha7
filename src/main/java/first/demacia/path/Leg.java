@@ -1,7 +1,7 @@
 package first.demacia.path;
 
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.util.geometry.Rotation2d;
+import org.wpilib.math.util.geometry.Translation2d;
 
 public class Leg {
     private Translation2d start;
@@ -27,10 +27,8 @@ public class Leg {
         startAngleChange = startAngleChange.times((start.isLeft ? -1 : 1));
         endAngleChange = endAngleChange.times((end.isLeft ? -1 : 1));
 
-    
-        Rotation2d startToEndAngle = startToEnd.getAngle().orElseThrow(() -> new IllegalArgumentException("Start and end circle centers coincide"));        
-        this.start = start.center.plus(new Translation2d(start.radius, startToEndAngle.rotateBy(startAngleChange)));
-        this.end = end.center.plus(new Translation2d(end.radius, startToEndAngle.rotateBy(endAngleChange)));
+        this.start = start.center.plus(new Translation2d(start.radius, startToEnd.getAngle().rotateBy(startAngleChange)));
+        this.end = end.center.plus(new Translation2d(end.radius, startToEnd.getAngle().rotateBy(endAngleChange)));
     }
     public Translation2d getStart() {
         return start;

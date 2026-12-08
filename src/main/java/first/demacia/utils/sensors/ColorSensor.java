@@ -1,16 +1,17 @@
 package first.demacia.utils.sensors;
+import first.demacia.utils.elastic.ElasticGenerator;
+import first.demacia.utils.log.Log;
+import first.demacia.utils.log.Log.LogLevel;
 
-import first.demacia.utils.log.LogTable;
+import com.revrobotics.ColorSensorV3;
+
+import java.util.function.Supplier;
+
+import org.wpilib.hardware.bus.I2C;
 import org.wpilib.util.Color;
 
 import com.revrobotics.ColorMatch;
 import com.revrobotics.ColorMatchResult;
-import com.revrobotics.ColorSensorV3;
-
-import org.wpilib.hardware.bus.I2C;
-import first.demacia.utils.elastic.ElasticGenerator;
-import first.demacia.utils.log.Log;
-
 
 /**
  * A wrapper class for the REV Color Sensor V3 that provides simplified color detection
@@ -46,13 +47,20 @@ public class ColorSensor extends ColorSensorV3 implements ColorSensorInterface {
         super(I2C.Port.PORT_0); 
         this.config = config;
         name = config.name;
+        setName(name);
         matcher = new ColorMatch();
 
         addDefaultColors();
+        addLog();
 
-        Log.putData("sensors/" + name, this);
+        SmartDashboard.putData("sensors/" + name, this);
         Log.log(name + " color sensor initialized");
         ElasticGenerator.getInstance().registerSensor(this);
+    }
+
+    @Override
+    public void setName(String name) {
+        ColorSensorInterface.super.setName(name);
     }
 
     private void addDefaultColors() {
@@ -62,6 +70,21 @@ public class ColorSensor extends ColorSensorV3 implements ColorSensorInterface {
         matcher.addColorMatch(Color.YELLOW);
     }
 
+    @SuppressWarnings("unchecked")
+    private void addLog() {
+        Log.putData(name + ": Color, Matched Color", 
+            new Supplier[]{
+                this::get,
+                this::getMatchedColorName
+            }
+            , LogLevel.LOG_ONLY, "sensors", false);
+
+        Log.putData(name + ": Proximity", 
+            new Supplier[]{
+                this::getProximity
+            }
+            , LogLevel.LOG_ONLY, "sensors", false);
+    }
 
     /**
      * Checks if the sensor electronics are functioning properly.
@@ -73,14 +96,14 @@ public class ColorSensor extends ColorSensorV3 implements ColorSensorInterface {
             int proximity = getProximity();
             
             if (color == null) {
-                Log.log(name + " color sensor - failed to read color");
+                Log.log(name + " color sensor - failed to read color", AlertType.kError);
             } else if (proximity < 0) {
-                Log.log(name + " color sensor - invalid proximity reading");
+                Log.log(name + " color sensor - invalid proximity reading", AlertType.kWarning);
             } else {
                 Log.log(name + " color sensor - electronics OK");
             }
         } catch (Exception e) {
-            Log.log(name + " color sensor - electronics check failed: " + e.getMessage());
+            Log.log(name + " color sensor - electronics check failed: " + e.getMessage(), AlertType.kError);
         }
     }
 
@@ -175,16 +198,11 @@ public class ColorSensor extends ColorSensorV3 implements ColorSensorInterface {
     }
 
     @Override
-    public void log(LogTable table) {
-        table.put("value", getProximity());
-        table.put("Proximity", getProximity());
-        table.put("Color", get().toHexString());
-        table.put("Matched Color", getMatchedColorName());
-        table.put("is Connected", isConnected());
-    }
-
-    @Override
-    public String logType() {
-        return "Color Sensor";
+    public void initSendable(SendableBuilder builder) {
+        builder.setSmartDashboardType("Color Sensor");
+        builder.addDoubleProperty("Value", this::getProximity, null);
+        builder.addDoubleProperty("Proximity", this::getProximity, null);
+        builder.addStringProperty("Matched Color", this::getMatchedColorName, null);
+        builder.addBooleanProperty("is Connected", this::isConnected, null);
     }
 }

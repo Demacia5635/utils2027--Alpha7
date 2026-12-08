@@ -5,6 +5,9 @@ import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -12,8 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
+import org.wpilib.framework.DataLogManager;
 import org.wpilib.framework.RobotBase;
-import org.wpilib.system.DataLogManager;
 
 public class LogReader {
     private static final Map<String, List<Entry>> groups = new HashMap<>();
@@ -21,12 +24,9 @@ public class LogReader {
 
     private static final Map<Integer, ActiveLogData> activeEntriesMap = new HashMap<>(); // for adding values to entries
 
-    private static final String REPLAY_PREFIX = "Telemetry/replay/";
-
     private static Predicate<EntryInfo> filter;
 
-    /** @param grouped True for a group entry: each array element goes to its own target entry */
-    private record ActiveLogData(String type, List<Entry> targetEntries, boolean grouped) {}
+    private record ActiveLogData(String type, List<Entry> targetEntries) {}
     public record EntryInfo(String name, String type, String metadata) {}
 
     public static class Entry {
@@ -62,42 +62,17 @@ public class LogReader {
         return groups;
     }
 
-    /**
-     * Reads a log file and groups its entries by parent path, for example
-     * {@code "Telemetry/motors/arm"} holds {@code Position}, {@code Velocity}, ...
-     * A group entry (see {@link Loggable#groupInFile()}) is read as one entry per value, as if each
-     * value had been written on its own. Entries under {@code Telemetry/replay/} are skipped.
-     *
-     * @param file   The .wpilog file
-     * @param filter Selects the entries to read; null reads all
-     * @return The groups, keyed by parent path
-     */
-    public static Map<String, List<Entry>> getGroups(File file, Predicate<EntryInfo> filter) {
-        processLogFile(file.getAbsolutePath(), filter);
-
-        return groups;
-    }
-
     private static void processLogFile(boolean isLatestLog, Predicate<EntryInfo> filter) {
+        LogReader.filter = filter != null ? filter : info -> true;
+    
+        entries.clear();
+        groups.clear();
+        activeEntriesMap.clear();
+        
         try {
             System.out.println("Reading log file...");
             String filePath = isLatestLog ? loadLatestRobotLog() : LogFileChooser.selectFileFromComputer();
 
-            processLogFile(filePath, filter);
-        } catch (IOException e) {
-            System.err.println("Error reading log file: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
-
-    private static void processLogFile(String filePath, Predicate<EntryInfo> filter) {
-        LogReader.filter = filter != null ? filter : info -> true;
-
-        entries.clear();
-        groups.clear();
-        activeEntriesMap.clear();
-
-        try {
             wpilogReader(filePath);
         } catch (IOException e) {
             System.err.println("Error reading log file: " + e.getMessage());
@@ -124,8 +99,7 @@ public class LogReader {
         if (RobotBase.isSimulation()) {
             logDir = new File("logs/");
         } else {
-            // alpha-7 DataLogManager writes here (only call this on the robot: needs natives)
-            logDir = new File(DataLogManager.getLogDir());
+            logDir = new File("/home/lvuser/logs/");
         }
 
         if (!logDir.exists()) {
@@ -218,55 +192,52 @@ public class LogReader {
 
         if (type.equals("float[]")) {
             int count = payloadSize / 4;
-            double[] vals = new double[count];
             for (int i = 0; i < count; i++) {
-                vals[i] = Float.intBitsToFloat(Integer.reverseBytes(dataInputStream.readInt()));
+                float val = Float.intBitsToFloat(Integer.reverseBytes(dataInputStream.readInt()));
+                if (i < targets.size() && targets.get(i) != null) {
+                    targets.get(i).data.add(new EntryPoint((double) val, timestamp));
+                }
             }
-            skipRemainder(dataInputStream, payloadSize - count * 4);
-            addValue(targets, vals, timestamp);
+            int remainder = payloadSize % 4;
+            if (remainder > 0) dataInputStream.skipBytes(remainder);
 
         } else if (type.equals("double[]")) {
             int count = payloadSize / 8;
-            double[] vals = new double[count];
             for (int i = 0; i < count; i++) {
-                vals[i] = Double.longBitsToDouble(Long.reverseBytes(dataInputStream.readLong()));
+                double val = Double.longBitsToDouble(Long.reverseBytes(dataInputStream.readLong()));
+                if (i < targets.size() && targets.get(i) != null) {
+                    targets.get(i).data.add(new EntryPoint(val, timestamp));
+                }
             }
-            skipRemainder(dataInputStream, payloadSize - count * 8);
-            if (activeData.grouped()) {
-                addGroupValues(targets, vals, timestamp);
-            } else {
-                addValue(targets, vals, timestamp);
-            }
-
-        } else if (type.equals("int64[]")) {
-            int count = payloadSize / 8;
-            long[] vals = new long[count];
-            for (int i = 0; i < count; i++) {
-                vals[i] = Long.reverseBytes(dataInputStream.readLong());
-            }
-            skipRemainder(dataInputStream, payloadSize - count * 8);
-            addValue(targets, vals, timestamp);
+            int remainder = payloadSize % 8;
+            if (remainder > 0) dataInputStream.skipBytes(remainder);
 
         } else if (type.equals("boolean[]")) {
-            boolean[] vals = new boolean[payloadSize];
             for (int i = 0; i < payloadSize; i++) {
-                vals[i] = dataInputStream.readByte() != 0;
+                boolean val = dataInputStream.readByte() != 0;
+                if (i < targets.size() && targets.get(i) != null) {
+                    targets.get(i).data.add(new EntryPoint(val, timestamp));
+                }
             }
-            addValue(targets, vals, timestamp);
 
         } else if (type.equals("string[]")) {
-            int count = Integer.reverseBytes(dataInputStream.readInt());
-            String[] vals = new String[count];
-            int bytesRead = 4;
-            for (int i = 0; i < count; i++) {
-                int strLen = Integer.reverseBytes(dataInputStream.readInt());
-                byte[] strBytes = new byte[strLen];
-                dataInputStream.readFully(strBytes);
-                bytesRead += 4 + strLen;
-                vals[i] = new String(strBytes, "UTF-8");
+            byte[] payload = new byte[payloadSize];
+            dataInputStream.readFully(payload);
+            ByteBuffer buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN);
+
+            if (buf.remaining() >= 4) {
+                int count = buf.getInt();
+                for (int i = 0; i < count && buf.remaining() >= 4; i++) {
+                    int strLen = buf.getInt();
+                    if (strLen < 0 || strLen > buf.remaining()) break;
+                    byte[] strBytes = new byte[strLen];
+                    buf.get(strBytes);
+                    String val = new String(strBytes, StandardCharsets.UTF_8);
+                    if (i < targets.size() && targets.get(i) != null) {
+                        targets.get(i).data.add(new EntryPoint(val, timestamp));
+                    }
+                }
             }
-            skipRemainder(dataInputStream, payloadSize - bytesRead);
-            addValue(targets, vals, timestamp);
         } else if (type.equals("float")) {
             if (payloadSize >= 4) {
                 float val = Float.intBitsToFloat(Integer.reverseBytes(dataInputStream.readInt()));
@@ -280,16 +251,6 @@ public class LogReader {
         } else if (type.equals("double")) {
             if (payloadSize >= 8) {
                 double val = Double.longBitsToDouble(Long.reverseBytes(dataInputStream.readLong()));
-                if (!targets.isEmpty() && targets.get(0) != null) {
-                    targets.get(0).data.add(new EntryPoint(val, timestamp));
-                }
-                if (payloadSize > 8) dataInputStream.skipBytes(payloadSize - 8);
-            } else {
-                dataInputStream.skipBytes(payloadSize);
-            }
-        } else if (type.equals("int64")) {
-            if (payloadSize >= 8) {
-                long val = Long.reverseBytes(dataInputStream.readLong());
                 if (!targets.isEmpty() && targets.get(0) != null) {
                     targets.get(0).data.add(new EntryPoint(val, timestamp));
                 }
@@ -320,25 +281,6 @@ public class LogReader {
         }
     }
 
-    private static void addValue(List<Entry> targets, Object value, long timestamp) {
-        if (!targets.isEmpty() && targets.get(0) != null) {
-            targets.get(0).data.add(new EntryPoint(value, timestamp));
-        }
-    }
-
-    /** Adds each number of a group entry's array to the entry of the value it belongs to. */
-    private static void addGroupValues(List<Entry> targets, double[] values, long timestamp) {
-        for (int i = 0; i < Math.min(values.length, targets.size()); i++) {
-            if (targets.get(i) != null) {
-                targets.get(i).data.add(new EntryPoint(values[i], timestamp));
-            }
-        }
-    }
-
-    private static void skipRemainder(DataInputStream dataInputStream, int bytes) throws IOException {
-        if (bytes > 0) dataInputStream.skipBytes(bytes);
-    }
-
     private static int readLittleEndianInt(DataInputStream dis, int bytes) throws IOException {
         int result = 0;
         for (int i = 0; i < bytes; i++) {
@@ -367,47 +309,71 @@ public class LogReader {
             String metadata = readString(dataInputStream, metaLength);
 
             List<Entry> targets = new ArrayList<>();
-            List<String> fields = type.equals("double[]") ? FileGroup.parseFields(metadata) : null;
 
-            if (fields != null) {
-                for (String field : fields) {
-                    targets.add(addEntry(new EntryInfo(name + "/" + field, "double", metadata)));
+            if (name.contains(":") && (type.equals("float[]") || type.equals("double[]") || type.equals("boolean[]") || type.equals("string[]"))) {
+                String cleanName = name;
+                if (cleanName.startsWith("Float/")) cleanName = cleanName.substring(6);
+                else if (cleanName.startsWith("Double/")) cleanName = cleanName.substring(7);
+                else if (cleanName.startsWith("Boolean/")) cleanName = cleanName.substring(8);
+                else if (cleanName.startsWith("String/")) cleanName = cleanName.substring(7);
+    
+                String[] groupsArr = cleanName.split("\\|");
+                String[] metaArr = metadata.split("\\|");
+
+                for (int i = 0; i < groupsArr.length; i++) {
+                    String group = groupsArr[i];
+                    String currentMeta = (i < metaArr.length) ? metaArr[i].trim() : "";
+                    String[] parts = group.split(":");
+
+                    if (parts.length == 2) {
+                        String baseGroup = parts[0].trim();
+                        String[] fields = parts[1].split(",");
+                        String groupName = currentMeta.isEmpty() ? baseGroup : currentMeta + "/" + baseGroup;
+
+                        for (String field : fields) {
+                            String fieldName = field.trim();
+                            String entryName = baseGroup + "/" + field.trim();
+                            EntryInfo info = new EntryInfo(entryName, type.replace("[]", ""), currentMeta);
+                            
+                            if (filter.test(info)) {
+                                Entry newEntry = new Entry(groupName, fieldName);
+                                entries.add(newEntry);
+                                groups.computeIfAbsent(groupName, key -> new ArrayList<>()).add(newEntry);
+                                targets.add(newEntry);
+                            } else {
+                                targets.add(null);
+                            }
+                        }
+                    }
                 }
             } else {
-                targets.add(addEntry(new EntryInfo(name, type, metadata)));
+                EntryInfo info = new EntryInfo(name, type, metadata);
+
+                if (filter.test(info) && !metadata.contains("replay")) {
+                    String fieldName = name;
+                    String groupName = metadata.isEmpty() ? "" : metadata + "/"; 
+                
+                    if (name.contains("/")) {
+                        fieldName = name.substring(name.lastIndexOf('/') + 1);
+                        groupName += name.substring(0, name.lastIndexOf('/'));
+                    }
+
+                    Entry newEntry = new Entry(groupName, fieldName);
+                    entries.add(newEntry);
+
+                    groups.computeIfAbsent(groupName, key -> new ArrayList<>()).add(newEntry);
+                    targets.add(newEntry);
+                } else {
+                    targets.add(null);
+                }
             }
 
-            activeEntriesMap.put(entryId, new ActiveLogData(type, targets, fields != null));
+            activeEntriesMap.put(entryId, new ActiveLogData(type, targets));
         } else {
             if (payloadSize > 1) {
                 dataInputStream.skipBytes(payloadSize - 1);
             }
         }
-    }
-
-    /**
-     * Adds an entry that passes the filter to its parent path's group.
-     *
-     * @return The new entry, or null if the filter rejects it or it is a replay entry
-     */
-    private static Entry addEntry(EntryInfo info) {
-        String name = info.name();
-        if (!filter.test(info) || name.startsWith(REPLAY_PREFIX)) {
-            return null;
-        }
-
-        String fieldName = name;
-        String groupName = "";
-
-        if (name.contains("/")) {
-            fieldName = name.substring(name.lastIndexOf('/') + 1);
-            groupName = name.substring(0, name.lastIndexOf('/'));
-        }
-
-        Entry newEntry = new Entry(groupName, fieldName);
-        entries.add(newEntry);
-        groups.computeIfAbsent(groupName, key -> new ArrayList<>()).add(newEntry);
-        return newEntry;
     }
 
     private static String readString(DataInputStream dataInputStream, int length) throws IOException {

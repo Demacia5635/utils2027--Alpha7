@@ -1,7 +1,6 @@
 package first.demacia.utils.mechanisms;
 
 import java.util.function.DoubleSupplier;
-
 import org.wpilib.command2.Command;
 
 /**

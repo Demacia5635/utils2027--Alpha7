@@ -2,6 +2,6 @@ package first.demacia.utils.sensors;
 
 public class LidarSensorConfig extends AnalogSensorConfig<LidarSensorConfig> {
     public LidarSensorConfig(String name, int port) {
-        super(port, name);
+        super(name, port);
     }
 }

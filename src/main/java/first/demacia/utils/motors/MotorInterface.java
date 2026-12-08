@@ -1,8 +1,6 @@
 package first.demacia.utils.motors;
 
 import java.util.function.Supplier;
-import first.demacia.utils.log.Loggable;
-
 
 /**
  * Common interface for all motor controllers in the robot.
@@ -13,10 +11,10 @@ import first.demacia.utils.log.Loggable;
  * motor types.
  * </p>
  */
-public interface MotorInterface extends Loggable {
+public interface MotorInterface  {
 
   /** Enumeration of supported control modes */
-  enum ControlMode {
+  public enum ControlMode {
     DISABLE, DUTYCYCLE, VOLTAGE, VELOCITY, POSITION_VOLTAGE, MAGIC_MOTION, ANGLE
   }
 
@@ -24,11 +22,13 @@ public interface MotorInterface extends Loggable {
   String getName();
 
   /**
-   * Sets the name of the motor.
+   * Sets the name of the motor in the SendableRegistry.
    * 
    * @param name The new name
    */
-  void setName(String name);
+  default void setName(String name) {
+    SendableRegistry.setName(this, name);
+  }
 
   boolean isConnected();
 
@@ -174,10 +174,18 @@ public interface MotorInterface extends Loggable {
   double getCurrentValue();
 
   /**
-   * @return The last active control mode (used for fallback when
-   *         disabled/dutycycle)
+   * Overrides the value shown as "Position" on the dashboard only.
+   * Does not affect Log or getCurrentPosition().
+   * Pass null to go back to the raw motor value.
    */
-  ControlMode getLastControlMode();
+  void setDisplayPositionOverride(Supplier<Double> displayPositionOverride);
+
+  /**
+   * Overrides the value shown as "Velocity" on the dashboard only.
+   * Does not affect Log (sysid still sees the raw encoder value) or getCurrentPosition().
+   * Pass null to go back to the raw motor value.
+   */
+  void setDisplayVelocityOverride(Supplier<Double> displayVelocityOverride);
 
   /**
    * Overrides the internal encoder position.
@@ -202,15 +210,9 @@ public interface MotorInterface extends Loggable {
    */
   void applyControlModeValue(ControlMode mode, double value);
 
-  /**
-   * Checks if a specific motor has reached its target value within a specified
-   * tolerance.
-   * * @param motorName The name of the motor
-   * 
-   * @param allowedError The allowable tolerance
-   * @return true if the motor is within tolerance, false otherwise
-   */
   boolean isReady(double allowedError);
+
+  boolean isStuck();
 
   boolean isRadiansMotor();
 

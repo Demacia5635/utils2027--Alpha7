@@ -4,29 +4,20 @@
 
 package first.demacia.utils.chassis;
 
-import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.geometry.Twist2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.math.kinematics.SwerveDriveKinematics;
-import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.linalg.Matrix;
-import org.wpilib.math.numbers.N1;
-import org.wpilib.math.numbers.N3;
+import org.wpilib.math.util.geometry.Rotation2d;
+import org.wpilib.math.util.geometry.Translation2d;
+import org.wpilib.math.util.kinematics.ChassisSpeeds;
+import org.wpilib.math.util.kinematics.SwerveModulePosition;
+import org.wpilib.math.util.kinematics.SwerveModuleState;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.system.Timer;
-import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.SubsystemBase;
-import org.wpilib.framework.RobotBase;
-import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import first.demacia.RobotPose.RobotPose;
 import first.demacia.kinematics.DemaciaKinematics;
-import first.demacia.utils.RobotCommon;
 import first.demacia.utils.log.Log;
 import first.demacia.utils.sensors.Cancoder;
 import first.demacia.utils.sensors.Pigeon;
-import first.demacia.vision.subsystem.Vision;
 
 public class Chassis extends SubsystemBase {
 
@@ -47,16 +38,14 @@ public class Chassis extends SubsystemBase {
     public Pigeon gyro;
     
     private DemaciaKinematics demaciaKinematics;
-    private SwerveDriveKinematics wpilibKinematics;
-    private SwerveDrivePoseEstimator poseEstimator;
 
-    private Field2d field;
-
-    private ChassisVelocities lastVelocitiesFieldRel = new ChassisVelocities();
+    private ChassisSpeeds lastSpeedsFieldRel = new ChassisSpeeds();
     private double lastAccelTime = Timer.getTimestamp();
 
     private double lastOmega = 0;
     private double lastOmegaTime = Timer.getTimestamp();
+
+    private Rotation2d[] lastAngles;
 
     private Chassis(ChassisConfig chassisConfig) {
         setName(getName());
@@ -67,48 +56,33 @@ public class Chassis extends SubsystemBase {
         for (int i = 0; i < 4; i++) {
             modules[i] = new SwerveModule(chassisConfig.swerveModuleConfig[i]);
             modulePositions[i] = chassisConfig.swerveModuleConfig[i].position;
+            if (modulePositions[i].getNorm() == 0) {
+                Log.alert(getName() + " module location on the robot is 0");
+            }
+
+            if (chassisConfig.swerveModuleConfig[i].steerOffset == 0) {
+                Log.alert(getName() + " steer offset is 0");
+            }
+        }
+        lastAngles = new Rotation2d[4];
+        for (int i = 0; i < lastAngles.length; i++) {
+            lastAngles[i] = new Rotation2d(modules[i].getSteerAngle());
         }
         gyro = new Pigeon(chassisConfig.pigeonConfig);
 
         demaciaKinematics = new DemaciaKinematics(modulePositions);
-        wpilibKinematics = new SwerveDriveKinematics(modulePositions);
-
-        poseEstimator = new SwerveDrivePoseEstimator(
-                wpilibKinematics,
-                getGyroAngle(),
-                getModulePositions(),
-                new Pose2d());
-
-        field = new Field2d();
-
-        Vision.getInstance();
 
         addLog();
     }
-    
+
     public void addLog() {
-    Log.putData("chassis/gyro angle", () -> getGyroAngle().getDegrees());
+        Log.putData("chassis/gyro angle", () -> getGyroAngle().getDegrees());
 
-    Log.tune("chassis/field", field);
-
-    Log.button("chassis/reset gyro",
-        new InstantCommand(() -> setYaw(Rotation2d.ZERO)).ignoringDisable(true));
-
-    Log.button("chassis/reset gyro 180",
-        new InstantCommand(() -> setYaw(Rotation2d.PI)).ignoringDisable(true));
-
-    Log.button("chassis/set coast",
-        new InstantCommand(() -> setNeutralMode(false)).ignoringDisable(true));
-
-    Log.button("chassis/set brake",
-        new InstantCommand(() -> setNeutralMode(true)).ignoringDisable(true));
-
-    Log.button("chassis/reset moduls",
-        new InstantCommand(() -> resetMudolse()).ignoringDisable(true));
-}
-
-    public SwerveDrivePoseEstimator getPoseEstimate() {
-        return poseEstimator;
+        SmartDashboard.putData("chassis/set coast",
+                new InstantCommand(() -> setNeutralMode(false)).ignoringDisable(true));
+        SmartDashboard.putData("chassis/set brake",
+                new InstantCommand(() -> setNeutralMode(true)).ignoringDisable(true));
+        SmartDashboard.putData("chassis/reset moduls", new InstantCommand(()-> resetMudolse()).ignoringDisable(true));
     }
 
     public void checkElectronics() {
@@ -127,24 +101,10 @@ public class Chassis extends SubsystemBase {
         return chassisConfig;
     }
 
-    public void restGyro() {
-        double gyroAngle = !RobotCommon.getIsRed() ? 0 : 180;
-        gyro.setYaw(gyroAngle);
-    }
-
-    public void resrtGyro180() {
-        double gyroAngle = !RobotCommon.getIsRed() ? 180 : 0;
-        gyro.setYaw(gyroAngle);
-    }
-
     public void resetMudolse(){
         for (int i = 0; i < modules.length; i++) {
             modules[i].resetModule();
         }
-    }
-
-    public void resetPose(Pose2d pose) {
-        poseEstimator.resetPosition(getGyroAngle(), getModulePositions(), pose);
     }
 
     public Cancoder[] getCancoders() {
@@ -163,22 +123,9 @@ public class Chassis extends SubsystemBase {
         return gyro.getZVelocity();
     }
 
-    public void addVisionMeasurement(Pose2d visionPose, double timestampSeconds) {
-        poseEstimator.addVisionMeasurement(visionPose, timestampSeconds);
-    }
-
-    public void addVisionMeasurement(Pose2d visionPose, double timestampSeconds,
-                                     Matrix<N3, N1> stdDevs) {
-        poseEstimator.addVisionMeasurement(visionPose, timestampSeconds, stdDevs);
-    }
-
-    public void setYaw(Rotation2d angle) {
+    public void setGyroYaw(Rotation2d angle) {
         if (angle != null) {
             gyro.setYaw(angle.getDegrees());
-            poseEstimator.resetPosition(
-                    angle,
-                    getModulePositions(),
-                    new Pose2d(getPose().getTranslation(), angle));
         }
     }
 
@@ -219,23 +166,32 @@ public class Chassis extends SubsystemBase {
         }
     }
 
-    public void setVelocitiesFieldRel(ChassisVelocities velocities) {
-        SwerveModuleVelocity[] states = demaciaKinematics.toSwerveModuleStates(velocities);
+    public void setSpeedsRobotRel(ChassisSpeeds robotRelSpeeds) {
+        boolean isStopped = Math.abs(robotRelSpeeds.vxMetersPerSecond) < 0.01 &&
+            Math.abs(robotRelSpeeds.vyMetersPerSecond) < 0.01 &&
+            Math.abs(robotRelSpeeds.omegaRadiansPerSecond) < 0.01;
+
+        SwerveModuleState[] states = new SwerveModuleState[4];
+        if (isStopped) {
+            for (int i = 0; i < states.length; i++) {
+                states[i] = new SwerveModuleState(0, lastAngles[i]);
+            }
+        } else {
+            states = demaciaKinematics.toSwerveModuleStates(robotRelSpeeds);
+
+            for (int i = 0; i < lastAngles.length; i++) {
+                lastAngles[i] = states[i].angle;
+            }
+        }
         setModuleStates(states);
 
         if (RobotBase.isSimulation()) {
-            gyro.getSimState().setRawYaw(Math.toDegrees(gyro.getCurrentYaw() + velocities.omega * 0.02));
+            gyro.getSimState().addYaw(Math.toDegrees(robotRelSpeeds.omegaRadiansPerSecond * 0.02));
         }
     }
 
-    public void setVelocitiesRobotRel(ChassisVelocities velocities) {
-        SwerveModuleVelocity[] states = wpilibKinematics.toSwerveModuleVelocities(velocities);
-        setModuleStates(states);
-    }
-
-    public void setVelocitiesRobotRelWithAccel(ChassisVelocities velocities) {
-        ChassisVelocities fieldVelocities = velocities.toFieldRelative(getGyroAngle());
-        setVelocitiesFieldRel(fieldVelocities);
+    public void setSpeedsFieldRel(ChassisSpeeds fieldRelSpeeds) {
+        setSpeedsRobotRel(ChassisSpeeds.fromFieldRelativeSpeeds(fieldRelSpeeds, getGyroAngle()));
     }
 
     public void setSteerPositions(double[] positions) {
@@ -244,7 +200,7 @@ public class Chassis extends SubsystemBase {
         }
     }
 
-    public void setModuleStates(SwerveModuleVelocity[] states) {
+    public void setModuleStates(SwerveModuleState[] states) {
         for (int i = 0; i < states.length; i++) {
             modules[i].setState(states[i]);
         }
@@ -260,12 +216,12 @@ public class Chassis extends SubsystemBase {
 
     public Translation2d getVelocityAsVector() {
         return new Translation2d(
-                getChassisVelocitiesFieldRel().vx,
-                getChassisVelocitiesFieldRel().vy);
+                getChassisSpeedsFieldRel().vxMetersPerSecond,
+                getChassisSpeedsFieldRel().vyMetersPerSecond);
     }
 
-    public ChassisVelocities getVelocitiesRobotRel() {
-        return getChassisVelocitiesFieldRel().toRobotRelative(getGyroAngle());
+    public ChassisSpeeds getSpeedsRobotRel() {
+        return ChassisSpeeds.fromFieldRelativeSpeeds(getChassisSpeedsFieldRel(), getGyroAngle());
     }
 
     /**
@@ -276,13 +232,13 @@ public class Chassis extends SubsystemBase {
         double now = Timer.getTimestamp();
         double dt = now - lastAccelTime;
 
-        ChassisVelocities currentVelocitiesFieldRel = getChassisVelocitiesFieldRel();
+        ChassisSpeeds currentSpeedsFieldRel = getChassisSpeedsFieldRel();
 
-        double ax = (currentVelocitiesFieldRel.vx - lastVelocitiesFieldRel.vx) / dt;
-        double ay = (currentVelocitiesFieldRel.vy - lastVelocitiesFieldRel.vy) / dt;
-        double aOmga = (currentVelocitiesFieldRel.omega - lastVelocitiesFieldRel.omega) / dt;
+        double ax = (currentSpeedsFieldRel.vxMetersPerSecond - lastSpeedsFieldRel.vxMetersPerSecond) / dt;
+        double ay = (currentSpeedsFieldRel.vyMetersPerSecond - lastSpeedsFieldRel.vyMetersPerSecond) / dt;
+        double aOmga = (currentSpeedsFieldRel.omegaRadiansPerSecond - lastSpeedsFieldRel.omegaRadiansPerSecond) / dt;
 
-        lastVelocitiesFieldRel = currentVelocitiesFieldRel;
+        lastSpeedsFieldRel = currentSpeedsFieldRel;
         lastAccelTime = now;
 
         return new double[]{ax, ay, aOmga};
@@ -304,63 +260,51 @@ public class Chassis extends SubsystemBase {
         return alpha;
     }
 
-    public ChassisVelocities getChassisVelocitiesRobotRel() {
-        return demaciaKinematics.toChassisVelocities(
+    public ChassisSpeeds getChassisSpeedsRobotRel() {
+        return demaciaKinematics.toChassisSpeeds(
                 getModuleStates(),
-                Math.toRadians(gyro.getCurrentYaw()));
+                getGyroAngularVelocity());
     }
 
-    public ChassisVelocities getChassisVelocitiesFieldRel() {
-        return demaciaKinematics.toChassisVelocities(getModuleStates(), getGyroAngularVelocity())
-        .toFieldRelative(getGyroAngle());
+    public ChassisSpeeds getChassisSpeedsFieldRel() {
+        return ChassisSpeeds.fromRobotRelativeSpeeds(
+                demaciaKinematics.toChassisSpeeds(getModuleStates(), getGyroAngularVelocity()),
+                getGyroAngle());
     }
 
-    public Translation2d getChassisVelocitiesVector() {
-        ChassisVelocities s = getChassisVelocitiesFieldRel();
-        return new Translation2d(s.vx, s.vy);
+    public Translation2d getChassisSpeedsVector() {
+        ChassisSpeeds s = getChassisSpeedsFieldRel();
+        return new Translation2d(s.vxMetersPerSecond, s.vyMetersPerSecond);
     }
 
-    public Pose2d getPose() {
-        return poseEstimator.getEstimatedPosition();
+    public SwerveModulePosition[] getModulePositions() {
+        SwerveModulePosition[] res = new SwerveModulePosition[modules.length];
+        for (int i = 0; i < modules.length; i++) {
+            res[i] = modules[i].getModulePosition();
+        }
+        return res;
     }
 
-    public Pose2d getPoseWithVelocity(double dt) {
-        Pose2d currentPose = getPose();
-        ChassisVelocities currentVelocities = getChassisVelocitiesFieldRel();
-        return new Pose2d(
-                currentPose.getX() + (currentVelocities.vx * dt),
-                currentPose.getY() + (currentVelocities.vy * dt),
-                currentPose.getRotation().plus(new Rotation2d(currentVelocities.omega * dt)));
+    public Translation2d[] getModuleLocations() {
+        Translation2d[] res = new Translation2d[modules.length];
+        for (int i = 0; i < modules.length; i++) {
+            res[i] = chassisConfig.swerveModuleConfig[i].position;
+        }
+        return res;
     }
 
-    public Pose2d getFuturePose(double dtSeconds) {
-        ChassisVelocities velocities = getChassisVelocitiesFieldRel();
-
-        Twist2d twist = velocities.toTwist2d(dtSeconds);
-
-        return getPose().plus(twist.exp());
-    }
-
-    public SwerveModuleVelocity[] getModuleStates() {
-        SwerveModuleVelocity[] res = new SwerveModuleVelocity[modules.length];
+    public SwerveModuleState[] getModuleStates() {
+        SwerveModuleState[] res = new SwerveModuleState[modules.length];
         for (int i = 0; i < modules.length; i++) {
             res[i] = modules[i].getState();
         }
         return res;
     }
 
-    private SwerveModulePosition[] getModulePositions() {
-        SwerveModulePosition[] arr = new SwerveModulePosition[modules.length];
-        for (int i = 0; i < arr.length; i++) {
-            arr[i] = modules[i].getModulePosition();
-        }
-        return arr;
-    }
-
     @Override
     public void periodic() {
-        poseEstimator.update(getGyroAngle(), getModulePositions());
-
-        field.setRobotPose(getPose());
+        if (RobotPose.getInstance() != null) {
+            RobotPose.getInstance().periodic();
+        }
     }
 }

@@ -1,18 +1,18 @@
 package first.demacia.utils.sensors;
 
-import first.demacia.utils.log.LogTable;
-
+import java.util.function.Supplier;
 
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.system.Timer;
 import first.demacia.utils.Data;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.motors.BaseMotorConfig.Canbus;
+import first.demacia.utils.log.Log.LogLevel;
 
 /**
  * CTRE CANcoder absolute magnetic encoder wrapper.
@@ -54,17 +54,15 @@ import first.demacia.utils.motors.BaseMotorConfig.Canbus;
  * </pre>
  */
 public class Cancoder extends CANcoder implements AnalogSensorInterface {
+    private CancoderConfig config;
 
-    CancoderConfig config;
-    String name;
+    private Data<Angle> positionSignal;
+    private Data<Angle> absPositionSignal;
+    private Data<AngularVelocity> velocitySignal;
 
-    Data<Angle> positionSignal;
-    Data<Angle> absPositionSignal;
-    Data<AngularVelocity> velocitySignal;
-
-    double lastVelocity;
-    double lastTimestamp;
-    double lastAcceleration;
+    private double lastVelocity;
+    private double lastTimestamp;
+    private double lastAcceleration;
 
     /**
      * Creates a CANcoder sensor.
@@ -74,11 +72,12 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
     public Cancoder(CancoderConfig config) {
         super(config.id, config.canbus.canbus);
         this.config = config;
-        name = config.name;
+        setName(config.name);
         configCancoder();
         setStatusSignals();
-        Log.putData("sensors/" + name, this);
-        Log.log(name + " cancoder initialized");
+        addLog();
+        SmartDashboard.putData("sensors/" + getName(), this);
+        Log.log(getName() + " cancoder initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
 
@@ -110,10 +109,24 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
      */
     public void checkElectronics() {
         if (getFaultField().getValue() != 0) {
-            Log.log(name + " have a fault: " + getFaultField().getValue());
+            Log.log(getName() + " have a fault: " + getFaultField().getValue());
         }
     }
 
+    @SuppressWarnings({ "unchecked" })
+    private void addLog() {
+        Log.putData(getName() + ": abs Position", 
+            new Data[]{
+                absPositionSignal
+            }
+            , LogLevel.LOG_ONLY, "sensors", false);
+            
+        Log.putData(getName() + ": is Connected", 
+            new Supplier[]{
+                this::isConnected
+            }
+            , LogLevel.LOG_ONLY, "sensors", false);
+    }
 
     /**
      * Gets the sensor name.
@@ -189,17 +202,13 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
     }
     
     @Override
-    public void log(LogTable table) {
-        table.put("is Connected", isConnected());
-        table.put("value", getCurrentAbsPosition());
-        table.put("Abs Position", getCurrentAbsPosition());
-        table.put("Position", getCurrentPosition());
-        table.put("Velocity", getCurrentVelocity());
-        table.put("Acceleration", getCurrentAcceleration());
-    }
-
-    @Override
-    public String logType() {
-        return "CANcoder";
+    public void initSendable(SendableBuilder builder) {
+        builder.setSmartDashboardType("CANcoder");
+        builder.addBooleanProperty("is Connected", this::isConnected, null);
+        builder.addDoubleProperty("Value", this::getCurrentAbsPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
+        builder.addDoubleProperty("Abs Position", this::getCurrentAbsPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
+        builder.addDoubleProperty("Position", this::getCurrentPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
+        builder.addDoubleProperty("Velocity", this::getCurrentVelocity, RobotBase.isSimulation() ? vel -> getSimState().setVelocity(vel) : null);
+        builder.addDoubleProperty("Acceleration", this::getCurrentAcceleration, null);
     }
 }

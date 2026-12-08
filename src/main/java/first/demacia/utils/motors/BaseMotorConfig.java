@@ -1,10 +1,6 @@
 package first.demacia.utils.motors;
 
-import java.util.function.Consumer;
-
 import org.wpilib.hardware.bus.CANPort;
-
-import com.ctre.phoenix6.CANBus;
 
 /**
  * Abstract base class for motor configurations using the Builder pattern.
@@ -18,36 +14,30 @@ import com.ctre.phoenix6.CANBus;
  */
 public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
 
-    /** Supported CAN bus types */
-    public static enum Canbus {
-        Rio("rio"),
-        CANIvore("canivore");
-
-        public final CANBus canbus;
-
-        private Canbus(String name) {
-            this.canbus = new CANBus(name);
-        }
-    }
-
     /** Supported Motor Controller types with factory methods */
     public static enum MotorControllerType {
         TalonFX {
             @Override
             public MotorInterface create(BaseMotorConfig<?> config) {
-                return new TalonFXMotor((TalonFXConfig)config);
+                return new TalonFXMotor((TalonFXConfig) config);
+            }
+        },
+        TalonSRX {
+            @Override
+            public MotorInterface create(BaseMotorConfig<?> config) {
+                return new TalonSRXMotor((TalonSRXConfig) config);
             }
         },
         SparkMax {
             @Override
             public MotorInterface create(BaseMotorConfig<?> config) {
-                return new SparkMaxMotor((SparkMaxConfig)config);
+                return new SparkMaxMotor((SparkMaxConfig) config);
             }
         },
         SparkFlex {
             @Override
             public MotorInterface create(BaseMotorConfig<?> config) {
-                return new SparkFlexMotor((SparkFlexConfig)config);
+                return new SparkFlexMotor((SparkFlexConfig) config);
             }
         };
 
@@ -55,16 +45,19 @@ public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
     }
 
     public int id;
-    public Canbus canbus = Canbus.Rio;
-    public CANPort canPort = CANPort.CAN_D0;
-
+    public CANPort canbus = CANPort.CAN_D0;
     public MotorControllerType motorClass = MotorControllerType.TalonFX;
     public String name;
 
+    public double maxCurrent = 20;
     public double maxVolt = 12;
     public double minVolt = -12;
-    public double maxCurrent = 40;
     public double rampUpTime = 0.3;
+
+    public double highCurrentThreshold = 7;
+    public double lowVelocityThreshold = 0.5;
+    public double stallConfirmSeconds = 0.2;
+    public double stuckDurationSeconds = 0.5;
 
     public boolean brake = true;
     public double motorRatio = 1;
@@ -82,34 +75,26 @@ public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
 
     public double posToRad = 0;
 
-    public double highCurrentThreshold = 0;
-    public double lowVelocityThreshold = 0;
-    public double secondsThreshold = 0;
-    public Consumer<T> conditionIsTrue;
-
     /**
      * Base constructor.
      * 
-     * @param name     The name of the motor
-     * @param id       The device ID
-     * @param canBusId The canBus ID
+     * @param id   The CAN ID
+     * @param name The name of the motor
      */
-    public BaseMotorConfig(String name, int id, CANPort canPort) {
-        this.name = name;
+    public BaseMotorConfig(String name, int id) {
         this.id = id;
-        this.canPort = canPort;
+        this.name = name;
     }
 
     /**
      * Base constructor with CAN bus.
      * 
+     * @param id     The CAN ID
      * @param name   The name of the motor
-     * @param id     The ID
      * @param canbus The CAN bus instance
      */
-    public BaseMotorConfig(String name, int id, Canbus canbus) {
-        this.name = name;
-        this.id = id;
+    public BaseMotorConfig(String name, int id, CANPort canbus) {
+        this(name, id);
         this.canbus = canbus;
     }
 
@@ -129,12 +114,6 @@ public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
         return (T) this;
     }
 
-    @SuppressWarnings("unchecked")
-    public T withCanPort(CANPort canPort) {
-        this.canPort = canPort;
-        return (T) this;
-    }
-    
     /**
      * Sets the voltage limits (symmetrical).
      * 
@@ -257,9 +236,9 @@ public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
      * @param kG Gravity feedforward
      * @return this configuration for chaining
      */
-    public T withPID(double kP, double kI, double kD, double kS, double kV, double kA, double kG, double kSin,
+    public T withPID(double kP, double kI, double kD, double kS, double kV, double kA, double kG, double kCos,
             double kV2) {
-        return withPID(0, kP, kI, kD, kS, kV, kA, kG, kSin, kV2);
+        return withPID(0, kP, kI, kD, kS, kV, kA, kG, kCos, kV2);
     }
 
     /**
@@ -276,10 +255,10 @@ public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
      * @return this configuration for chaining
      */
     @SuppressWarnings("unchecked")
-    public T withPID(int slot, double kP, double kI, double kD, double kS, double kV, double kA, double kG, double kSin,
+    public T withPID(int slot, double kP, double kI, double kD, double kS, double kV, double kA, double kG, double kCos,
             double kV2) {
         if (slot >= 0 && slot < pidFfParams.length) {
-            pidFfParams[slot] = new CloseLoopParam(kP, kI, kD, kS, kV, kA, kG, kSin, kV2);
+            pidFfParams[slot] = new CloseLoopParam(kP, kI, kD, kS, kV, kA, kG, kCos, kV2);
         }
         return (T) this;
     }
@@ -291,42 +270,21 @@ public abstract class BaseMotorConfig<T extends BaseMotorConfig<T>> {
      * @return this configuration for chaining
      */
     @SuppressWarnings("unchecked")
-    public T withCanbus(Canbus canbus) {
+    public T withCanbus(CANPort canbus) {
         this.canbus = canbus;
         return (T) this;
     }
 
     @SuppressWarnings("unchecked")
-    public T withDetectStallInMotor(double current, double velocity, double seconds, Consumer<T> conditionIsTrue) {
+    public T withDetectStall(double current, double velocity, double stallConfirmSeconds, double stuckDurationSeconds) {
         this.highCurrentThreshold = current;
         this.lowVelocityThreshold = velocity;
-        this.secondsThreshold = seconds;
-        this.conditionIsTrue = conditionIsTrue;
+        this.stallConfirmSeconds = stallConfirmSeconds;
+        this.stuckDurationSeconds = stuckDurationSeconds;
         return (T) this;
     }
 
-    /**
-     * Helper method to copy fields from another configuration object.
-     * 
-     * @param other The config to copy from
-     */
-    protected void copyBaseFields(BaseMotorConfig<?> other) {
-        this.maxVolt = other.maxVolt;
-        this.minVolt = other.minVolt;
-        this.maxCurrent = other.maxCurrent;
-        this.rampUpTime = other.rampUpTime;
-        this.brake = other.brake;
-        this.motorRatio = other.motorRatio;
-        this.inverted = other.inverted;
-        this.posToRad = other.posToRad;
-        this.maxAcceleration = other.maxAcceleration;
-        this.maxVelocity = other.maxVelocity;
-        this.maxJerk = other.maxJerk;
-        this.pidFfParams[0] = (other.pidFfParams[0]);
-        this.pidFfParams[1] = (other.pidFfParams[1]);
-        this.pidFfParams[2] = (other.pidFfParams[2]);
-        this.pidFfParams[3] = (other.pidFfParams[3]);
-        this.isMeterMotor = other.isMeterMotor;
-        this.isRadiansMotor = other.isRadiansMotor;
+    public T withDetectStall(double current, double velocity, double stallConfirmSeconds) {
+        return withDetectStall(current, velocity, stallConfirmSeconds, Double.POSITIVE_INFINITY);
     }
 }

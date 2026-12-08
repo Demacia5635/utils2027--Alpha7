@@ -1,6 +1,6 @@
 package first.demacia.utils.chassis;
 
-import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.util.geometry.Translation2d;
 import first.demacia.utils.motors.BaseMotorConfig;
 import first.demacia.utils.sensors.CancoderConfig;
 
@@ -28,9 +28,9 @@ public class SwerveModuleConfig {
     public final CancoderConfig cancoderConfig;
     public double steerOffset = 0;
 
-    public Translation2d position = Translation2d.ZERO;
+    public Translation2d position = Translation2d.kZero;
 
-    public double steerVelToDriveVel = 0;
+    public double steerVelToDriveVel = Mk5nConstants.R3.metersFrom360Degs / (2*Math.PI);
 
         /**
      * Constructor
@@ -63,8 +63,8 @@ public class SwerveModuleConfig {
         return this;
     }
 
-    public SwerveModuleConfig withDrivePowerToSteerPower(double drivePowerToSteerPower){
-        this.steerVelToDriveVel = drivePowerToSteerPower;
+    public SwerveModuleConfig withMetersFrom360Degs(double metersFrom360Degs) {
+        steerVelToDriveVel = metersFrom360Degs / (2 * Math.PI);
         return this;
     }
 }

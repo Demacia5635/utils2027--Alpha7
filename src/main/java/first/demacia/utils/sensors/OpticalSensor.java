@@ -1,10 +1,12 @@
 package first.demacia.utils.sensors;
 
-import first.demacia.utils.log.LogTable;
+import java.util.function.Supplier;
 
 import org.wpilib.hardware.discrete.AnalogInput;
+
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.Log.LogLevel;
 
 /**
  * A wrapper for analog optical sensors that measure voltage levels.
@@ -37,11 +39,22 @@ public class OpticalSensor extends AnalogInput implements SensorInterface {
         super(config.echoChannel);
         this.config = config;
 		name = config.name;
-        Log.putData("sensors/" + config.name, this);
+        setName(name);
+        addLog();
+        SmartDashboard.putData("sensors/" + config.name, this);
 		Log.log(name + " Optical Sensor initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
     
+    @SuppressWarnings("unchecked")
+    private void addLog() {
+        Log.putData(name + ": value", 
+            new Supplier[]{
+                this::get
+            }
+            , LogLevel.LOG_ONLY, "", false);
+
+    }
     
     /**
      * Gets the sensor name.
@@ -88,8 +101,8 @@ public class OpticalSensor extends AnalogInput implements SensorInterface {
      * Checks sensor health (no-op for analog inputs).
      */
     @Override
-    public void log(LogTable table) {
-        table.put("value", get());
+    public void initSendable(SendableBuilder builder) {
+        builder.addDoubleProperty("Value" , this::get, null);
     }
 }
 

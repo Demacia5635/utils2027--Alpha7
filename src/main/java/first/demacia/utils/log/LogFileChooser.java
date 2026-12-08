@@ -13,7 +13,7 @@ public class LogFileChooser {
 
     /**
      * Opens a native OS file dialog to select a .wpilog file.
-     * Automatically sets the starting directory to where first tools download log files.
+     * Automatically sets the starting directory to where FRC tools download log files.
      * * @return Absolute path of the selected .wpilog file
      * @throws IOException If the user cancels or if running in a headless environment
      */
@@ -89,7 +89,7 @@ public class LogFileChooser {
         String publicDir = System.getenv("PUBLIC");
 
         File[] potentialDirs = new File[] {
-            new File(publicDir != null ? publicDir + "/Documents/first/Log Files" : "C:/Users/Public/Documents/first/Log Files"),
+            new File(publicDir != null ? publicDir + "/Documents/FRC/Log Files" : "C:/Users/Public/Documents/FRC/Log Files"),
             new File("logs/"),
             new File(userHome + "/Documents"),
             new File(userHome + "/Downloads"),

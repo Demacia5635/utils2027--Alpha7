@@ -2,6 +2,7 @@ package first.demacia.utils.motors;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
+import com.revrobotics.sim.SparkFlexSim;
 import com.revrobotics.sim.SparkRelativeEncoderSim;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkBase.Faults;
@@ -9,10 +10,12 @@ import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-
-import org.wpilib.framework.RobotBase;
 import org.wpilib.system.Timer;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.math.system.DCMotor;
+
 import first.demacia.utils.Data;
+import first.demacia.utils.RobotCommon;
 import first.demacia.utils.log.Log;
 
 /**
@@ -24,16 +27,19 @@ import first.demacia.utils.log.Log;
  * </p>
  */
 public class SparkFlexMotor extends BaseMotor {
-  SparkFlex motor;
-  com.revrobotics.spark.config.SparkFlexConfig cfg;
+  private SparkFlex motor;
+  private com.revrobotics.spark.config.SparkFlexConfig cfg;
 
   private double lastVelocity = 0;
   private double lastAcceleration = 0;
   private double lastTime = 0;
 
-  ClosedLoopSlot closedLoopSlot;
+  private ClosedLoopSlot closedLoopSlot;
 
   private SparkRelativeEncoderSim encoderSim;
+  private SparkFlexSim sparkSim;
+
+  protected static final double SECONDS_PER_MINUTE = 60.0;
 
   /**
    * Creates a new TalonFX motor wrapper.
@@ -47,15 +53,20 @@ public class SparkFlexMotor extends BaseMotor {
     closedLoopSlot = ClosedLoopSlot.kSlot0;
 
     if (RobotBase.isSimulation()) {
+      sparkSim = new SparkFlexSim(motor, DCMotor.getNEO(1));
       encoderSim = new SparkRelativeEncoderSim(motor);
       
       new Data(() -> {
-        double vel = getCurrentVelocity();
         double pos = getCurrentPosition();
-    
-        double newPos = pos + vel * 0.02;
+        sparkSim.iterate(getCurrentVelocity(), 12.0, RobotCommon.CYCLE_DT);
 
-        encoderSim.setPosition(toNativePosition(newPos));
+        double simVoltage = sparkSim.getAppliedOutput() * 12.0;
+        double velocity = calculateSimVelocity(simVoltage);
+
+        encoderSim.setVelocity(velocity);
+
+        double newPos = pos + velocity * RobotCommon.CYCLE_DT;
+        encoderSim.setPosition(newPos);
         
         return 0;
       });
@@ -63,7 +74,7 @@ public class SparkFlexMotor extends BaseMotor {
   }
 
   protected void createMotor() {
-    motor = new SparkFlex(config.canPort, config.id, MotorType.kBrushless);
+    motor = new SparkFlex(config.canbus ,config.id, MotorType.kBrushless);
   }
 
   protected void createMotorConfig() {
@@ -96,18 +107,8 @@ public class SparkFlexMotor extends BaseMotor {
   }
 
   protected void configMotorRatio(double motorRatio) {
-    // REVLib 2027 removed encoder conversion factors, so the ratio is applied in
-    // software (see toNativePosition / toNativeVelocity)
-  }
-
-  /** Converts mechanism units to motor rotations */
-  private double toNativePosition(double position) {
-    return position * config.motorRatio;
-  }
-
-  /** Converts mechanism units per second to motor RPM */
-  private double toNativeVelocity(double velocity) {
-    return velocity * config.motorRatio * 60;
+    cfg.encoder.positionConversionFactor(1 / config.motorRatio);
+    cfg.encoder.velocityConversionFactor(1 / config.motorRatio / SECONDS_PER_MINUTE);
   }
 
   protected void configPidFf(CloseLoopParam[] pidFfParams) {
@@ -141,8 +142,8 @@ public class SparkFlexMotor extends BaseMotor {
   }
 
   protected void configMotionMagic(double maxVelocity, double maxAcceleration, double maxJerk) {
-    cfg.closedLoop.maxMotion.cruiseVelocity(toNativeVelocity(config.maxVelocity))
-        .maxAcceleration(toNativeVelocity(config.maxAcceleration));
+    cfg.closedLoop.maxMotion.cruiseVelocity(config.maxVelocity)
+        .maxAcceleration(config.maxAcceleration);
   }
 
   protected void applyConfigs() {
@@ -162,8 +163,8 @@ public class SparkFlexMotor extends BaseMotor {
   }
 
   protected void setSignals() {
-    positionSignal = new Data<>(() -> motor.getEncoder().getPosition().get() / config.motorRatio);
-    velocitySignal = new Data<>(() -> motor.getEncoder().getVelocity().get() / 60 / config.motorRatio);
+    positionSignal = new Data<>(() -> motor.getEncoder().getPosition());
+    velocitySignal = new Data<>(() -> motor.getEncoder().getVelocity());
     accelerationSignal = new Data<>(() -> {
       double currentTimestamp = Timer.getTimestamp();
       double dt = currentTimestamp - lastTime;
@@ -180,8 +181,8 @@ public class SparkFlexMotor extends BaseMotor {
 
       return lastAcceleration;
     });
-    voltageSignal = new Data<>(() -> motor.getAppliedOutput().get() * 12);
-    currentSignal = new Data<>(() -> motor.getOutputCurrent().get());
+    voltageSignal = new Data<>(() -> motor.getAppliedOutput() * 12.0);
+    currentSignal = new Data<>(() -> motor.getOutputCurrent());
     closedLoopSPSignal = new Data<>(() -> getWantedValue());
     closedLoopErrorSignal = new Data<>(() -> getCalculatedError());
   }
@@ -193,74 +194,48 @@ public class SparkFlexMotor extends BaseMotor {
 
   protected void stopMotor() {
     motor.stopMotor();
-
-    if (RobotBase.isSimulation()) {
-      encoderSim.setVelocity(0);
-    }
   }
 
   protected void setMotorDuty(double power) {
-    motor.setThrottle(power);
-
-    if (RobotBase.isSimulation()) {
-      encoderSim.setVelocity(toNativeVelocity(power * MAX_SIM_VEL));
-    }
+    motor.getClosedLoopController().setSetpoint(power, ControlType.kDutyCycle);
   }
 
   protected void setMotorVoltage(double voltage) {
     motor.setVoltage(voltage);
-
-    if (RobotBase.isSimulation()) {
-      double power = voltage / 12.0;
-      encoderSim.setVelocity(toNativeVelocity(power * MAX_SIM_VEL));
-    }
   }
 
   protected void setMotorVelocity(double velocity, double feedForward) {
-    motor.getClosedLoopController().setSetpoint(toNativeVelocity(velocity), ControlType.kMAXMotionVelocityControl,
-        closedLoopSlot, feedForward);
-
-    if (RobotBase.isSimulation()) {
-      encoderSim.setVelocity(toNativeVelocity(velocity));
-    }
+    motor.getClosedLoopController().setSetpoint(velocity, ControlType.kVelocity, closedLoopSlot,
+      feedForward);
   }
 
   protected void setMotorPositionVoltage(double position, double feedForward) {
-    motor.getClosedLoopController().setSetpoint(toNativePosition(position), ControlType.kPosition, closedLoopSlot,
-        feedForward);
-  
-    if (RobotBase.isSimulation()) {
-      encoderSim.setPosition(toNativePosition(position));
-    }
+    motor.getClosedLoopController().setSetpoint(position, ControlType.kPosition, closedLoopSlot, feedForward);
   }
 
   protected void setMotorMotionMagic(double position, double feedForward) {
-    motor.getClosedLoopController().setSetpoint(toNativePosition(position), ControlType.kMAXMotionPositionControl,
-        closedLoopSlot, feedForward);
-
-    if (RobotBase.isSimulation()) {
-      encoderSim.setPosition(toNativePosition(position));
-    }
+    motor.getClosedLoopController().setSetpoint(position, ControlType.kMAXMotionPositionControl, closedLoopSlot,
+        feedForward);
   }
 
   @Override
   public void checkElectronics() {
-    Faults faults = motor.getFaults().get();
+    Faults faults = motor.getFaults();
     boolean hasFault = faults.other || faults.motorType || faults.sensor ||
         faults.can || faults.temperature;
 
     if (hasFault) {
-      Log.log(getName() + " Fault Detected: " + faults.toString());
+      Log.log(getName() + " Fault Detected: " + faults.toString(), AlertType.kError);
     }
   }
 
   @Override
   public boolean isConnected() {
-    return motor.getFirmwareVersion() != 0;
+    return RobotBase.isSimulation() || motor.getFirmwareVersion() != 0;
   }
 
   @Override
   public void setEncoderPosition(double position) {
-    motor.getEncoder().setPosition(toNativePosition(position));
+    motor.getEncoder().setPosition(position);
   }
 }

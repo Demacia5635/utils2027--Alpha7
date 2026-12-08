@@ -1,16 +1,14 @@
 package first.demacia.utils;
 
-import first.demacia.utils.log.Log;
 
 public class RobotCommon {
+    public static final double CYCLE_DT = 0.02;
+    
     private static boolean isRed = true;
     private static boolean isComp = false;
 
     static {
-        Log.tune("RC", "RobotCommon", t -> {
-            t.flag("is red", RobotCommon::getIsRed, RobotCommon::setIsRed);
-            t.flag("is comp", RobotCommon::getIsComp, RobotCommon::setIsComp);
-        });
+        SmartDashboard.putData("RC", new RobotCommon());
     }
 
     public static void init() {}
@@ -29,5 +27,12 @@ public class RobotCommon {
 
     public static void setIsComp(boolean newIsComp){
         isComp = newIsComp;
+    }
+
+    @Override
+    public void initSendable(SendableBuilder builder) {
+        builder.setSmartDashboardType("RobotCommon");
+        builder.addBooleanProperty("is red", () -> getIsRed(), (val) -> setIsRed(val));
+        builder.addBooleanProperty("is comp", () -> getIsComp(), (val) -> setIsComp(val));
     }
 }

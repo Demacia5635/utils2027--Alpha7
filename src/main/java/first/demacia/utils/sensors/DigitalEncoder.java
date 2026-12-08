@@ -1,12 +1,12 @@
 package first.demacia.utils.sensors;
 
-import first.demacia.utils.log.LogTable;
-
-
+import java.util.function.Supplier;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-
+import first.demacia.utils.log.Log.LogLevel;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.rotation.DutyCycleEncoder;
+import org.wpilib.simulation.DutyCycleEncoderSim;
 
 /**
  * Digital duty-cycle encoder wrapper (e.g., REV Through Bore in digital mode).
@@ -36,8 +36,9 @@ import org.wpilib.hardware.rotation.DutyCycleEncoder;
  * </pre>
  */
 public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInterface{
-    DigitalEncoderConfig config;
-    String name;
+    private DigitalEncoderConfig config;
+
+    private DutyCycleEncoderSim sim;
 
     /**
      * Creates a digital duty-cycle encoder.
@@ -47,10 +48,14 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
     public DigitalEncoder(DigitalEncoderConfig config){
         super(config.echoChannel, config.fullRange, config.offset);
         this.config = config;
-        name = config.name;
+        if (RobotBase.isSimulation()) {
+            sim = new DutyCycleEncoderSim(this);
+        }
+        setName(config.name);
         configEncoder();
-        Log.putData("sensors/" + name, this);
-        Log.log(name + " digital encoder initialized");
+        addLog();
+        SmartDashboard.putData("sensors/" + getName(), this);
+        Log.log(getName() + " digital encoder initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
     
@@ -60,6 +65,14 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
         setAssumedFrequency(config.frequency);
     }
 
+    @SuppressWarnings("unchecked")
+    private void addLog() {
+        Log.putData(getName() + ": Position", 
+            new Supplier[]{
+                this::get
+            }
+            , LogLevel.LOG_ONLY, "sensors", false);
+    }
 
     /**
      * Gets the sensor name.
@@ -75,7 +88,7 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
      */
     public void checkElectronics() {
         if (!isConnected()) {
-            Log.log(name + " encoder disconnected");
+            Log.log(getName() + " encoder disconnected", AlertType.kWarning);
         }
     }
     
@@ -99,14 +112,10 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
     }
 
     @Override
-    public void log(LogTable table) {
-        table.put("Position", get());
-        table.put("value", get());
-        table.put("Is Connected", isConnected());
-    }
-
-    @Override
-    public String logType() {
-        return "AbsoluteEncoder";
+    public void initSendable(SendableBuilder builder) {
+        builder.setSmartDashboardType("AbsoluteEncoder");
+        builder.addDoubleProperty("Position", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
+        builder.addDoubleProperty("Value", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
+        builder.addBooleanProperty("Is Connected", this::isConnected, null);
     }
 }
