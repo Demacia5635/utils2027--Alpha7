@@ -14,9 +14,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
-
-import org.wpilib.framework.DataLogManager;
 import org.wpilib.framework.RobotBase;
+import org.wpilib.system.DataLogManager;
 
 public class LogReader {
     private static final Map<String, List<Entry>> groups = new HashMap<>();

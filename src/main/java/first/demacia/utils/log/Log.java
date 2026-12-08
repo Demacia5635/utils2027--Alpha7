@@ -11,13 +11,12 @@ import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
-
 import org.wpilib.networktables.ConnectionInfo;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.system.DataLogManager;
 import org.wpilib.system.Timer;
-importorg.wpilib.command2.Command;
-importorg.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
 import org.wpilib.datalog.DataLog;
 import org.wpilib.driverstation.DriverStation;
 import org.wpilib.smartdashboard.Field2d;
@@ -25,7 +24,6 @@ import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryRegistry;
 import org.wpilib.tunable.TunableRegistry;
 import org.wpilib.util.function.BooleanConsumer;
-
 import first.demacia.utils.Data;
 import first.demacia.utils.RobotCommon;
 import first.demacia.utils.sysid.SysidCommand;
@@ -135,7 +133,6 @@ public class Log extends SubsystemBase {
     log("log manager is ready");
 
     button("sysID/sysidCommand", new SysidCommand());
-    button("replay/LoadLatestLog", new LogReplayCommand());
     RobotCommon.init();
   }
 

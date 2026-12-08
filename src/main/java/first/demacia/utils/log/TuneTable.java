@@ -3,8 +3,7 @@ package first.demacia.utils.log;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
-
-importorg.wpilib.command2.Command;
+import org.wpilib.command2.Command;
 import org.wpilib.tunable.TunableTable;
 import org.wpilib.util.function.BooleanConsumer;
 
