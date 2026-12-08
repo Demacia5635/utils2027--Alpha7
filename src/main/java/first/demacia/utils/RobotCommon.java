@@ -1,5 +1,6 @@
 package first.demacia.utils;
 
+import first.demacia.utils.log.Log;
 
 public class RobotCommon {
     public static final double CYCLE_DT = 0.02;
@@ -8,11 +9,8 @@ public class RobotCommon {
     private static boolean isComp = false;
 
     static {
-        SmartDashboard.putData("RC", new RobotCommon());
-        builder.addBooleanProperty("is red", () -> getIsRed(), (val) -> setIsRed(val));
-        builder.addBooleanProperty("is comp", () -> getIsComp(), (val) -> setIsComp(val));
-
-        Log.
+        Log.putData("is red", () -> getIsRed(), (val) -> setIsRed(val));
+        Log.putData("is comp", () -> getIsComp(), (val) -> setIsComp(val));
     }
 
     public static void init() {}

@@ -1,25 +1,25 @@
 package first.demacia.utils.sensors;
 
+import first.demacia.utils.log.LogTable;
+import first.demacia.utils.log.Loggable;
 
 /**
  * Base interface for all sensors.
  * 
  * <p>Provides common methods that all sensor types must implement for
  * identification and health monitoring.</p>
+ * 
+ * <p>Sensors publish their dashboard values through {@link #log(LogTable)}.
+ * Register a sensor with {@code Log.putData("sensors/" + name, this)} so it is
+ * logged every loop.</p>
  */
-public  interface SensorInterface  {
+public interface SensorInterface extends Loggable {
     /**
      * Gets the sensor's configured name.
      * 
      * @return Sensor name as specified in configuration
      */
-    default String getName() {
-        return SendableRegistry.getName(this);
-    }
-
-    default void setName(String name) {
-        SendableRegistry.setName(this, name);
-    }
+    String getName();
     
     /**
      * Checks sensor health and logs any faults.
@@ -29,5 +29,6 @@ public  interface SensorInterface  {
      */
     public void checkElectronics();
 
-    void initSendable(SendableBuilder builder);
+    @Override
+    void log(LogTable table);
 }

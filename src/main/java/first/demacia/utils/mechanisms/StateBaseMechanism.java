@@ -4,7 +4,9 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.function.DoubleSupplier;
 
+import first.demacia.utils.log.Chooser;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
 import first.demacia.utils.motors.MotorInterface;
 import first.demacia.utils.sensors.SensorInterface;
 
@@ -43,7 +45,7 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
     }
 
     /** Chooser for selecting states via the Dashboard */
-    SendableChooser<MechanismState> stateChooser = new SendableChooser<>();
+     Chooser<MechanismState> stateChooser;
     
     /** The current active state */
     public MechanismState state;
@@ -108,6 +110,7 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
         } else {
             throw new RuntimeException("StateBaseMechanism must be extended with a generic type (e.g. <MyStateEnum>)");
         }
+        
     }
 
     /**
@@ -116,18 +119,19 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
      * @param enumClass The state Enum class
      */
     private void addNT(Class<S> enumClass) {
-        stateChooser.addOption(TESTING_STATE.name(), TESTING_STATE);
-        stateChooser.setDefaultOption(IDLE_STATE.name(), IDLE_STATE);
-        state = IDLE_STATE;
+        stateChooser = Log.chooser(getName() + "/" + getName() + " State Chooser");
+        stateChooser.add(TESTING_STATE.name(), TESTING_STATE);
+        stateChooser.addDefault(IDLE_STATE.name(), IDLE_STATE);
+        state = IDLE_STATE; 
         
         for (MechanismState state : enumClass.getEnumConstants()) {
-            stateChooser.addOption(state.name(), state);
+            stateChooser.add(state.name(), state);
         }
         
         // Listener to update the local state variable when dashboard selection changes
         stateChooser.onChange(state -> this.state = state);
         
-        SmartDashboard.putData(getName() + "/" + getName() + " State Chooser", stateChooser);
+        Log.putData(getName() + "/" + getName() + " Test Values", this::getTestValues, this::setTestValues);
 
         for (int i = 0; i < getMechanismState().getValues().length; i++){
             final int index = i;
@@ -151,7 +155,7 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
             return;
         }
 
-        stateChooser.setDefaultOption(state.name(), state);
+        stateChooser.addDefault(state.name(), state);
         this.state = state;
     }
 
@@ -236,14 +240,14 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
         }
     }
 
-    /**
-     * Initializes the Sendable data.
-     * Adds the 'Test Values' array property to the dashboard so it can be edited live.
+   /**
+     * Logs the mechanism's dashboard data, adding the current state name to the
+     * default subsystem telemetry. The editable 'Test Values' array is published
+     * as a tunable when the state chooser is created.
      */
     @Override
-    public void initSendable(SendableBuilder builder) {
-        super.initSendable(builder);
-        builder.addDoubleArrayProperty(getName() + " Test Values", () -> getTestValues(), testValues -> setTestValues(testValues));
-        builder.addStringProperty(getName() + " State", () -> (getMechanismState() == null) ? "" : getMechanismState().name(), null);
+    public void log(LogTable table) {
+        super.log(table);
+        table.put(getName() + " State", (getState() == null) ? "" : getState().name());
     }
 }

@@ -7,7 +7,6 @@ import org.wpilib.simulation.DIOSim;
 
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.LogLevel;
 
 /**
  * Digital limit switch sensor wrapper.

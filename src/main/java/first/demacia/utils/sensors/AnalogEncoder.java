@@ -5,7 +5,8 @@ import org.wpilib.framework.RobotBase;
 import org.wpilib.simulation.AnalogEncoderSim;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.LogLevel;
+import first.demacia.utils.log.Log.Dashboard;
+import first.demacia.utils.log.LogTable;
 
 /**
  * Analog absolute encoder wrapper (e.g., MA3, REV Through Bore).
@@ -54,7 +55,7 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
         setName(config.name);
         configEncoder();
         addLog();
-        SmartDashboard.putData("sensors/" + config.name, this);
+        Log.putData("sensors/" + config.name, this);
         Log.log(getName() + " analog encoder initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
@@ -70,7 +71,7 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
             new Supplier[]{
                 this::get
             }
-            , LogLevel.LOG_ONLY, "sensors", false);
+            , Dashboard.ALWAYS, "sensors", false);
     }
 
     /**
@@ -109,9 +110,9 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
     }
     
     @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.setSmartDashboardType("AbsoluteEncoder");
-        builder.addDoubleProperty("Value", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
-        builder.addDoubleProperty("Position", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
+    public void log(LogTable table) {
+        table.put("value", get());
+        table.put("Position", get());
     }
+
 }

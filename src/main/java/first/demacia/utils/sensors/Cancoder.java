@@ -13,7 +13,6 @@ import org.wpilib.system.Timer;
 import first.demacia.utils.Data;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.LogLevel;
 
 /**
  * CTRE CANcoder absolute magnetic encoder wrapper.

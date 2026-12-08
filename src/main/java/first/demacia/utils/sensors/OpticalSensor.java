@@ -6,7 +6,6 @@ import org.wpilib.hardware.discrete.AnalogInput;
 
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.LogLevel;
 
 /**
  * A wrapper for analog optical sensors that measure voltage levels.

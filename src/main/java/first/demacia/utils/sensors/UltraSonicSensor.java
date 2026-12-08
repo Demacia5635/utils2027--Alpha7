@@ -4,7 +4,6 @@ import java.util.Queue;
 import java.util.function.Supplier;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.LogLevel;
 
 /**
  * Ultrasonic distance sensor wrapper (e.g., MaxBotix, HC-SR04).

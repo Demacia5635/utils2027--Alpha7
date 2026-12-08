@@ -13,8 +13,9 @@ import first.demacia.sysid.Sysid;
 import first.demacia.utils.Data;
 import first.demacia.utils.RobotCommon;
 import first.demacia.utils.elastic.ElasticGenerator;
+import first.demacia.utils.log.Chooser;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.LogLevel;
+import first.demacia.utils.log.Log.Dashboard;
 
 public abstract class BaseMotor implements MotorInterface {
   protected BaseMotorConfig<?> config;
@@ -36,7 +37,7 @@ public abstract class BaseMotor implements MotorInterface {
   private ControlMode controlMode = ControlMode.DISABLE;
 
   private ControlMode valueControlMode = ControlMode.DUTYCYCLE;
-  private SendableChooser<ControlMode> valueControlModeChooser = new SendableChooser<>();
+  private Chooser<ControlMode> valueControlModeChooser; 
 
   private boolean[] kFlags = { true, true, true, false, false, false };
 
@@ -74,7 +75,7 @@ public abstract class BaseMotor implements MotorInterface {
     addLog();
     configureStallDetection();
 
-    SmartDashboard.putData("motors/" + name, this);
+    Log.putData("motors/" + name, this);
     Log.log(name + " motor initialized");
     ElasticGenerator.getInstance().registerMotor(this);
     Sysid.registerMotor(this);
@@ -103,9 +104,6 @@ public abstract class BaseMotor implements MotorInterface {
     applyConfigs();
   }
 
-  public boolean isRio() {
-    return config.canbus.equals(Canbus.Rio);
-  }
 
   @Override
   public void setName(String name) {
@@ -129,27 +127,27 @@ public abstract class BaseMotor implements MotorInterface {
             currentSignal, 
             closedLoopErrorSignal,
             closedLoopSPSignal },
-        LogLevel.LOG_ONLY, "motors", false);
+        Dashboard.ALWAYS, "motors", false);
 
     Log.putData("motors/" + name + "/wanted value", this::getWantedValue);
     Log.putData("motors/" + name + "/current value", this::getCurrentValue);
     Log.putData("motors/" + name + "/is Connected", this::isConnected);
 
-    SmartDashboard.putData("motors/" + getName() + "/test value command",
+    Log.putData("motors/" + getName() + "/test value command",
         new RunCommand(() -> applyControlModeValue(valueControlMode, testValue))
             .finallyDo(interrupted -> stop()));
 
-    valueControlModeChooser.setDefaultOption(ControlMode.DUTYCYCLE.name(), ControlMode.DUTYCYCLE);
+    valueControlModeChooser.addDefault(ControlMode.DUTYCYCLE.name(), ControlMode.DUTYCYCLE);
     for (ControlMode mode : ControlMode.class.getEnumConstants()) {
       if (mode == ControlMode.DISABLE)
         continue;
-      valueControlModeChooser.addOption(mode.name(), mode);
+      valueControlModeChooser.add(mode.name(), mode);
     }
     valueControlModeChooser.onChange(mode -> this.valueControlMode = mode);
-    SmartDashboard.putData("motors/" + getName() + "/Value Control Mode Chooser", valueControlModeChooser);
+    Log.putData("motors/" + getName() + "/Value Control Mode Chooser", valueControlModeChooser);
     
     if (config.highCurrentThreshold > 0) {
-      SmartDashboard.putData("motors/" + getName() + "/releaseStuck", new InstantCommand(() -> releaseStuck()).ignoringDisable(true));
+      Log.putData("motors/" + getName() + "/releaseStuck", new InstantCommand(() -> releaseStuck()).ignoringDisable(true));
     }
 
     configPidFf(0);
@@ -227,7 +225,7 @@ public abstract class BaseMotor implements MotorInterface {
   @Override
   public void setSlot(int slot) {
     if (slot < 0 || slot > 3) {
-      Log.log("Slot must be between 0 and 3", AlertType.kError);
+      Log.log("Slot must be between 0 and 3");
       return;
     }
     this.slot = slot;

@@ -8,6 +8,8 @@ import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.SubsystemBase;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
+import first.demacia.utils.log.Loggable;
 import first.demacia.utils.motors.MotorInterface;
 import first.demacia.utils.sensors.SensorInterface;
 
@@ -23,7 +25,7 @@ import first.demacia.utils.sensors.SensorInterface;
  * </ul>
  * </p>
  */
-public class BaseMechanism extends SubsystemBase{
+public class BaseMechanism extends SubsystemBase implements Loggable{
     /**
      * Internal class to hold motor instance, limits, current wanted value, and calibration state.
      */
@@ -94,13 +96,13 @@ public class BaseMechanism extends SubsystemBase{
 
         // Create individual Brake/Coast buttons for each motor
         for (String motorName : motorNames) {
-            SmartDashboard.putData(getName() + "/" + motorName + "/set brake " + motorName, 
+            Log.putData(getName() + "/" + motorName + "/set brake " + motorName, 
                 new InstantCommand(() -> setNeutralMode(motorName, true)).ignoringDisable(true));
-            SmartDashboard.putData(getName() + "/" + motorName + "/set coast " + motorName, 
+            Log.putData(getName() + "/" + motorName + "/set coast " + motorName, 
                 new InstantCommand(() -> setNeutralMode(motorName, false)).ignoringDisable(true));
         }
         
-        SmartDashboard.putData(name, this);
+        Log.putData(name, this);
         ElasticGenerator.getInstance().registerMechanism(this);
     }
     
@@ -120,7 +122,7 @@ public class BaseMechanism extends SubsystemBase{
     public void withPowerCommand(String motorName, DoubleSupplier powerSupplier) {
         ElasticGenerator.getInstance().registerPowerCommand(this, getNode(motorName).motor);
 
-        SmartDashboard.putData(getName() + "/" + motorName + "/set power command " + motorName, 
+        Log.putData(getName() + "/" + motorName + "/set power command " + motorName, 
             new PowerCommand(this, motorName, powerSupplier));
     }
 
@@ -309,7 +311,7 @@ public class BaseMechanism extends SubsystemBase{
         
         ElasticGenerator.getInstance().registerAutoCalibration(this, getNode(motorName).motor);
     
-        SmartDashboard.putData(getName() + "/" + motorName + "/" + motorName + " manual reset", new InstantCommand(() -> {
+        Log.putData(getName() + "/" + motorName + "/" + motorName + " manual reset", new InstantCommand(() -> {
             node.motor.setEncoderPosition(resetPos);
             node.hasCalibrated = true;
             Log.log(node.hasCalibrated);
@@ -812,9 +814,17 @@ public class BaseMechanism extends SubsystemBase{
         }
 
         for (int i = 0; i < motorsAmount; i++){
-            SmartDashboard.putBoolean(getName() + "/" + motorNames[i] + "/" + motorNames[i] + " has Calibrated", getIsCalibration(i));
-            SmartDashboard.putNumber(getName() + "/" + motorNames[i] + "/" + motorNames[i] + " wanted value", getNode(motorNames[i]).motor.getWantedValue());
-            SmartDashboard.putNumber(getName() + "/" + motorNames[i] + "/" + motorNames[i] + " current Value", getNode(motorNames[i]).motor.getCurrentValue());
+        Log.putData(getName() + "/" + motorNames[i] + "/" + motorNames[i] + " has Calibrated", getIsCalibration(i));
+        Log.putData(getName() + "/" + motorNames[i] + "/" + motorNames[i] + " wanted value", getNode(motorNames[i]).motor.getWantedValue());
+        Log.putData(getName() + "/" + motorNames[i] + "/" + motorNames[i] + " current Value", getNode(motorNames[i]).motor.getCurrentValue());
         }
+    }
+    @Override
+    public String logType() {
+        return "Subsystem";
+    }
+    @Override
+    public void log(LogTable Table){
+
     }
 }

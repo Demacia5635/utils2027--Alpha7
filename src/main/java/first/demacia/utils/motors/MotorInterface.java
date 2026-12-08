@@ -2,6 +2,8 @@ package first.demacia.utils.motors;
 
 import java.util.function.Supplier;
 
+import first.demacia.utils.log.Loggable;
+
 /**
  * Common interface for all motor controllers in the robot.
  * <p>
@@ -11,7 +13,7 @@ import java.util.function.Supplier;
  * motor types.
  * </p>
  */
-public interface MotorInterface  {
+public interface MotorInterface extends Loggable  {
 
   /** Enumeration of supported control modes */
   public enum ControlMode {
@@ -26,9 +28,7 @@ public interface MotorInterface  {
    * 
    * @param name The new name
    */
-  default void setName(String name) {
-    SendableRegistry.setName(this, name);
-  }
+   void setName(String name);
 
   boolean isConnected();
 

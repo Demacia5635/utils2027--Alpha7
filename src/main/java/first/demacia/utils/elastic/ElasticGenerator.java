@@ -42,7 +42,7 @@ public class ElasticGenerator {
     private Cancoder[] chassisCancoders = new Cancoder[4];
 
     private ElasticGenerator() {
-        SmartDashboard.putData("elastic/Generate Layout", new InstantCommand(this::generateAndPublishLayout).ignoringDisable(true));
+        Log.putData("elastic/Generate Layout", new InstantCommand(this::generateAndPublishLayout).ignoringDisable(true));
         
         File dir;
         if (RobotBase.isSimulation()) {
@@ -137,11 +137,11 @@ public class ElasticGenerator {
                 StandardOpenOption.WRITE
             );
             
-            SmartDashboard.putString("elastic/Status", "Saved at: " + file.getAbsolutePath());
+            Log.putData("elastic/Status", "Saved at: " + file.getAbsolutePath());
             Log.log("Elastic layout saved successfully at: " + file.getAbsolutePath());  
         } catch (IOException e) {
             Log.alert("Failed to save Elastic layout: " + e.getMessage());
-            SmartDashboard.putString("elastic/Status", "Failed to save: " + e.getMessage());
+            Log.putData("elastic/Status", "Failed to save: " + e.getMessage());
         }
     }
 

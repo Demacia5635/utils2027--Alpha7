@@ -3,7 +3,6 @@ package first.demacia.utils.sensors;
 import java.util.function.Supplier;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.LogLevel;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.rotation.DutyCycleEncoder;
 import org.wpilib.simulation.DutyCycleEncoderSim;

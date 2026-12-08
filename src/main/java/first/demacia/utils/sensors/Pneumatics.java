@@ -3,7 +3,6 @@ package first.demacia.utils.sensors;
 import java.util.function.Supplier;
 import org.wpilib.hardware.pneumatic.Compressor;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.LogLevel;
 
 public class Pneumatics extends Compressor {
     PneumaticsConfig config;

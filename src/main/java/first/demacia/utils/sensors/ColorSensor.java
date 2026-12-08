@@ -1,7 +1,6 @@
 package first.demacia.utils.sensors;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.LogLevel;
 
 import com.revrobotics.ColorSensorV3;
 

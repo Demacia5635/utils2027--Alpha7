@@ -1,7 +1,7 @@
 package first.robot;
 
-importorg.wpilib.command2.InstantCommand;
-importorg.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 
@@ -45,9 +45,9 @@ public class LogDemo extends SubsystemBase implements Loggable {
     });
 
     // 6. Values edited from the dashboard; every edit is written to the file under Tunables/
-    Log.tune("demo/speed", () -> speed, value -> speed = value);
-    Log.tune("demo/enabled", () -> enabled, value -> enabled = value);
-    Log.tune("demo/PID", "Demo PID", t -> {
+    Log.putData("demo/speed", () -> speed, value -> speed = value);
+    Log.putData("demo/enabled", () -> enabled, value -> enabled = value);
+    Log.putData("demo/PID", "Demo PID", t -> {
       t.number("kP", () -> kP, value -> kP = value);
       t.button("print kP", new InstantCommand(() -> Log.log("demo kP is " + kP)).ignoringDisable(true));
     });
@@ -60,7 +60,7 @@ public class LogDemo extends SubsystemBase implements Loggable {
     modeChooser.onChange(value -> mode = value);
 
     // 8. A button that runs a command, also while disabled
-    Log.button("demo/say hello", new InstantCommand(() -> {
+    Log.putData("demo/say hello", new InstantCommand(() -> {
       helloPresses++;
       Log.log("hello from the demo button");
     }).ignoringDisable(true));

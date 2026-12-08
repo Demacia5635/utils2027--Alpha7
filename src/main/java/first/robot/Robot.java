@@ -28,8 +28,8 @@ public class Robot extends TimedRobot {
   /** Called once at the beginning of the robot program. */
   public Robot() {
     Chassis.initialize(RobotChassisConstants.CHASSIS_CONFIG);
-    Log.button("publish", new DriveCommand(Chassis.getInstance(), controller));
-    Log.button("DRIVE COMMAND", new DriveCommand(Chassis.getInstance(), controller));
+    Log.putData("publish", new DriveCommand(Chassis.getInstance(), controller));
+    Log.putData("DRIVE COMMAND", new DriveCommand(Chassis.getInstance(), controller));
     new LogDemo(); // checks the log infrastructure in simulation; remove when done
 
     // new TalonFXMotor(new TalonFXConfig("motor", 30, Canbus.Rio));
