@@ -7,7 +7,7 @@ package first.demacia.utils.sensors;
  * <p>Provides common methods that all sensor types must implement for
  * identification and health monitoring.</p>
  */
-public  interface SensorInterface {
+public  interface SensorInterface  {
     /**
      * Gets the sensor's configured name.
      * 

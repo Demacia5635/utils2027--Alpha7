@@ -1,7 +1,7 @@
 package first.demacia.utils.leds;
 
-import org.wpilib.framework.util.Color;
 import org.wpilib.command2.SubsystemBase;
+import org.wpilib.util.Color;
 
 /**Strip of led */
 public class LedStrip extends SubsystemBase{
@@ -87,7 +87,7 @@ public class LedStrip extends SubsystemBase{
    * turn the strip off
    */
   public void turnOff() {
-    setColor(Color.kBlack);
+    setColor(Color.BLACK);
   }
   
   /**

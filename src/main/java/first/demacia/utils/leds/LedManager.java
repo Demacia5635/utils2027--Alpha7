@@ -1,10 +1,10 @@
 package first.demacia.utils.leds;
 
-import org.wpilib.framework.AddressableLED;
-import org.wpilib.framework.AddressableLEDBuffer;
 import org.wpilib.system.Timer;
-import org.wpilib.framework.util.Color;
+import org.wpilib.util.Color;
 import org.wpilib.command2.SubsystemBase;
+import org.wpilib.hardware.led.AddressableLED;
+import org.wpilib.hardware.led.AddressableLEDBuffer;
 
 import static first.demacia.utils.leds.LedConstants.*;
 
@@ -29,13 +29,12 @@ public class LedManager extends SubsystemBase{
   public LedManager() {
     ledColors = new Color[LENGTH];
     for (int i = 0; i < LENGTH; i++) {
-      ledColors[i] = Color.kBlack;
+      ledColors[i] = Color.BLACK;
     }
 
     led = new AddressableLED(PORT);
     buffer = new AddressableLEDBuffer(LENGTH);
     led.setLength(LENGTH);
-    led.start();
 
     /*initialize currentH for gay */
     currentH = 0;
@@ -74,7 +73,7 @@ public class LedManager extends SubsystemBase{
     for(int i = strip.offset; i < strip.size + strip.offset; i++) {
       this.ledColors[i] = (int)(Timer.getTimestamp()*10) % BLINK_TIME != 0
       ? color
-      : Color.kBlack;
+      : Color.BLACK;
     }
 
   }
@@ -88,7 +87,7 @@ public class LedManager extends SubsystemBase{
     for(int i = strip.offset; i < colors.length + strip.offset; i++) {
       this.ledColors[i] = (int)(Timer.getTimestamp()*10) % BLINK_TIME != 0 
       ? colors[i - strip.offset]
-      : Color.kBlack;
+      : Color.BLACK;
     }
 
   }

@@ -2,6 +2,7 @@ package first.demacia.utils.sensors;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
@@ -70,7 +71,7 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
      * @param config Configuration with CAN ID, bus, and calibration
      */
     public Cancoder(CancoderConfig config) {
-        super(config.id, config.canbus.canbus);
+        super(config.id, new CANBus(config.canbus));
         this.config = config;
         setName(config.name);
         configCancoder();

@@ -8,7 +8,7 @@ importorg.wpilib.command2.CommandScheduler;
 importorg.wpilib.command2.InstantCommand;
 import org.wpilib.driverstation.Gamepad;
 import org.wpilib.framework.TimedRobot;
-import org.wpilib.math.util.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation2d;
 
 import first.demacia.utils.chassis.Chassis;
 import first.demacia.utils.chassis.DriveCommand;

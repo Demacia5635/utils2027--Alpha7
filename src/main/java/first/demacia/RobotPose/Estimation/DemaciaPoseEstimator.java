@@ -6,10 +6,10 @@ import java.util.NavigableMap;
 import java.util.TreeMap;
 
 import org.wpilib.math.util.Matrix;
-import org.wpilib.math.util.geometry.Pose2d;
-import org.wpilib.math.util.geometry.Rotation2d;
-import org.wpilib.math.util.geometry.Translation2d;
-import org.wpilib.math.util.geometry.Twist2d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Twist2d;
 import org.wpilib.math.util.kinematics.SwerveModulePosition;
 import org.wpilib.math.util.numbers.N1;
 import org.wpilib.math.util.numbers.N3;

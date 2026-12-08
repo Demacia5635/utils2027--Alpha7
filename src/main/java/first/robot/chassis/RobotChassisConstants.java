@@ -1,6 +1,6 @@
 package first.robot.chassis;
 
-import org.wpilib.math.util.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 import first.demacia.utils.chassis.ChassisConfig;
 import first.demacia.utils.chassis.SwerveModuleConfig;

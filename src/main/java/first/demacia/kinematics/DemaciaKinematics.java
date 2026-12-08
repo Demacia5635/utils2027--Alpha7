@@ -5,9 +5,9 @@
 package first.demacia.kinematics;
 
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.geometry.Pose2d;
-import org.wpilib.math.util.geometry.Rotation2d;
-import org.wpilib.math.util.geometry.Translation2d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.util.kinematics.ChassisSpeeds;
 import org.wpilib.math.util.kinematics.SwerveModuleState;
 

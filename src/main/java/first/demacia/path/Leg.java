@@ -1,7 +1,7 @@
 package first.demacia.path;
 
-import org.wpilib.math.util.geometry.Rotation2d;
-import org.wpilib.math.util.geometry.Translation2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 public class Leg {
     private Translation2d start;

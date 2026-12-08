@@ -5,10 +5,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
-
 import org.ejml.simple.SimpleMatrix;
-
-import org.wpilib.math.util.MathUtil;
 import first.demacia.utils.log.LogReader.Entry;
 import first.demacia.utils.log.LogReader.EntryPoint;
 import first.demacia.utils.motors.CloseLoopParam;
@@ -203,7 +200,7 @@ public class Sysid {
         if (result.kV != 0) {
             maxVelocity = (MAX_VOLT - result.kS) / result.kV;
             double timeToMaxVel = result.kA / result.kV * MAX_VEL_TIME_SCALAR;
-            timeToMaxVel = MathUtil.clamp(timeToMaxVel, MIN_TIME_TO_MAX_VEL, MAX_TIME_TO_MAX_VEL);
+            timeToMaxVel = Math.clamp(timeToMaxVel, MIN_TIME_TO_MAX_VEL, MAX_TIME_TO_MAX_VEL);
             maxAcceleration = maxVelocity / timeToMaxVel;
             maxJerk = maxAcceleration / TIME_TO_MAX_ACCEL;
         }

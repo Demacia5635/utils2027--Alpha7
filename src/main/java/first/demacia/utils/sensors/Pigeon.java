@@ -1,8 +1,9 @@
 package first.demacia.utils.sensors;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.Pigeon2Configuration;
-import org.wpilib.math.util.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.LinearAcceleration;
@@ -81,7 +82,7 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
      * @param config Configuration with CAN ID, bus, and calibration
      */
     public Pigeon(PigeonConfig config){
-        super(config.id, config.canbus.canbus);
+        super(config.id, new CANBus(config.canbus));
         this.config = config;
         setName(config.name);
         configPigeon();

@@ -4,7 +4,7 @@
 
 package first.demacia.kinematics;
 
-import org.wpilib.math.util.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.util.kinematics.ChassisSpeeds;
 
 /** Add your docs here. */

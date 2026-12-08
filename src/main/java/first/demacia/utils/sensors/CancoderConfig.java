@@ -4,6 +4,7 @@
 
 package first.demacia.utils.sensors;
 
+import org.wpilib.hardware.bus.CANPort;
 
 /**
  * Configuration for CTRE CANcoder absolute encoder.
@@ -34,7 +35,7 @@ public class CancoderConfig extends BaseSensorConfig<CancoderConfig>{
      * @param canbus Canbus instance (typically CANivore for swerve)
      * @param name Descriptive name for logging
      */
-    public CancoderConfig(String name, int id, Canbus canbus) {
+    public CancoderConfig(String name, int id, CANPort canbus) {
         super(name, id, canbus);
         sensorType = Cancoder.class;
     }

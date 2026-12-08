@@ -1,7 +1,7 @@
 package first.demacia.RobotPose.Vision.visionConfigs;
 
 import org.wpilib.math.util.Matrix;
-import org.wpilib.math.util.geometry.Transform3d;
+import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.util.numbers.N1;
 import org.wpilib.math.util.numbers.N3;
 

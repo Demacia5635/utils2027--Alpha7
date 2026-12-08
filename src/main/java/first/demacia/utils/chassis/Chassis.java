@@ -4,8 +4,8 @@
 
 package first.demacia.utils.chassis;
 
-import org.wpilib.math.util.geometry.Rotation2d;
-import org.wpilib.math.util.geometry.Translation2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.util.kinematics.ChassisSpeeds;
 import org.wpilib.math.util.kinematics.SwerveModulePosition;
 import org.wpilib.math.util.kinematics.SwerveModuleState;

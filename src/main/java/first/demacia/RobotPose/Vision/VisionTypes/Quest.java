@@ -3,8 +3,8 @@ package first.demacia.RobotPose.Vision.VisionTypes;
 import java.util.List;
 
 import org.wpilib.math.util.VecBuilder;
-import org.wpilib.math.util.geometry.Pose2d;
-import org.wpilib.math.util.geometry.Pose3d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.system.Timer;
 import org.wpilib.command2.InstantCommand;
 import first.demacia.RobotPose.RobotPose;

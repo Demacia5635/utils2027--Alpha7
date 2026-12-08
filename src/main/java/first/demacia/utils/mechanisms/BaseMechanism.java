@@ -536,7 +536,7 @@ public class BaseMechanism extends SubsystemBase{
      * @return The clamped position
      */
     private double clampInLimits(MotorNode node, double position) {
-        return MathUtil.clamp(position, node.minLimit, node.maxLimit);
+        return Math.clamp(position, node.minLimit, node.maxLimit);
     }
 
     /**
@@ -554,7 +554,7 @@ public class BaseMechanism extends SubsystemBase{
             return Math.min(max, Math.max(min, angle));
         }
     
-        return MathUtil.clamp(
+        return Math.clamp(
             MathUtil.inputModulus(
                 angle,
                 min - (2*Math.PI - range) / 2.0,

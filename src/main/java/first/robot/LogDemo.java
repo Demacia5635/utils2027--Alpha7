@@ -2,8 +2,8 @@ package first.robot;
 
 importorg.wpilib.command2.InstantCommand;
 importorg.wpilib.command2.SubsystemBase;
-import org.wpilib.math.util.geometry.Pose2d;
-import org.wpilib.math.util.geometry.Rotation2d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 
 import first.demacia.utils.log.Chooser;
 import first.demacia.utils.log.Log;

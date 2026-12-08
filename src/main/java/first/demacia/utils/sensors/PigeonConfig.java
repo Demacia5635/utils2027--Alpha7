@@ -1,5 +1,6 @@
 package first.demacia.utils.sensors;
 
+import org.wpilib.hardware.bus.CANPort;
 
 /**
  * Configuration for CTRE Pigeon2 IMU.
@@ -35,7 +36,7 @@ public class PigeonConfig extends BaseSensorConfig<PigeonConfig>{
      * @param canbus Canbus instance
      * @param name Descriptive name for logging
      */
-    public PigeonConfig(String name, int id, Canbus canbus) {
+    public PigeonConfig(String name, int id, CANPort canbus) {
         super(name, id, canbus);
         sensorType = Pigeon.class;
     }

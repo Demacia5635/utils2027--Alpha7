@@ -2,15 +2,13 @@ package first.demacia.RobotPose;
 
 import java.util.List;
 import java.util.function.Supplier;
-
-import org.wpilib.math.util.Matrix;
-import org.wpilib.math.util.geometry.Pose2d;
-import org.wpilib.math.util.geometry.Rotation2d;
-import org.wpilib.math.util.geometry.Translation2d;
-import org.wpilib.math.util.kinematics.ChassisSpeeds;
-import org.wpilib.math.util.numbers.N1;
-import org.wpilib.math.util.numbers.N3;
-import org.wpilib.framework.smartdashboard.Field2d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.command2.InstantCommand;
 import first.demacia.RobotPose.Estimation.DemaciaPoseEstimator;
 import first.demacia.RobotPose.Estimation.DemaciaPoseEstimator.OdometryData;
@@ -63,9 +61,9 @@ public final class RobotPose {
 
     private void addLog() {
         SmartDashboard.putData("chassis/reset gyro",
-                new InstantCommand(() -> setYaw(Rotation2d.kZero)).ignoringDisable(true));
+                new InstantCommand(() -> setYaw(Rotation2d.ZERO)).ignoringDisable(true));
         SmartDashboard.putData("chassis/reset gyro 180",
-                new InstantCommand(() -> setYaw(Rotation2d.kPi)).ignoringDisable(true));
+                new InstantCommand(() -> setYaw(Rotation2d.PI)).ignoringDisable(true));
         SmartDashboard.putData("chassis/field", field);
         SmartDashboard.putData("chassis/reset pose",
             new InstantCommand(() -> resetPose(new Pose2d())).ignoringDisable(true));

@@ -1,7 +1,7 @@
 package first.demacia.utils.chassis;
 
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.kinematics.SwerveModulePosition;
 import org.wpilib.math.util.kinematics.SwerveModuleState;
 import org.wpilib.system.Timer;
