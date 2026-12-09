@@ -10,7 +10,7 @@ In 2027, `SmartDashboard`, `Sendable`, `SendableBuilder`, `SendableRegistry` and
 | 2026 | 2027 |
 | --- | --- |
 | `implements Sendable` + `initSendable(builder)` with read-only properties | `implements TelemetryLoggable` + `logTo(TelemetryTable table)` |
-| `builder.setSmartDashboardType("X")` | override `getTelemetryType()` (or `getTunableType()` on a `ComplexTunable`) |
+| `builder.setSmartDashboardType("X")` | overrid `getTelemetryType()` (or `getTunableType()` on a `ComplexTunable`) |
 | `SmartDashboard.putData(name, sendable)` for read-only data | `Log.publishTelemetry(name, loggable)`, which `Log.periodic()` re-logs every loop |
 | `builder.addDoubleProperty(key, getter, setter)` with a setter | `ComplexTunable.publishTunable(table)` with `table.publishDouble(key, getter, setter)` |
 | `SmartDashboard.putData(name, command)` | `Tunables.publish(name, command)` (a `Command` is a `ComplexTunable` and shows a run button) |
