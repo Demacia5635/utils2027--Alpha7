@@ -6,6 +6,7 @@ In 2027, `SmartDashboard`, `Sendable`, `SendableBuilder`, `SendableRegistry` and
 - **Tunables** (`org.wpilib.tunable`) are values the dashboard can change, plus commands and choosers. They appear under `/Tunables/...`
 
 ## Conventions in this library
+
 | 2026 | 2027 |
 | --- | --- |
 | `implements Sendable` + `initSendable(builder)` with read-only properties | `implements TelemetryLoggable` + `logTo(TelemetryTable table)` |
