@@ -1,10 +1,8 @@
 package first.demacia.utils;
 
-
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.function.Supplier;
-
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 
@@ -23,28 +21,11 @@ public class Data<T> {
     /**
      * Static array of all signals to refresh them all at once (CTRE optimization)
      */
-    private static BaseStatusSignal[] rioSignalsArray = new BaseStatusSignal[0];
-    private static BaseStatusSignal[] canivoreSignalsArray = new BaseStatusSignal[0];
+    private static BaseStatusSignal[] signalsArray = new BaseStatusSignal[0];
     /** List of all Data instances based on Signals */
     private static final ArrayList<Data<?>> signalInstances = new ArrayList<>();
     /** List of all Data instances based on Suppliers */
     private static final ArrayList<Data<?>> supplierInstances = new ArrayList<>();
-
-    private static final ArrayList<Data<?>> groupFloatData = new ArrayList<>();
-    private static String groupFloatDataName = "Float/";
-    private static String groupFloatDataMetaData = "";
-    private static float[] groupFloatDataValues = new float[0];
-    private static boolean isGroupFloatFirst = true;
-    private static final ArrayList<Data<?>> groupBooleanData = new ArrayList<>();
-    private static String groupBooleanDataName = "Boolean/";
-    private static String groupBooleanDataMetaData = "";
-    private static boolean[] groupBooleanDataValues = new boolean[0];
-    private static boolean isGroupBooleanFirst = true;
-    private static final ArrayList<Data<?>> groupStringData = new ArrayList<>();
-    private static String groupStringDataName = "String/";
-    private static String groupStringDataMetaData = "";
-    private static String[] groupStringDataValues = new String[0];
-    private static boolean isGroupStringFirst = true;
 
     private StatusSignal<T> signal;
     private Supplier<T> supplier;
@@ -65,12 +46,12 @@ public class Data<T> {
      * 
      * @param signal Variable arguments of StatusSignals
      */
-    public Data(StatusSignal<T> signal, boolean isRio) {
+    public Data(StatusSignal<T> signal) {
         this.signal = signal;
 
         detectTypeFromSignal();
         registerSignal();
-        addSignal(signal, isRio);
+        addSignal(signal);
         refresh();
     }
 
@@ -139,34 +120,18 @@ public class Data<T> {
         }
     }
 
-    public static void addSignal(StatusSignal<?> signals, boolean isRio) {
-        if (isRio) {
-            BaseStatusSignal[] newArr = new BaseStatusSignal[rioSignalsArray.length + 1];
-            System.arraycopy(rioSignalsArray, 0, newArr, 0, rioSignalsArray.length);
-            newArr[newArr.length - 1] = signals;
-            rioSignalsArray = newArr;
-        }
-        else{
-            BaseStatusSignal[] newArr = new BaseStatusSignal[canivoreSignalsArray.length + 1];
-            System.arraycopy(canivoreSignalsArray, 0, newArr, 0, canivoreSignalsArray.length);
-            newArr[newArr.length - 1] = signals;
-            canivoreSignalsArray = newArr;
-        }
+    public static void addSignal(StatusSignal<?> signals) {
+        BaseStatusSignal[] newArr = new BaseStatusSignal[signalsArray.length + 1];
+        System.arraycopy(signalsArray, 0, newArr, 0, signalsArray.length);
+        newArr[newArr.length - 1] = signals;
+        signalsArray = newArr;
     }
 
-    public static void addSignals(boolean isRio, StatusSignal<?>... signals) {
-        if (isRio) {
-            BaseStatusSignal[] newArr = new BaseStatusSignal[rioSignalsArray.length + signals.length];
-            System.arraycopy(rioSignalsArray, 0, newArr, 0, rioSignalsArray.length);
-            System.arraycopy(signals, 0, newArr, rioSignalsArray.length, signals.length);
-            rioSignalsArray = newArr;
-        }
-        else{
-            BaseStatusSignal[] newArr = new BaseStatusSignal[canivoreSignalsArray.length + signals.length];
-            System.arraycopy(canivoreSignalsArray, 0, newArr, 0, canivoreSignalsArray.length);
-            System.arraycopy(signals, 0, newArr, canivoreSignalsArray.length, signals.length);
-            canivoreSignalsArray = newArr;
-        }
+    public static void addSignals(StatusSignal<?>... signals) {
+        BaseStatusSignal[] newArr = new BaseStatusSignal[signalsArray.length + signals.length];
+        System.arraycopy(signalsArray, 0, newArr, 0, signalsArray.length);
+        System.arraycopy(signals, 0, newArr, signalsArray.length, signals.length);
+        signalsArray = newArr;
     }
 
     /**
@@ -180,7 +145,7 @@ public class Data<T> {
                 changed = true;
                 doubleValue = signal.getValueAsDouble();
             }
-            if (floatValue != signal.getValueAsDouble()) {
+            if (floatValue != (float) signal.getValueAsDouble()) {
                 changed = true;
                 floatValue = (float) signal.getValueAsDouble();
             }
@@ -240,12 +205,8 @@ public class Data<T> {
      * First refreshes all Phoenix signals, then updates local values.
      */
     public static void refreshAll() {
-        if (rioSignalsArray.length > 0) {
-            BaseStatusSignal.refreshAll(rioSignalsArray);
-        }
-        
-        if (canivoreSignalsArray.length > 0) {
-            BaseStatusSignal.refreshAll(canivoreSignalsArray);
+        if (signalsArray.length > 0) {
+            BaseStatusSignal.refreshAll(signalsArray);
         }
 
         for (int i = 0; i < signalInstances.size(); i++) {
@@ -333,112 +294,12 @@ public class Data<T> {
         return isBoolean;
     }
 
-    public static void addToGroupFloat(String name, String metaData, Data<?>... data) {
-        for (Data<?> d : data) {
-            groupFloatData.add(d);
-        }
-
-        if (isGroupFloatFirst) {
-            groupFloatDataName += name;
-            groupFloatDataMetaData += metaData;
-            isGroupFloatFirst = false;
-        } else {
-            groupFloatDataName += " | " + name;
-            groupFloatDataMetaData += " | " + metaData;
-        }
-
-        groupFloatDataValues = new float[groupFloatData.size()];
-    }
-
-    public static void addToGroupBoolean(String name, String metaData, Data<?>... data) {
-        for (Data<?> d : data) {
-            groupBooleanData.add(d);
-        }
-
-        if (isGroupBooleanFirst) {
-            groupBooleanDataName += name;
-            groupBooleanDataMetaData += metaData;
-            isGroupBooleanFirst = false;
-        } else {
-            groupBooleanDataName += " | " + name;
-            groupBooleanDataMetaData += " | " + metaData;
-        }
-        
-        groupBooleanDataValues = new boolean[groupBooleanData.size()];
-    }
-
-    public static void addToGroupString(String name, String metaData, Data<?>... data) {
-        for (Data<?> d : data) {
-            groupStringData.add(d);
-        }
-
-        if (isGroupStringFirst) {
-            groupStringDataName += name;
-            groupStringDataMetaData += metaData;
-            isGroupStringFirst = false;
-        } else {
-            groupStringDataName += " | " + name;
-            groupStringDataMetaData += " | " + metaData;
-        }
-        
-        groupStringDataValues = new String[groupStringData.size()];
-    }
-
-    public static float[] getGroupFloat(){
-        for (int i = 0; i < groupFloatData.size(); i++) {
-            groupFloatDataValues[i] = groupFloatData.get(i).getFloat();
-        }
-        return groupFloatDataValues;
-    }
-
-    public static boolean[] getGroupBoolean(){
-        for (int i = 0; i < groupBooleanData.size(); i++) {
-            groupBooleanDataValues[i] = groupBooleanData.get(i).getBoolean();
-        }
-        return groupBooleanDataValues;
-    }
-
-    public static String[] getGroupString(){
-        for (int i = 0; i < groupStringData.size(); i++) {
-            groupStringDataValues[i] = groupStringData.get(i).getString();
-        }
-        return groupStringDataValues;
-    }
-
-    public static String getGroupFloatName() {
-        return groupFloatDataName;
-    }
-
-    public static String getGroupBooleanName() {
-        return groupBooleanDataName;
-    }
-
-    public static String getGroupStringName() {
-        return groupStringDataName;
-    }
-
-    public static String getGroupDoubleMetaData() {
-        return groupFloatDataMetaData;
-    }
-
-    public static String getGroupBooleanMetaData() {
-        return groupBooleanDataMetaData;
-    }
-
-    public static String getGroupStringMetaData() {
-        return groupStringDataMetaData;
-    }
-
     /**
      * Clears all static references and signals.
      */
     public static void clearAllSignals() {
-        rioSignalsArray = new BaseStatusSignal[0];
-        canivoreSignalsArray = new BaseStatusSignal[0];
+        signalsArray = new BaseStatusSignal[0];
         signalInstances.clear();
         supplierInstances.clear();
-        groupFloatData.clear();
-        groupBooleanData.clear();
-        groupStringData.clear();
     }
 }

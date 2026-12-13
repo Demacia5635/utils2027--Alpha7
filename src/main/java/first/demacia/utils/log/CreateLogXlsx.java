@@ -12,8 +12,11 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.*;
 import java.util.List;
-import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 public class CreateLogXlsx {
     public static void main(String[] args) {
@@ -209,7 +212,7 @@ class CreateLogFrame extends JFrame {
             if (selectedPath != null && !selectedPath.trim().isEmpty()) {
                 return selectedPath.trim();
             } else {
-                throw new IOException("Excel file save was cancelled by the user.");
+                return null;
             }
         } catch (Exception e) {
             return fallbackSaveFileChooser(defaultFileName);
@@ -232,23 +235,20 @@ class CreateLogFrame extends JFrame {
     }
 
     private void createXlsxFile(String filePath, Map<String, List<LogReader.Entry>> groups) throws IOException {
-        try (Workbook workbook = new XSSFWorkbook()) {
-            Set<String> usedSheetNames = new HashSet<>();
+        Set<String> usedSheetNames = new HashSet<>();
+        List<String> sheetNames = new ArrayList<>();
 
+        try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(filePath), StandardCharsets.UTF_8)) {
             for (Map.Entry<String, List<LogReader.Entry>> groupEntry : groups.entrySet()) {
                 String groupName = groupEntry.getKey();
                 List<LogReader.Entry> entries = groupEntry.getValue();
 
                 String sheetName = sanitizeAndUniqueSheetName(groupName.isEmpty() ? "General" : groupName, usedSheetNames);
-                Sheet sheet = workbook.createSheet(sheetName);
+                sheetNames.add(sheetName);
 
-                Row headerRow = sheet.createRow(0);
-                headerRow.createCell(0).setCellValue("Timestamp (us)");
-                
                 int colIndex = 1;
                 Map<String, Integer> entryColMap = new HashMap<>();
                 for (LogReader.Entry entry : entries) {
-                    headerRow.createCell(colIndex).setCellValue(entry.name);
                     entryColMap.put(entry.name, colIndex);
                     colIndex++;
                 }
@@ -260,40 +260,100 @@ class CreateLogFrame extends JFrame {
                     }
                 }
 
-                int rowIndex = 1;
+                zip.putNextEntry(new ZipEntry("xl/worksheets/sheet" + sheetNames.size() + ".xml"));
+                Writer w = new OutputStreamWriter(zip, StandardCharsets.UTF_8);
+                w.write("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>");
+
+                w.write("<row r=\"1\">" + cellXml("A1", "Timestamp (us)"));
+                int h = 1;
+                for (LogReader.Entry entry : entries) {
+                    w.write(cellXml(colName(h) + "1", entry.name));
+                    h++;
+                }
+                w.write("</row>");
+
+                int rowIndex = 2;
                 for (Map.Entry<Long, Map<String, Object>> rowEntry : timeDataMap.entrySet()) {
-                    long time = rowEntry.getKey();
-                    Map<String, Object> values = rowEntry.getValue();
-
-                    Row row = sheet.createRow(rowIndex++);
-                    row.createCell(0).setCellValue(time);
-
-                    for (Map.Entry<String, Object> valEntry : values.entrySet()) {
-                        String entryName = valEntry.getKey();
-                        Object val = valEntry.getValue();
-                        Integer cIdx = entryColMap.get(entryName);
-                        if (cIdx != null) {
-                            Cell cell = row.createCell(cIdx);
-                            if (val instanceof Number) {
-                                cell.setCellValue(((Number) val).doubleValue());
-                            } else if (val instanceof Boolean) {
-                                cell.setCellValue((Boolean) val);
-                            } else if (val != null) {
-                                cell.setCellValue(val.toString());
-                            }
+                    Map<Integer, Object> cells = new TreeMap<>();
+                    for (Map.Entry<String, Object> valEntry : rowEntry.getValue().entrySet()) {
+                        Integer cIdx = entryColMap.get(valEntry.getKey());
+                        if (cIdx != null && valEntry.getValue() != null) {
+                            cells.put(cIdx, valEntry.getValue());
                         }
                     }
+
+                    w.write("<row r=\"" + rowIndex + "\">" + cellXml("A" + rowIndex, rowEntry.getKey()));
+                    for (Map.Entry<Integer, Object> cell : cells.entrySet()) {
+                        w.write(cellXml(colName(cell.getKey()) + rowIndex, cell.getValue()));
+                    }
+                    w.write("</row>");
+                    rowIndex++;
                 }
 
-                for (int i = 0; i < colIndex; i++) {
-                    sheet.autoSizeColumn(i);
-                }
+                w.write("</sheetData></worksheet>");
+                w.flush();
+                zip.closeEntry();
             }
 
-            try (FileOutputStream fos = new FileOutputStream(filePath)) {
-                workbook.write(fos);
+            StringBuilder contentTypes = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>");
+            StringBuilder workbook = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets>");
+            StringBuilder workbookRels = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">");
+
+            for (int i = 1; i <= sheetNames.size(); i++) {
+                contentTypes.append("<Override PartName=\"/xl/worksheets/sheet" + i + ".xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>");
+                workbook.append("<sheet name=\"" + xmlEscape(sheetNames.get(i - 1)) + "\" sheetId=\"" + i + "\" r:id=\"rId" + i + "\"/>");
+                workbookRels.append("<Relationship Id=\"rId" + i + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet" + i + ".xml\"/>");
+            }
+
+            contentTypes.append("</Types>");
+            workbook.append("</sheets></workbook>");
+            workbookRels.append("</Relationships>");
+
+            writeZipText(zip, "[Content_Types].xml", contentTypes.toString());
+            writeZipText(zip, "_rels/.rels", "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
+            writeZipText(zip, "xl/workbook.xml", workbook.toString());
+            writeZipText(zip, "xl/_rels/workbook.xml.rels", workbookRels.toString());
+        }
+    }
+
+    private void writeZipText(ZipOutputStream zip, String name, String text) throws IOException {
+        zip.putNextEntry(new ZipEntry(name));
+        zip.write(text.getBytes(StandardCharsets.UTF_8));
+        zip.closeEntry();
+    }
+
+    private String colName(int index) {
+        StringBuilder sb = new StringBuilder();
+        int n = index + 1;
+        while (n > 0) {
+            int rem = (n - 1) % 26;
+            sb.insert(0, (char) ('A' + rem));
+            n = (n - 1) / 26;
+        }
+        return sb.toString();
+    }
+
+    private String xmlEscape(String s) {
+        return s.replaceAll("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]", "")
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;");
+    }
+
+    private String cellXml(String ref, Object val) {
+        if (val instanceof Boolean) {
+            return "<c r=\"" + ref + "\" t=\"b\"><v>" + ((Boolean) val ? "1" : "0") + "</v></c>";
+        }
+        if (val instanceof Number) {
+            double d = ((Number) val).doubleValue();
+            if (!Double.isNaN(d) && !Double.isInfinite(d)) {
+                String num = (val instanceof Long || val instanceof Integer || val instanceof Short || val instanceof Byte)
+                        ? val.toString() : Double.toString(d);
+                return "<c r=\"" + ref + "\"><v>" + num + "</v></c>";
             }
         }
+        return "<c r=\"" + ref + "\" t=\"inlineStr\"><is><t>" + xmlEscape(String.valueOf(val)) + "</t></is></c>";
     }
 
     private String sanitizeAndUniqueSheetName(String originalName, Set<String> usedNames) {

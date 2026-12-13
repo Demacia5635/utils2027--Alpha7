@@ -90,9 +90,9 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
     }
 
     private void setStatusSignals() {
-        positionSignal = new Data<>(getPosition(), config.canbus.equals(Canbus.Rio));
-        absPositionSignal = new Data<>(getAbsolutePosition(), config.canbus.equals(Canbus.Rio));
-        velocitySignal = new Data<>(getVelocity(), config.canbus.equals(Canbus.Rio));
+        positionSignal = new Data<>(getPosition());
+        absPositionSignal = new Data<>(getAbsolutePosition());
+        velocitySignal = new Data<>(getVelocity());
     }
 
     /**

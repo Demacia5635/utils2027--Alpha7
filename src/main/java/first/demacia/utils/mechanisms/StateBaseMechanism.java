@@ -188,7 +188,7 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
         return stateClass.isInstance(current) ? (S) current : null;
     }
 
-    protected double getStateValue(int index) {
+    public double getStateValue(int index) {
         double[] values = getValues();
         if (index < 0 || index >= values.length) {
             Log.log("State " + getMechanismState().name() + " has no value for motor index " + index
@@ -196,6 +196,14 @@ public class StateBaseMechanism<S extends StateBaseMechanism.MechanismState> ext
             return 0;
         }
         return values[index];
+    }
+
+    public Boolean getIsIdleState() {
+        return getMechanismState().equals(IDLE_STATE);
+    }
+
+    public Boolean getIsTestingState() {
+        return getMechanismState().equals(TESTING_STATE);
     }
 
     /**

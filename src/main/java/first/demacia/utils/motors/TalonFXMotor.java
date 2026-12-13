@@ -161,13 +161,13 @@ public class TalonFXMotor extends BaseMotor {
   }
 
   protected void setSignals() {
-    positionSignal = new Data<>(motor.getPosition(), isRio());
-    velocitySignal = new Data<>(motor.getVelocity(), isRio());
-    accelerationSignal = new Data<>(motor.getAcceleration(), isRio());
-    voltageSignal = new Data<>(motor.getMotorVoltage(), isRio());
-    currentSignal = new Data<>(motor.getStatorCurrent(), isRio());
-    closedLoopSPSignal = new Data<>(motor.getClosedLoopReference(), isRio());
-    closedLoopErrorSignal = new Data<>(motor.getClosedLoopError(), isRio());
+    positionSignal = new Data<>(motor.getPosition());
+    velocitySignal = new Data<>(motor.getVelocity());
+    accelerationSignal = new Data<>(motor.getAcceleration());
+    voltageSignal = new Data<>(motor.getMotorVoltage());
+    currentSignal = new Data<>(motor.getStatorCurrent());
+    closedLoopSPSignal = new Data<>(motor.getClosedLoopReference());
+    closedLoopErrorSignal = new Data<>(motor.getClosedLoopError());
   }
 
   protected void changeMotorSlot(int slot) {
@@ -208,7 +208,7 @@ public class TalonFXMotor extends BaseMotor {
   public void checkElectronics() {
     int fault = motor.getFaultField().getValue();
     if (fault != 0) {
-      Log.log(getName() + " has fault num: " + fault, AlertType.kError);
+      Log.log(getName() + " has fault num: " + fault);
     }
   }
 

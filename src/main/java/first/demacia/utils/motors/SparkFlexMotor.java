@@ -1,5 +1,8 @@
 package first.demacia.utils.motors;
 
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.PositionVoltage;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.sim.SparkFlexSim;
@@ -10,10 +13,10 @@ import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.util.Signal;
 import org.wpilib.system.Timer;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.math.system.DCMotor;
-
 import first.demacia.utils.Data;
 import first.demacia.utils.RobotCommon;
 import first.demacia.utils.log.Log;
@@ -58,15 +61,15 @@ public class SparkFlexMotor extends BaseMotor {
       
       new Data(() -> {
         double pos = getCurrentPosition();
-        sparkSim.iterate(getCurrentVelocity(), 12.0, RobotCommon.CYCLE_DT);
+        sparkSim.iterate(getCurrentVelocity() * config.motorRatio * SECONDS_PER_MINUTE, 12.0, RobotCommon.CYCLE_DT);
 
         double simVoltage = sparkSim.getAppliedOutput() * 12.0;
         double velocity = calculateSimVelocity(simVoltage);
 
-        encoderSim.setVelocity(velocity);
+        encoderSim.setVelocity(velocity * config.motorRatio * SECONDS_PER_MINUTE);
 
         double newPos = pos + velocity * RobotCommon.CYCLE_DT;
-        encoderSim.setPosition(newPos);
+        encoderSim.setPosition(newPos * config.motorRatio);
         
         return 0;
       });
@@ -107,43 +110,42 @@ public class SparkFlexMotor extends BaseMotor {
   }
 
   protected void configMotorRatio(double motorRatio) {
-    cfg.encoder.positionConversionFactor(1 / config.motorRatio);
-    cfg.encoder.velocityConversionFactor(1 / config.motorRatio / SECONDS_PER_MINUTE);
   }
 
   protected void configPidFf(CloseLoopParam[] pidFfParams) {
-    cfg.closedLoop.pid(config.pidFfParams[0].kP(), config.pidFfParams[0].kI(), config.pidFfParams[0].kD(),
-        ClosedLoopSlot.kSlot0);
-    cfg.closedLoop.feedForward.kV(config.pidFfParams[0].kV(), ClosedLoopSlot.kSlot0)
-        .kA(config.pidFfParams[0].kA(), ClosedLoopSlot.kSlot0)
-        .kS(config.pidFfParams[0].kS(), ClosedLoopSlot.kSlot0)
-        .kG(config.pidFfParams[0].kG(), ClosedLoopSlot.kSlot0);
+    double r = config.motorRatio;
+    cfg.closedLoop.pid(config.pidFfParams[0].kP() / r, config.pidFfParams[0].kI() / r, config.pidFfParams[0].kD() / r,
+      ClosedLoopSlot.kSlot0);
+  cfg.closedLoop.feedForward.kV(config.pidFfParams[0].kV() / (r * SECONDS_PER_MINUTE), ClosedLoopSlot.kSlot0)
+      .kA(config.pidFfParams[0].kA() / (r * SECONDS_PER_MINUTE), ClosedLoopSlot.kSlot0)
+      .kS(config.pidFfParams[0].kS(), ClosedLoopSlot.kSlot0)
+      .kG(config.pidFfParams[0].kG(), ClosedLoopSlot.kSlot0);
 
-    cfg.closedLoop.pid(config.pidFfParams[1].kP(), config.pidFfParams[1].kI(), config.pidFfParams[1].kD(),
+    cfg.closedLoop.pid(config.pidFfParams[1].kP() / r, config.pidFfParams[1].kI() / r, config.pidFfParams[1].kD() / r,
         ClosedLoopSlot.kSlot1);
-    cfg.closedLoop.feedForward.kV(config.pidFfParams[1].kV(), ClosedLoopSlot.kSlot1)
-        .kA(config.pidFfParams[1].kA(), ClosedLoopSlot.kSlot1)
+    cfg.closedLoop.feedForward.kV(config.pidFfParams[1].kV() / (r * SECONDS_PER_MINUTE), ClosedLoopSlot.kSlot1)
+        .kA(config.pidFfParams[1].kA() / (r * SECONDS_PER_MINUTE), ClosedLoopSlot.kSlot1)
         .kS(config.pidFfParams[1].kS(), ClosedLoopSlot.kSlot1)
         .kG(config.pidFfParams[1].kG(), ClosedLoopSlot.kSlot1);
 
-    cfg.closedLoop.pid(config.pidFfParams[2].kP(), config.pidFfParams[2].kI(), config.pidFfParams[2].kD(),
+    cfg.closedLoop.pid(config.pidFfParams[2].kP() / r, config.pidFfParams[2].kI() / r, config.pidFfParams[2].kD() / r,
         ClosedLoopSlot.kSlot2);
-    cfg.closedLoop.feedForward.kV(config.pidFfParams[2].kV(), ClosedLoopSlot.kSlot2)
-        .kA(config.pidFfParams[2].kA(), ClosedLoopSlot.kSlot2)
+    cfg.closedLoop.feedForward.kV(config.pidFfParams[2].kV() / (r * SECONDS_PER_MINUTE), ClosedLoopSlot.kSlot2)
+        .kA(config.pidFfParams[2].kA() / (r * SECONDS_PER_MINUTE), ClosedLoopSlot.kSlot2)
         .kS(config.pidFfParams[2].kS(), ClosedLoopSlot.kSlot2)
         .kG(config.pidFfParams[2].kG(), ClosedLoopSlot.kSlot2);
 
-    cfg.closedLoop.pid(config.pidFfParams[3].kP(), config.pidFfParams[3].kI(), config.pidFfParams[3].kD(),
+    cfg.closedLoop.pid(config.pidFfParams[3].kP() / r, config.pidFfParams[3].kI() / r, config.pidFfParams[3].kD() / r,
         ClosedLoopSlot.kSlot3);
-    cfg.closedLoop.feedForward.kV(config.pidFfParams[3].kV(), ClosedLoopSlot.kSlot3)
-        .kA(config.pidFfParams[3].kA(), ClosedLoopSlot.kSlot3)
+    cfg.closedLoop.feedForward.kV(config.pidFfParams[3].kV() / (r * SECONDS_PER_MINUTE), ClosedLoopSlot.kSlot3)
+        .kA(config.pidFfParams[3].kA() / (r * SECONDS_PER_MINUTE), ClosedLoopSlot.kSlot3)
         .kS(config.pidFfParams[3].kS(), ClosedLoopSlot.kSlot3)
         .kG(config.pidFfParams[3].kG(), ClosedLoopSlot.kSlot3);
   }
 
   protected void configMotionMagic(double maxVelocity, double maxAcceleration, double maxJerk) {
-    cfg.closedLoop.maxMotion.cruiseVelocity(config.maxVelocity)
-        .maxAcceleration(config.maxAcceleration);
+    cfg.closedLoop.maxMotion.cruiseVelocity(config.maxVelocity * config.motorRatio * SECONDS_PER_MINUTE)
+        .maxAcceleration(config.maxAcceleration * config.motorRatio * SECONDS_PER_MINUTE);
   }
 
   protected void applyConfigs() {
@@ -163,8 +165,8 @@ public class SparkFlexMotor extends BaseMotor {
   }
 
   protected void setSignals() {
-    positionSignal = new Data<>(() -> motor.getEncoder().getPosition());
-    velocitySignal = new Data<>(() -> motor.getEncoder().getVelocity());
+    positionSignal = new Data<>(() -> motor.getEncoder().getPosition().get() / config.motorRatio);
+    velocitySignal = new Data<>(() -> motor.getEncoder().getVelocity().get() / (config.motorRatio * SECONDS_PER_MINUTE));
     accelerationSignal = new Data<>(() -> {
       double currentTimestamp = Timer.getTimestamp();
       double dt = currentTimestamp - lastTime;
@@ -181,8 +183,8 @@ public class SparkFlexMotor extends BaseMotor {
 
       return lastAcceleration;
     });
-    voltageSignal = new Data<>(() -> motor.getAppliedOutput() * 12.0);
-    currentSignal = new Data<>(() -> motor.getOutputCurrent());
+    voltageSignal = new Data<>(() -> motor.getAppliedOutput().get() * motor.getBusVoltage().get());
+    currentSignal = new Data<>(() -> motor.getOutputCurrent().get());
     closedLoopSPSignal = new Data<>(() -> getWantedValue());
     closedLoopErrorSignal = new Data<>(() -> getCalculatedError());
   }
@@ -205,27 +207,27 @@ public class SparkFlexMotor extends BaseMotor {
   }
 
   protected void setMotorVelocity(double velocity, double feedForward) {
-    motor.getClosedLoopController().setSetpoint(velocity, ControlType.kVelocity, closedLoopSlot,
+    motor.getClosedLoopController().setSetpoint(velocity * config.motorRatio * SECONDS_PER_MINUTE, ControlType.kVelocity, closedLoopSlot,
       feedForward);
   }
 
   protected void setMotorPositionVoltage(double position, double feedForward) {
-    motor.getClosedLoopController().setSetpoint(position, ControlType.kPosition, closedLoopSlot, feedForward);
+    motor.getClosedLoopController().setSetpoint(position * config.motorRatio, ControlType.kPosition, closedLoopSlot, feedForward);
   }
 
   protected void setMotorMotionMagic(double position, double feedForward) {
-    motor.getClosedLoopController().setSetpoint(position, ControlType.kMAXMotionPositionControl, closedLoopSlot,
+    motor.getClosedLoopController().setSetpoint(position * config.motorRatio, ControlType.kMAXMotionPositionControl, closedLoopSlot,
         feedForward);
   }
 
   @Override
   public void checkElectronics() {
-    Faults faults = motor.getFaults();
+    Faults faults = motor.getFaults().get();
     boolean hasFault = faults.other || faults.motorType || faults.sensor ||
         faults.can || faults.temperature;
 
     if (hasFault) {
-      Log.log(getName() + " Fault Detected: " + faults.toString(), AlertType.kError);
+      Log.log(getName() + " Fault Detected: " + faults.toString());
     }
   }
 
@@ -236,6 +238,6 @@ public class SparkFlexMotor extends BaseMotor {
 
   @Override
   public void setEncoderPosition(double position) {
-    motor.getEncoder().setPosition(position);
+    motor.getEncoder().setPosition(position * config.motorRatio);
   }
 }

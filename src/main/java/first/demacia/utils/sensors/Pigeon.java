@@ -107,15 +107,15 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
     }
 
     private void setStatusSignals(){
-        yawSignal = new Data<> (getYaw(), config.canbus.equals(Canbus.Rio));
-        pitchSignal = new Data<> (getPitch(), config.canbus.equals(Canbus.Rio));
-        rollSignal = new Data<> (getRoll(), config.canbus.equals(Canbus.Rio));
-        xVelocitySignal = new Data<> (getAngularVelocityXWorld(), config.canbus.equals(Canbus.Rio));
-        yVelocitySignal = new Data<> (getAngularVelocityYWorld(), config.canbus.equals(Canbus.Rio));
-        zVelocitySignal = new Data<> (getAngularVelocityZWorld(), config.canbus.equals(Canbus.Rio));
-        xAccelerationSignal = new Data<> (getAccelerationX(), config.canbus.equals(Canbus.Rio));
-        yAccelerationSignal = new Data<> (getAccelerationY(), config.canbus.equals(Canbus.Rio));
-        zAccelerationSignal = new Data<> (getAccelerationZ(), config.canbus.equals(Canbus.Rio));
+        yawSignal = new Data<> (getYaw());
+        pitchSignal = new Data<> (getPitch());
+        rollSignal = new Data<> (getRoll());
+        xVelocitySignal = new Data<> (getAngularVelocityXWorld());
+        yVelocitySignal = new Data<> (getAngularVelocityYWorld());
+        zVelocitySignal = new Data<> (getAngularVelocityZWorld());
+        xAccelerationSignal = new Data<> (getAccelerationX());
+        yAccelerationSignal = new Data<> (getAccelerationY());
+        zAccelerationSignal = new Data<> (getAccelerationZ());
 
         lastXVelocity = Math.toRadians(xVelocitySignal.getDouble());
         lastYVelocity = Math.toRadians(yVelocitySignal.getDouble());
