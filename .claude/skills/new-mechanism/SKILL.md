@@ -71,7 +71,6 @@ package first.robot.intake.subsystems;
 
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.SubsystemBase;
-import org.wpilib.math.util.MathUtil;
 
 import first.demacia.utils.log.Chooser;
 import first.demacia.utils.log.Log;
@@ -160,7 +159,7 @@ public class IntakeSubsystem extends SubsystemBase implements Loggable {
     if (!isCalibrated)
       return;
 
-    angle = MathUtil.clamp(angle, IntakeConstants.DEPLOY_CLOSED_ANGLE, IntakeConstants.DEPLOY_OPEN_ANGLE);
+    angle = Math.clamp(angle, IntakeConstants.DEPLOY_CLOSED_ANGLE, IntakeConstants.DEPLOY_OPEN_ANGLE);
     deployMotor.setMotion(angle);
   }
 
@@ -224,7 +223,7 @@ Rules for the subsystem:
 
 - Order: singleton, `private final` hardware fields, state fields, private constructor, `addNT()`, `log(LogTable)`, `checkElectronics`, `setNeutralMode`, setters, `stop...`, getters, `is...`, `periodic()`.
 - Method names: `set<Motor>Duty`, `set<Motor>Angle` / `Velocity` / `Position`, `stop<Motor>`, `stop()`, `get<Motor>Angle` / `Velocity` / `Current`, `is...` for booleans.
-- Every angle target is clamped to the constants' min and max, and ignored until calibrated.
+- Every angle target is clamped to the constants' min and max with `Math.clamp` (Java 21; `MathUtil.clamp` was removed in alpha-8), and ignored until calibrated.
 - 2027 `LimitSwitch.get()` is already true when pressed (it handles inversion). Don't copy the 2026 `!limitSwitch.get()`.
 - No mechanism without a limit switch: drop `periodic()` and the calibration command, and add a manual reset button instead: `Log.putData("Intake/reset encoder", new InstantCommand(() -> { setDeployEncoder(...); setCalibrated(); }).ignoringDisable(true));`.
 
