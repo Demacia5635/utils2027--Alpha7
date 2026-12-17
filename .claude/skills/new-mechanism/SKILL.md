@@ -5,7 +5,15 @@ description: Create a new robot subsystem (arm, elevator, intake, shooter, turre
 
 # New mechanism (2027, team style)
 
-Write the code the way the team writes its mechanisms in `RobotC2026` (branch `development`) and `Season2026` (`main`): a `SubsystemBase` singleton, a state enum inside the constants, and a command that switches on the state. Only the API changes to 2027 (see the WPILib 2027 section of `AGENTS.md` and `.claude/rules/hardware.md`). Use the library's `StateBaseMechanism` only if the user asks for it by name.
+Write the code the way the team writes its mechanisms in `RobotC2026` (branch `development`) and `Season2026` (`main`): a `SubsystemBase` singleton, a state enum inside the constants, and a command that switches on the state. Same structure, same order, same names; only the API changes to 2027:
+
+- Commands stay **Commands v2** (`org.wpilib.command2`). Never use Commands v3.
+- Dashboard, log and tuning go only through the team's `Log` (the `log-infrastructure` API: `Log.putData`, `Log.chooser`, `Log.log`, `Loggable`). Never import `org.wpilib.telemetry` or `org.wpilib.tunable` in robot code.
+- Hardware through the team's wrappers (`.claude/rules/hardware.md`), WPILib names from the WPILib 2027 section of `AGENTS.md`.
+
+Use the library's `StateBaseMechanism` only if the user asks for it by name.
+
+**Before writing:** if `src/main/java/first/demacia/utils/log/Loggable.java` doesn't exist, this branch still has the old `Log`. Then replace: `implements Loggable` + `log(LogTable)` + `table.put` → `logTo(TelemetryTable)` + `super.logTo(table)` + `table.log`, `Log.putData(path, this)` → `Log.publishTelemetry(path, this)`, `Log.putData(path, command)` → `Tunables.publish(path, command)`, `Log.putData(path, getter, setter)` → `Tunables.publishDouble(path, getter, setter)`, `Log.chooser(path)` → `new Selectable<>()` + `Tunables.publish(path, chooser)`.
 
 ## 1. Ask or decide
 
@@ -64,18 +72,18 @@ package first.robot.intake.subsystems;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.telemetry.TelemetryTable;
-import org.wpilib.tunable.Selectable;
-import org.wpilib.tunable.Tunables;
 
+import first.demacia.utils.log.Chooser;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
+import first.demacia.utils.log.Loggable;
 import first.demacia.utils.motors.TalonFXMotor;
 import first.demacia.utils.sensors.LimitSwitch;
 import first.robot.intake.IntakeConstants;
 import first.robot.intake.IntakeConstants.IntakeState;
 import first.robot.intake.commands.IntakeCalibration;
 
-public class IntakeSubsystem extends SubsystemBase {
+public class IntakeSubsystem extends SubsystemBase implements Loggable {
 
   private static IntakeSubsystem instance;
 
@@ -104,31 +112,29 @@ public class IntakeSubsystem extends SubsystemBase {
     isCalibrated = false;
 
     setName("Intake");
-    Log.publishTelemetry("Intake", this);
-    Tunables.publish("Intake/set coast", new InstantCommand(() -> setNeutralMode(false)).ignoringDisable(true));
-    Tunables.publish("Intake/set brake", new InstantCommand(() -> setNeutralMode(true)).ignoringDisable(true));
-    Tunables.publish("Intake/Calibration", new IntakeCalibration(this));
+    Log.putData("Intake", this);
+    Log.putData("Intake/set coast", new InstantCommand(() -> setNeutralMode(false)).ignoringDisable(true));
+    Log.putData("Intake/set brake", new InstantCommand(() -> setNeutralMode(true)).ignoringDisable(true));
+    Log.putData("Intake/Calibration", new IntakeCalibration(this));
     addNT();
 
     Log.log("Intake Initialize");
   }
 
   private void addNT() {
-    Selectable<IntakeState> stateChooser = new Selectable<>();
+    Chooser<IntakeState> stateChooser = Log.chooser("Intake/State Chooser");
     for (IntakeState intakeState : IntakeState.values()) {
       stateChooser.add(intakeState.name(), intakeState);
     }
     stateChooser.onChange(newState -> this.state = newState);
-    Tunables.publish("Intake/State Chooser", stateChooser);
   }
 
   @Override
-  public void logTo(TelemetryTable table) {
-    super.logTo(table);
-    table.log("State", state.name());
-    table.log("Is Calibrated", isCalibrated);
-    table.log("Limit Switch", isAtLimit());
-    table.log("Deploy Angle", Math.toDegrees(getDeployAngle()));
+  public void log(LogTable table) {
+    table.put("State", state.name());
+    table.put("Is Calibrated", isCalibrated);
+    table.put("Limit Switch", isAtLimit());
+    table.put("Deploy Angle", Math.toDegrees(getDeployAngle()));
   }
 
   public void checkElectronics() {
@@ -216,11 +222,11 @@ public class IntakeSubsystem extends SubsystemBase {
 
 Rules for the subsystem:
 
-- Order: singleton, `private final` hardware fields, state fields, private constructor, `addNT()`, `logTo`, `checkElectronics`, `setNeutralMode`, setters, `stop...`, getters, `is...`, `periodic()`.
+- Order: singleton, `private final` hardware fields, state fields, private constructor, `addNT()`, `log(LogTable)`, `checkElectronics`, `setNeutralMode`, setters, `stop...`, getters, `is...`, `periodic()`.
 - Method names: `set<Motor>Duty`, `set<Motor>Angle` / `Velocity` / `Position`, `stop<Motor>`, `stop()`, `get<Motor>Angle` / `Velocity` / `Current`, `is...` for booleans.
 - Every angle target is clamped to the constants' min and max, and ignored until calibrated.
 - 2027 `LimitSwitch.get()` is already true when pressed (it handles inversion). Don't copy the 2026 `!limitSwitch.get()`.
-- No mechanism without a limit switch: drop `periodic()` and the calibration command, and add a manual reset button instead: `Tunables.publish("Intake/reset encoder", new InstantCommand(() -> { setDeployEncoder(...); setCalibrated(); }).ignoringDisable(true));`.
+- No mechanism without a limit switch: drop `periodic()` and the calibration command, and add a manual reset button instead: `Log.putData("Intake/reset encoder", new InstantCommand(() -> { setDeployEncoder(...); setCalibrated(); }).ignoringDisable(true));`.
 
 ## 5. Commands
 
@@ -234,8 +240,8 @@ Rules for the subsystem:
 package first.robot.intake.commands;
 
 import org.wpilib.command2.Command;
-import org.wpilib.tunable.Tunables;
 
+import first.demacia.utils.log.Log;
 import first.robot.intake.subsystems.IntakeSubsystem;
 
 public class IntakeCommand extends Command {
@@ -252,8 +258,8 @@ public class IntakeCommand extends Command {
     wantedDuty = 0;
     addRequirements(intakeSubsystem);
 
-    Tunables.publishDouble("Intake/Testing/Wanted Angle", () -> wantedAngle, x -> wantedAngle = x);
-    Tunables.publishDouble("Intake/Testing/Wanted Duty", () -> wantedDuty, x -> wantedDuty = x);
+    Log.putData("Intake/Testing/Wanted Angle", () -> wantedAngle, x -> wantedAngle = x);
+    Log.putData("Intake/Testing/Wanted Duty", () -> wantedDuty, x -> wantedDuty = x);
   }
 
   // Called when the command is initially scheduled.

@@ -66,7 +66,7 @@ Go through every item. Each comment must point to a real line; skip an item when
 
 ### Dashboard and logging
 - 2026: values go in `initSendable` (`builder.addDoubleProperty`), not `SmartDashboard.putNumber` / `getNumber` in `periodic()`. Use `LogManager`/`Log` for logging.
-- 2027: `Log.publishTelemetry` / `logTo`, `Tunables` for editable values, `Selectable` for choosers (see `docs/MIGRATION-2027.md`).
+- 2027: everything through the team's `Log` (`log-infrastructure` API: `Loggable` + `Log.putData(path, this)`, `Log.putData(path, getter, setter)` for editable values, `Log.chooser` for choosers; on the old `Log`: `publishTelemetry` / `Tunables` / `Selectable`, see `docs/MIGRATION-2027.md`). Commands v2 only.
 - Dashboard test inputs drive the mechanism through the `TESTING` state, not by writing motors from `periodic()`.
 
 ### Cleanliness

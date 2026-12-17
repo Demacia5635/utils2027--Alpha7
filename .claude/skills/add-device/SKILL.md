@@ -23,7 +23,7 @@ Follow an existing pair exactly, for example `LimitSwitch` + `LimitSwitchConfig`
 - `XxxConfig extends BaseSensorConfig<XxxConfig>` (or `AnalogSensorConfig`) with the same constructor order as its closest sibling, setting `sensorType = Xxx.class`.
 - `Xxx extends <WPILib or vendor class> implements DigitalSensorInterface | AnalogSensorInterface | SensorInterface`.
 - In the constructor: store the name, `Log.publishTelemetry("sensors/" + name, this)`, `ElasticGenerator.getInstance().registerSensor(this)`, and add file logging like the sibling does.
-- Implement `getName()`, `get()`, `checkElectronics()` and `logTo(TelemetryTable table)`.
+- Implement `getName()`, `get()`, `checkElectronics()` and the sibling's log method (`log(LogTable table)` with the `log-infrastructure` `Log`, `logTo(TelemetryTable table)` with the old one).
 - WPILib hardware classes are under `org.wpilib.hardware.*` (see the WPILib 2027 section of `AGENTS.md`). Verify the class exists in alpha-7 with frc-mcp before extending it.
 
 ## C. A new motor controller
