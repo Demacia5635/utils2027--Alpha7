@@ -10,10 +10,11 @@ Read `.claude/rules/hardware.md` first if it is not loaded. The 2027 API traps a
 ## A. An existing device type (most common)
 
 1. Find the constructor in the table in `hardware.md`. The order is not uniform: `new TalonFXConfig("Arm Motor", 12, Canbus.Rio)`, `new SparkMaxConfig("Roller", 7, CANPort.CAN_D0)`, but `new LimitSwitchConfig(0, "Arm Limit")` and `new CancoderConfig(21, Canbus.CANIvore, "FL Cancoder")`.
-2. Put the config in the subsystem's `XxxConstants` as a `public static final` field, every number named. Unknown IDs or ports → `// TODO: real value`, and tell the user.
-3. Units first: `withRadiansMotor(gearRatio)` or `withMeterMotor(gearRatio, diameterMeters)`. Then `withPID(kP, kI, kD, kS, kV, kA, kG, kSin, kV2)` (9 numbers), `withMotionParam`, `withCurrent`, `withBrake`.
-4. Create the wrapper inside the subsystem (`new TalonFXMotor(config)`, `new LimitSwitch(config)`) and pass it to the mechanism as `MotorInterface` / `SensorInterface`.
-5. Don't add logging, Telemetry, Elastic or SysId registration: the wrappers do it.
+2. Put the config in the mechanism's `<Mechanism>Constants` the way `/constants` does (`.claude/skills/constants/SKILL.md`): a `// constants for <device>` block, `<DEVICE>_ID` / `_CHANNEL`, `<DEVICE>_NAME` as `"<Mechanism>/<Part>"`, then the config built only from those constants. Unknown IDs or ports → `0 // TODO: real value`, and tell the user.
+3. Units first: `withRadiansMotor(GEAR_RATIO)` or `withMeterMotor(GEAR_RATIO, DIAMETER)`. Then `withPID(KP, KI, KD, KS, KV, KA, KG, KSIN, KV2)` (9 values), `withMotionParam`, `withBrake`, `withInvert`, `withCurrent`.
+4. In the subsystem, the team's way: a `private final TalonFXMotor <part>Motor;` (or `LimitSwitch <part>LimitSwitch;`) field, created in the constructor from the config, added to `checkElectronics()` and (motors) `setNeutralMode(boolean isBrake)`, plus the setters and getters it needs (`set<Part>Duty`, `stop<Part>`, `get<Part>Angle`, `is...`). See `/new-mechanism` for the full layout. If the mechanism is a `BaseMechanism` / `StateBaseMechanism`, pass it in the motor or sensor array instead.
+5. 2027 `LimitSwitch.get()` is already true when pressed; don't copy the 2026 `!get()`.
+6. Don't add logging, Telemetry, Elastic or SysId registration for the device itself: the wrappers do it.
 
 ## B. A new sensor type
 

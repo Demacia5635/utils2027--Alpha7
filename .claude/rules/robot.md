@@ -15,6 +15,5 @@ This repo is a library port, so `first.robot` is only a test bench for it.
 
 ## Conventions for real season code (when it starts)
 
-- One package per subsystem: `first/robot/subsystems/<name>/` with `<Name>.java`, `<Name>Constants.java`, `<Name>State.java`.
-- Build subsystems on `StateBaseMechanism` (`/new-mechanism`).
-- Create objects here and pass them into constructors. Avoid new singletons.
+- One package per mechanism, in the team's 2026 style: `first/robot/<name>/` with `<Name>Constants.java` (state enum inside), `subsystems/<Name>Subsystem.java` (singleton `SubsystemBase`) and `commands/`. `/new-mechanism` has the template. Use `StateBaseMechanism` only when asked.
+- Subsystems are singletons (`getInstance()`), as in the 2026 code. Get them here and pass them into command constructors.

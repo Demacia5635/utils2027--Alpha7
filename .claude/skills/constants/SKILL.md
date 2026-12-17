@@ -7,96 +7,101 @@ disable-model-invocation: true
 
 # New mechanism constants
 
-Build a constants file for one mechanism that the user only has to fill in. Never invent a hardware value.
+Build a constants file for one mechanism that the user only has to fill in, written like the team's own constants (`IntakeConstants` in `RobotC2026` branch `development`, `ShooterConstans` and `TurretConstants` in `Season2026`). Never invent a hardware value.
 
 ## No mechanism given
 
-If the request at the bottom of this file is empty, do not create anything. Ask in one short message, in the user's language: the mechanism name, its motors (controller type, and whether each one moves in a line, rotates, or just spins), its sensors (limit switch, CANcoder, etc.), and whether it has states (intake, eject, ...). Say a short answer is fine and missing details will become TODOs. Build from the reply.
+If the request at the bottom of this file is empty, create nothing. Ask in one short message, in the user's language: the mechanism name, its motors (controller, and whether each one spins, rotates to an angle or moves in a line), its sensors, and its states. A short answer is fine; missing details become TODOs.
 
 ## Learn this repo first
 
-1. Read the motor config base class (`BaseMotorConfig.java`) and the config class of each controller you will use (`TalonFXConfig`, `SparkMaxConfig`, `SparkFlexConfig`, and `TalonSRXConfig` in 2026), plus each sensor config (`LimitSwitchConfig`, `CancoderConfig`, ...). Use only constructors and `with...` methods that exist here, with their real parameter order. The package may be `frc.demacia.utils` (2026) or `first.demacia` / `org.wpilib` (2027): copy the imports from this repo, never from memory.
-2. Read two or three existing `*Constants.java` files under the robot code (for example `robot/chassis/RobotChassisConstants.java`) and follow their layout and naming.
-3. Collect every CAN ID and DIO channel already used in the repo's constants, so the new file doesn't collide.
+1. Read `BaseMotorConfig.java`, the config class of each controller you will use and each sensor config. Use only constructors and `with...` methods that exist, with their real argument order. In 2027 motor configs take the name first (`new TalonFXConfig(NAME, ID, CANBUS)`, `new SparkMaxConfig(NAME, ID, CANPort.CAN_D0)`) and sensor configs take it last (`new LimitSwitchConfig(CHANNEL, NAME)`). Copy the imports from this repo, never from memory.
+2. Collect every CAN ID and DIO channel already used in the repo's constants, so the new file doesn't collide.
 
-## File layout
+## Layout
 
-Write `src/main/java/<robot package>/<mechanism>/<Mechanism>Constants.java` (all lowercase folder, PascalCase class). If it exists, stop and ask before touching it.
-
-Top of the class:
+`src/main/java/first/robot/<mechanism>/<Mechanism>Constants.java` (folder lowercase, class PascalCase, 4-space indentation). If it exists, stop and ask before touching it.
 
 ```java
-public class ElevatorConstants {
-    public static final String NAME = "Elevator";
-    public static final Canbus CANBUS = Canbus.Rio; // TODO: Rio or CANIvore
+package first.robot.intake;
 
-    // CAN IDs already used in this repo: <list from step 3>
-    // DIO channels already used: <list from step 3>
+import first.demacia.utils.motors.BaseMotorConfig.Canbus;
+import first.demacia.utils.motors.TalonFXConfig;
+import first.demacia.utils.sensors.LimitSwitchConfig;
+
+public class IntakeConstants {
+
+    public static final Canbus INTAKE_CANBUS = Canbus.Rio; // TODO: Rio or CANIvore
+
+    // constants for roller motor
+    public static final int ROLLER_ID = 0; // TODO: CAN ID
+    public static final String ROLLER_NAME = "Intake/Roller";
+    public static final boolean ROLLER_INVERTED = false; // TODO: check direction on the robot
+    public static final boolean ROLLER_BRAKE = false;
+    public static final double ROLLER_CURRENT_LIMIT = 0; // TODO: amps
+
+    public static final TalonFXConfig ROLLER_CONFIG = new TalonFXConfig(ROLLER_NAME, ROLLER_ID, INTAKE_CANBUS)
+            .withBrake(ROLLER_BRAKE)
+            .withInvert(ROLLER_INVERTED)
+            .withCurrent(ROLLER_CURRENT_LIMIT);
+
+    // constants for deploy motor
+    public static final int DEPLOY_ID = 0; // TODO: CAN ID
+    public static final String DEPLOY_NAME = "Intake/Deploy";
+    public static final boolean DEPLOY_INVERTED = false; // TODO: check direction on the robot
+    public static final boolean DEPLOY_BRAKE = true;
+    public static final double DEPLOY_CURRENT_LIMIT = 0; // TODO: amps
+    public static final double DEPLOY_GEAR_RATIO = 0; // TODO: motor turns per arm turn
+
+    public static final double DEPLOY_KP = 0;
+    public static final double DEPLOY_KI = 0;
+    public static final double DEPLOY_KD = 0;
+    public static final double DEPLOY_KS = 0;
+    public static final double DEPLOY_KV = 0;
+    public static final double DEPLOY_KA = 0;
+    public static final double DEPLOY_KG = 0;
+    public static final double DEPLOY_KSIN = 0;
+    public static final double DEPLOY_KV2 = 0;
+
+    public static final double DEPLOY_MAX_VELOCITY = 0; // TODO: rad/s
+    public static final double DEPLOY_MAX_ACCELERATION = 0; // TODO: rad/s^2
+    public static final double DEPLOY_MAX_JERK = 0; // TODO: rad/s^3
+
+    public static final double DEPLOY_CLOSED_ANGLE = Math.toRadians(0); // TODO: degrees
+    public static final double DEPLOY_OPEN_ANGLE = Math.toRadians(0); // TODO: degrees
+    public static final double DEPLOY_ALLOWED_ERROR = Math.toRadians(0); // TODO: degrees
+    public static final double CALIBRATION_POWER = 0; // TODO: small duty toward the limit switch
+
+    public static final TalonFXConfig DEPLOY_CONFIG = new TalonFXConfig(DEPLOY_NAME, DEPLOY_ID, INTAKE_CANBUS)
+            .withRadiansMotor(DEPLOY_GEAR_RATIO)
+            .withPID(DEPLOY_KP, DEPLOY_KI, DEPLOY_KD, DEPLOY_KS, DEPLOY_KV, DEPLOY_KA, DEPLOY_KG, DEPLOY_KSIN, DEPLOY_KV2)
+            .withMotionParam(DEPLOY_MAX_VELOCITY, DEPLOY_MAX_ACCELERATION, DEPLOY_MAX_JERK)
+            .withBrake(DEPLOY_BRAKE)
+            .withInvert(DEPLOY_INVERTED)
+            .withCurrent(DEPLOY_CURRENT_LIMIT);
+
+    // constants for limit switch
+    public static final int LIMIT_SWITCH_CHANNEL = 0; // TODO: DIO channel
+    public static final String LIMIT_SWITCH_NAME = "Intake/Limit Switch";
+    public static final LimitSwitchConfig LIMIT_SWITCH_CONFIG = new LimitSwitchConfig(LIMIT_SWITCH_CHANNEL, LIMIT_SWITCH_NAME);
+}
 ```
 
-One block per motor, prefixed with the motor's name, every value its own constant with its unit in a comment:
-
-```java
-    // ===== Lift motor =====
-    public static final int LIFT_ID = 0;                          // TODO: CAN ID
-    public static final String LIFT_NAME = "Elevator Lift Motor";
-    public static final boolean LIFT_INVERTED = false;            // TODO: check direction on the robot
-    public static final boolean LIFT_BRAKE = true;                // TODO
-    public static final double LIFT_CURRENT_LIMIT = 0;            // TODO: amps
-    public static final double LIFT_GEAR_RATIO = 0;               // TODO: motor turns per output turn
-    public static final double LIFT_PULLEY_DIAMETER = 0;          // TODO: meters (linear mechanisms only)
-
-    // Closed loop (0 until tuned)
-    public static final double LIFT_KP = 0;
-    public static final double LIFT_KI = 0;
-    public static final double LIFT_KD = 0;
-    public static final double LIFT_KS = 0;
-    public static final double LIFT_KV = 0;
-    public static final double LIFT_KA = 0;
-    public static final double LIFT_KG = 0;
-    public static final double LIFT_KSIN = 0;                     // arm gravity term (rotating arms only)
-    public static final double LIFT_KV2 = 0;
-
-    // Motion profile (position control only)
-    public static final double LIFT_MAX_VELOCITY = 0;             // TODO: m/s or rad/s
-    public static final double LIFT_MAX_ACCELERATION = 0;         // TODO
-    public static final double LIFT_MAX_JERK = 0;                 // TODO
-
-    public static final TalonFXConfig LIFT_CONFIG = new TalonFXConfig(LIFT_NAME, LIFT_ID, CANBUS)
-            .withMeterMotor(LIFT_GEAR_RATIO, LIFT_PULLEY_DIAMETER)
-            .withPID(LIFT_KP, LIFT_KI, LIFT_KD, LIFT_KS, LIFT_KV, LIFT_KA, LIFT_KG, LIFT_KSIN, LIFT_KV2)
-            .withMotionParam(LIFT_MAX_VELOCITY, LIFT_MAX_ACCELERATION, LIFT_MAX_JERK)
-            .withBrake(LIFT_BRAKE)
-            .withInvert(LIFT_INVERTED)
-            .withCurrent(LIFT_CURRENT_LIMIT);
-```
-
-Pick the unit method from the motion: moves in a line → `withMeterMotor(gearRatio, diameter)`; rotates to an angle → `withRadiansMotor(gearRatio)`; only spins (roller, feeder) with no position or velocity control → neither, and leave out PID and motion profile. A spinning roller with velocity control gets `withMeterMotor` and PID but no motion profile.
-
-The config line always uses the named constants above it, never literal numbers inside `with...(...)`.
-
-Then, as needed:
-
-- **Sensors:** a block per sensor (`<NAME>_CHANNEL` or `<NAME>_ID`, `<NAME>_NAME`, then its config object). CANcoder offset as its own constant in radians.
-- **Positions and limits:** `MIN_...`, `MAX_...`, setpoints and `ALLOWED_ERROR`, in radians or meters. Write angles as `Math.toRadians(0) // TODO: degrees`.
-- **States:** an enum `<Mechanism>State` whose fields are what each state commands (duty, velocity or position), implementing `StateBaseMechanism.MechanismState`. Don't add `IDLE` or `TESTING`: `StateBaseMechanism` adds both itself.
+- Every constant is prefixed with its motor's name (`ROLLER_`, `DEPLOY_`), one constant per line, and the config is built only from the named constants above it.
+- Names are `"<Mechanism>/<Part>"` so the dashboard groups them.
+- Unit method: rotates to an angle → `withRadiansMotor(GEAR_RATIO)`; moves in a line, or a roller with velocity control → `withMeterMotor(GEAR_RATIO, DIAMETER)` (add `// must not stay 0` next to a diameter TODO, it divides by it); only spins on duty → neither, and no PID or motion profile.
+- Motion profile only for position control. Angles in radians, written `Math.toRadians(...)`.
+- Sensors: a block per sensor (`_CHANNEL` or `_ID`, `_NAME`, config). A CANcoder offset is its own constant in radians.
+- States: if the mechanism has states, add the `public static enum <Mechanism>State` at the bottom as shown in `/new-mechanism` (one field per motor, `TESTING` first and `IDLE` last).
 
 ## Placeholder rules
 
 - Unknown value → `0` (or `false`) with `// TODO: <what to measure and its unit>`. Never guess a CAN ID, gear ratio, diameter, current limit or gain, even a "typical" one.
 - A value the user gave goes in as given, no TODO.
-- `withMeterMotor` divides by the diameter, so add `// must not stay 0` next to any diameter TODO.
-- Spell names correctly (`GEAR_RATIO`, `DIAMETER`, `LIMIT_SWITCH`), even if older files don't.
-- Comments in English.
+- Spell names correctly (`GEAR_RATIO`, `DIAMETER`, `CONSTANTS`), even where older files don't.
 
 ## After writing
 
-Run `./gradlew compileJava` if it's available and fix any compile error in the new file only. Then reply with:
-
-1. The file path.
-2. A short table of the TODOs: constant, what to measure, unit.
-3. Any CAN ID or channel the user gave that is already taken.
-
-Do not create the subsystem or commands unless the user asked.
+Run `./gradlew compileJava` if it's available and fix errors in the new file only. Reply with the file path, a table of the TODOs (constant, what to measure, unit), and any CAN ID or channel the user gave that is already taken. Don't create the subsystem or commands unless asked.
 
 Mechanism: $ARGUMENTS
