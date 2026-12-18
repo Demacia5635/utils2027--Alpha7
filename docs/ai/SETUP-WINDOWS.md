@@ -4,7 +4,7 @@ Install the shared tools once per computer. Open this repository folder in VS Co
 
 ## 1. frc-mcp (WPILib 2027 docs)
 
-Skip if `frc-mcp --version` already works in PowerShell.
+Skip if `frc-mcp verify "C:\full\path\to\utils2027--Alpha7"` already works in PowerShell (frc-mcp has no `--version` flag).
 
 ```powershell
 # Scoop, if you don't have it
