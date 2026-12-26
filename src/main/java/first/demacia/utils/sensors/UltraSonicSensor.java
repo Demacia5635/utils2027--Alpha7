@@ -1,9 +1,9 @@
 package first.demacia.utils.sensors;
 import java.util.ArrayDeque;
 import java.util.Queue;
-import java.util.function.Supplier;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
 
 /**
  * Ultrasonic distance sensor wrapper (e.g., MaxBotix, HC-SR04).
@@ -62,19 +62,9 @@ public class UltraSonicSensor extends Ultrasonic implements AnalogSensorInterfac
         name = config.name;
         setName(name);
         setAutomaticMode(true);
-        addLog();
-        SmartDashboard.putData("sensors/" + config.name, this);
+        Log.putData("sensors/" + config.name, this);
 		Log.log(name + " UltraSonicSensor initialized");
         ElasticGenerator.getInstance().registerSensor(this);
-    }
-
-    @SuppressWarnings("unchecked")
-    private void addLog() {
-        Log.putData(name + ": range", 
-            new Supplier[]{
-                this::getRangeMeters
-            }
-        , LogLevel.LOG_ONLY, "sensors", false);
     }
 
     /**
@@ -132,16 +122,11 @@ public class UltraSonicSensor extends Ultrasonic implements AnalogSensorInterfac
 
         return sum / samples.size();
     }
-    /**
-     * Initializes dashboard display.
-     * 
-     * @param builder Sendable builder for dashboard integration
-     */
     @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.addDoubleProperty("Value", this::getRangeMeters, null);
-        builder.addDoubleProperty("range", this::getRangeMeters, null);
-        builder.addDoubleProperty("avg range", this::getAverage, null);
-        
+    public void log(LogTable table) {
+        double range = getRangeMeters();
+        table.put("Value", range);
+        table.put("range", range);
+        table.put("avg range", getAverage());
     }
 }

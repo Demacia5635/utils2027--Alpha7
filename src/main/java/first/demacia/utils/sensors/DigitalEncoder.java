@@ -1,8 +1,8 @@
 package first.demacia.utils.sensors;
 
-import java.util.function.Supplier;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.rotation.DutyCycleEncoder;
 import org.wpilib.simulation.DutyCycleEncoderSim;
@@ -52,8 +52,13 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
         }
         setName(config.name);
         configEncoder();
-        addLog();
-        SmartDashboard.putData("sensors/" + getName(), this);
+        Log.putData("sensors/" + getName(), this);
+        if (RobotBase.isSimulation()) {
+            Log.putData("sensors/" + getName(), logType(), table -> {
+                table.number("Position", this::get, sim::set);
+                table.number("Value", this::get, sim::set);
+            });
+        }
         Log.log(getName() + " digital encoder initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
@@ -62,15 +67,6 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
         setDutyCycleRange(config.minRange, config.maxRange);
         setInverted(config.isInverted);
         setAssumedFrequency(config.frequency);
-    }
-
-    @SuppressWarnings("unchecked")
-    private void addLog() {
-        Log.putData(getName() + ": Position", 
-            new Supplier[]{
-                this::get
-            }
-            , LogLevel.LOG_ONLY, "sensors", false);
     }
 
     /**
@@ -87,7 +83,7 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
      */
     public void checkElectronics() {
         if (!isConnected()) {
-            Log.log(getName() + " encoder disconnected", AlertType.kWarning);
+            Log.log(getName() + " encoder disconnected", Log.Severity.WARNING);
         }
     }
     
@@ -111,10 +107,15 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
     }
 
     @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.setSmartDashboardType("AbsoluteEncoder");
-        builder.addDoubleProperty("Position", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
-        builder.addDoubleProperty("Value", this::get, RobotBase.isSimulation() ? pos -> sim.set(pos) : null);
-        builder.addBooleanProperty("Is Connected", this::isConnected, null);
+    public String logType() {
+        return "AbsoluteEncoder";
+    }
+
+    @Override
+    public void log(LogTable table) {
+        double position = get();
+        table.put("Position", position);
+        table.put("Value", position);
+        table.put("Is Connected", isConnected());
     }
 }

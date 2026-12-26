@@ -1,10 +1,11 @@
 package first.demacia.utils.sensors;
 
-import java.util.function.Supplier;
 import org.wpilib.hardware.pneumatic.Compressor;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
+import first.demacia.utils.log.Loggable;
 
-public class Pneumatics extends Compressor {
+public class Pneumatics extends Compressor implements Loggable {
     PneumaticsConfig config;
     String name;
 	
@@ -12,26 +13,27 @@ public class Pneumatics extends Compressor {
         super(config.module, config.moduleType);
         this.config = config;
         this.name= config.name;
-        addLog();
+        Log.putData("sensors/" + getName(), this, Log.Dashboard.DEBUG);
         Log.log(name + " Pneumatics initialized");
     }
 
-    @SuppressWarnings("unchecked")
-    private void addLog() {
-        Log.putData(name + ": Compressor State, Pressure Switch", 
-            new Supplier[]{
-                this::getCompressorState,
-                this::getPressureSwitch
-            }
-            , LogLevel.LOG_ONLY, "", false);
- 
-        Log.putData(name + ": Current, Analog Voltage, Analog Pressure", 
-            new Supplier[]{
-                this::getCurrent,
-                this::getAnalogVoltage,
-                this::getAnalogPressure
-            }
-        , LogLevel.LOG_ONLY, "", false);
+    @Override
+    public String logType() {
+        return "Compressor";
+    }
+
+    @Override
+    public boolean groupInFile() {
+        return true;
+    }
+
+    @Override
+    public void log(LogTable table) {
+        table.put("Compressor State", getCompressorState());
+        table.put("Pressure Switch", getPressureSwitch());
+        table.put("Current", getCurrent());
+        table.put("Analog Voltage", getAnalogVoltage());
+        table.put("Analog Pressure", getAnalogPressure());
     }
 
     public String getName() {

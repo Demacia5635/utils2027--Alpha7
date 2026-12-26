@@ -1,12 +1,12 @@
 package first.demacia.utils.sensors;
 
-import java.util.function.Supplier;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.discrete.DigitalInput;
 import org.wpilib.simulation.DIOSim;
 
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
 
 /**
  * Digital limit switch sensor wrapper.
@@ -48,23 +48,16 @@ public class LimitSwitch extends DigitalInput implements DigitalSensorInterface{
         }
         setName(config.name);
         configLimitSwitch();
-        addLog();
-        SmartDashboard.putData("sensors/" + config.name, this);
+        Log.putData("sensors/" + config.name, this);
+        if (RobotBase.isSimulation()) {
+            Log.putData("sensors/" + getName() + "/Value", this::get, value -> sim.setValue(value != inverted));
+        }
 		Log.log(getName() + " limit switch initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
 
     private void configLimitSwitch() {
         inverted = config.isInverted;
-    }
-
-    @SuppressWarnings("unchecked")
-    private void addLog() {
-        Log.putData(getName() + ": isTriggered", 
-            new Supplier[]{
-                this::get
-            }
-            , LogLevel.LOG_ONLY, "sensors", false);
     }
 
     /**
@@ -99,8 +92,14 @@ public class LimitSwitch extends DigitalInput implements DigitalSensorInterface{
     }
 
     @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.setSmartDashboardType("Digital Input");
-        builder.addBooleanProperty("Value", this::get, RobotBase.isSimulation() ? val -> sim.setValue(val != inverted) : null);
+    public String logType() {
+        return "Digital Input";
+    }
+
+    @Override
+    public void log(LogTable table) {
+        boolean triggered = get();
+        table.put("Value", triggered);
+        table.put("isTriggered", triggered);
     }
 }

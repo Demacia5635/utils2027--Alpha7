@@ -12,8 +12,7 @@ import org.wpilib.system.Timer;
 import first.demacia.utils.Data;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import java.util.function.Supplier;
-
+import first.demacia.utils.log.LogTable;
 /**
  * CTRE Pigeon2 IMU (Inertial Measurement Unit) wrapper.
  * 
@@ -86,8 +85,19 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
         setName(config.name);
         configPigeon();
         setStatusSignals();
-        addLog();
-        SmartDashboard.putData("sensors/" + config.name, this);
+        Log.putData("sensors/" + config.name, this);
+        if (RobotBase.isSimulation()) {
+            Log.putData("sensors/" + getName(), logType(), table -> {
+                table.number("Value", this::getCurrentYaw, yaw -> setYaw(Math.toDegrees(yaw)));
+                table.number("yaw", this::getCurrentYaw, yaw -> setYaw(Math.toDegrees(yaw)));
+                table.number("yaw Degree", this::getCurrentYawDegree, yaw -> setYaw(yaw));
+                table.number("pitch", this::getCurrentPitch, pitch -> getSimState().setPitch(Math.toDegrees(pitch)));
+                table.number("roll", this::getCurrentRoll, roll -> getSimState().setRoll(Math.toDegrees(roll)));
+                table.number("x velocity", this::getXVelocity, v -> getSimState().setAngularVelocityX(Math.toDegrees(v)));
+                table.number("y velocity", this::getYVelocity, v -> getSimState().setAngularVelocityY(Math.toDegrees(v)));
+                table.number("z velocity", this::getZVelocity, v -> getSimState().setAngularVelocityZ(Math.toDegrees(v)));
+            });
+        }
 		Log.log(getName() + " pigeon initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
@@ -136,23 +146,6 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
         if (getFaultField().getValue() != 0) {
             Log.log(getName() + " have a fault: " + getFaultField().getValue());
         }
-    }
-
-    @SuppressWarnings({"unchecked"})
-    private void addLog() {
-        Log.putData(getName() + ": yaw, pitch, roll", 
-            new Data[]{
-                yawSignal,
-                pitchSignal,
-                rollSignal
-            }
-            , LogLevel.LOG_ONLY, "sensors", false);
-            
-        Log.putData(getName() + ": is Connected", 
-            new Supplier[]{
-                this::isConnected
-            }
-            , LogLevel.LOG_ONLY, "sensors", false);
     }
 
     /**
@@ -354,22 +347,34 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
     }
 
     @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.setSmartDashboardType("Gyro");
-        builder.addBooleanProperty("is Connected", this::isConnected, null);
-        builder.addDoubleProperty("Value", this::getCurrentYaw, RobotBase.isSimulation() ? yaw -> setYaw(Math.toDegrees(yaw)) : null);
-        builder.addDoubleProperty("yaw", this::getCurrentYaw, RobotBase.isSimulation() ? yaw -> setYaw(Math.toDegrees(yaw)) : null);
-        builder.addDoubleProperty("yaw Degree", this::getCurrentYawDegree, RobotBase.isSimulation() ? yawDeg -> setYaw(yawDeg) : null);
-        builder.addDoubleProperty("pitch", this::getCurrentPitch, RobotBase.isSimulation() ? pitch -> getSimState().setPitch(Math.toDegrees(pitch)) : null);
-        builder.addDoubleProperty("roll", this::getCurrentRoll, RobotBase.isSimulation() ? roll -> getSimState().setRoll(Math.toDegrees(roll)) : null);
-        builder.addDoubleProperty("x velocity", this::getXVelocity, RobotBase.isSimulation() ? xVelocity -> getSimState().setAngularVelocityX(Math.toDegrees(xVelocity)) : null);
-        builder.addDoubleProperty("y velocity", this::getYVelocity, RobotBase.isSimulation() ? yVelocity -> getSimState().setAngularVelocityY(Math.toDegrees(yVelocity)) : null);
-        builder.addDoubleProperty("z velocity", this::getZVelocity, RobotBase.isSimulation() ? zVelocity -> getSimState().setAngularVelocityZ(Math.toDegrees(zVelocity)) : null);
-        builder.addDoubleProperty("x acceleration", this::getXAcceleration, null);
-        builder.addDoubleProperty("y acceleration", this::getYAcceleration, null);
-        builder.addDoubleProperty("z acceleration", this::getZAcceleration, null);
-        builder.addDoubleProperty("x angular acceleration", this::getXAngularAcceleration, null);
-        builder.addDoubleProperty("y angular acceleration", this::getYAngularAcceleration, null);
-        builder.addDoubleProperty("z angular acceleration", this::getZAngularAcceleration, null);
+    public String logType() {
+        return "Gyro";
+    }
+
+    @Override
+    public boolean groupInFile() {
+        return true;
+    }
+
+    @Override
+    public void log(LogTable table) {
+        double yaw = getCurrentYaw();
+        table.put("is Connected", isConnected());
+        table.put("Value", yaw);
+        table.put("yaw", yaw);
+        table.put("yaw Degree", getCurrentYawDegree());
+        table.put("pitch", getCurrentPitch());
+        table.put("pitch Degree", pitchSignal.getDouble());
+        table.put("roll", getCurrentRoll());
+        table.put("roll Degree", rollSignal.getDouble());
+        table.put("x velocity", getXVelocity());
+        table.put("y velocity", getYVelocity());
+        table.put("z velocity", getZVelocity());
+        table.put("x acceleration", getXAcceleration());
+        table.put("y acceleration", getYAcceleration());
+        table.put("z acceleration", getZAcceleration());
+        table.put("x angular acceleration", getXAngularAcceleration());
+        table.put("y angular acceleration", getYAngularAcceleration());
+        table.put("z angular acceleration", getZAngularAcceleration());
     }
 }

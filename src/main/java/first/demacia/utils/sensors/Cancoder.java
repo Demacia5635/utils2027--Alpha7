@@ -1,7 +1,5 @@
 package first.demacia.utils.sensors;
 
-import java.util.function.Supplier;
-
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -13,6 +11,7 @@ import org.wpilib.system.Timer;
 import first.demacia.utils.Data;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
 
 /**
  * CTRE CANcoder absolute magnetic encoder wrapper.
@@ -75,8 +74,15 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
         setName(config.name);
         configCancoder();
         setStatusSignals();
-        addLog();
-        SmartDashboard.putData("sensors/" + getName(), this);
+        Log.putData("sensors/" + getName(), this);
+        if (RobotBase.isSimulation()) {
+            Log.putData("sensors/" + getName(), logType(), table -> {
+                table.number("Value", this::getCurrentAbsPosition, pos -> getSimState().setRawPosition(pos));
+                table.number("Abs Position", this::getCurrentAbsPosition, pos -> getSimState().setRawPosition(pos));
+                table.number("Position", this::getCurrentPosition, pos -> getSimState().setRawPosition(pos));
+                table.number("Velocity", this::getCurrentVelocity, vel -> getSimState().setVelocity(vel));
+            });
+        }
         Log.log(getName() + " cancoder initialized");
         ElasticGenerator.getInstance().registerSensor(this);
     }
@@ -111,21 +117,6 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
         if (getFaultField().getValue() != 0) {
             Log.log(getName() + " have a fault: " + getFaultField().getValue());
         }
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    private void addLog() {
-        Log.putData(getName() + ": abs Position", 
-            new Data[]{
-                absPositionSignal
-            }
-            , LogLevel.LOG_ONLY, "sensors", false);
-            
-        Log.putData(getName() + ": is Connected", 
-            new Supplier[]{
-                this::isConnected
-            }
-            , LogLevel.LOG_ONLY, "sensors", false);
     }
 
     /**
@@ -202,13 +193,24 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
     }
     
     @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.setSmartDashboardType("CANcoder");
-        builder.addBooleanProperty("is Connected", this::isConnected, null);
-        builder.addDoubleProperty("Value", this::getCurrentAbsPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
-        builder.addDoubleProperty("Abs Position", this::getCurrentAbsPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
-        builder.addDoubleProperty("Position", this::getCurrentPosition, RobotBase.isSimulation() ? pos -> getSimState().setRawPosition(pos) : null);
-        builder.addDoubleProperty("Velocity", this::getCurrentVelocity, RobotBase.isSimulation() ? vel -> getSimState().setVelocity(vel) : null);
-        builder.addDoubleProperty("Acceleration", this::getCurrentAcceleration, null);
+    public String logType() {
+        return "CANcoder";
+    }
+
+    @Override
+    public boolean groupInFile() {
+        return true;
+    }
+
+    @Override
+    public void log(LogTable table) {
+        double absolutePosition = getCurrentAbsPosition();
+        table.put("is Connected", isConnected());
+        table.put("Value", absolutePosition);
+        table.put("Abs Position", absolutePosition);
+        table.put("Raw Abs Position", absPositionSignal.getDouble());
+        table.put("Position", getCurrentPosition());
+        table.put("Velocity", getCurrentVelocity());
+        table.put("Acceleration", getCurrentAcceleration());
     }
 }

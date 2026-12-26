@@ -1,11 +1,9 @@
 package first.demacia.utils.sensors;
 
-import java.util.function.Supplier;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.simulation.AnalogEncoderSim;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.Dashboard;
 import first.demacia.utils.log.LogTable;
 
 /**
@@ -54,7 +52,6 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
         }
         setName(config.name);
         configEncoder();
-        addLog();
         Log.putData("sensors/" + config.name, this);
         Log.log(getName() + " analog encoder initialized");
         ElasticGenerator.getInstance().registerSensor(this);
@@ -63,15 +60,6 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
     private void configEncoder() {
         setInverted(config.isInverted);
         setVoltagePercentageRange(config.minRange, config.maxRange);
-    }
-
-    @SuppressWarnings("unchecked")
-    private void addLog() {
-        Log.putData(getName() + ": Position", 
-            new Supplier[]{
-                this::get
-            }
-            , Dashboard.ALWAYS, "sensors", false);
     }
 
     /**

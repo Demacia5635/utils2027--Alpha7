@@ -1,19 +1,17 @@
 package first.demacia.utils.sensors;
 
-import java.util.function.Supplier;
-
 import org.wpilib.hardware.discrete.AnalogInput;
 
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
 
 /**
  * A wrapper for analog optical sensors that measure voltage levels.
  * 
  * <p>Optical sensors typically output an analog voltage that varies based on
  * light intensity or object proximity. This class provides easy access to
- * voltage readings and integrates with WPILib's Sendable interface for
- * dashboard display.
+ * voltage readings and logs them for dashboard display.
  * 
  * <p>Example usage:
  * <pre>
@@ -39,20 +37,9 @@ public class OpticalSensor extends AnalogInput implements SensorInterface {
         this.config = config;
 		name = config.name;
         setName(name);
-        addLog();
-        SmartDashboard.putData("sensors/" + config.name, this);
+        Log.putData("sensors/" + config.name, this);
 		Log.log(name + " Optical Sensor initialized");
         ElasticGenerator.getInstance().registerSensor(this);
-    }
-    
-    @SuppressWarnings("unchecked")
-    private void addLog() {
-        Log.putData(name + ": value", 
-            new Supplier[]{
-                this::get
-            }
-            , LogLevel.LOG_ONLY, "", false);
-
     }
     
     /**
@@ -96,12 +83,9 @@ public class OpticalSensor extends AnalogInput implements SensorInterface {
         
     }
 
-    /**
-     * Checks sensor health (no-op for analog inputs).
-     */
     @Override
-    public void initSendable(SendableBuilder builder) {
-        builder.addDoubleProperty("Value" , this::get, null);
+    public void log(LogTable table) {
+        table.put("Value", get());
     }
 }
 

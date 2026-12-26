@@ -15,7 +15,7 @@ import first.demacia.utils.RobotCommon;
 import first.demacia.utils.elastic.ElasticGenerator;
 import first.demacia.utils.log.Chooser;
 import first.demacia.utils.log.Log;
-import first.demacia.utils.log.Log.Dashboard;
+import first.demacia.utils.log.LogTable;
 
 public abstract class BaseMotor implements MotorInterface {
   protected BaseMotorConfig<?> config;
@@ -35,9 +35,8 @@ public abstract class BaseMotor implements MotorInterface {
   private double testValue;
 
   private ControlMode controlMode = ControlMode.DISABLE;
-
+private Chooser<ControlMode> valueControlModeChooser;   
   private ControlMode valueControlMode = ControlMode.DUTYCYCLE;
-  private Chooser<ControlMode> valueControlModeChooser; 
 
   private boolean[] kFlags = { true, true, true, false, false, false };
 
@@ -64,10 +63,9 @@ public abstract class BaseMotor implements MotorInterface {
    */
   public BaseMotor(BaseMotorConfig<?> config) {
     this.config = config;
-    name = config.name;
-    setName(name);
+    setName(config.name);
     if (config.id <= 0) {
-      Log.alert("the " + name + " id is 0 or less").withDescription(name);
+      Log.alert("the " + name + " id is 0 or less");
     }
     createMotor();
     configMotor();
@@ -107,7 +105,6 @@ public abstract class BaseMotor implements MotorInterface {
 
   @Override
   public void setName(String name) {
-    MotorInterface.super.setName(name);
     this.name = name;
   }
 
@@ -116,19 +113,8 @@ public abstract class BaseMotor implements MotorInterface {
     return name;
   }
 
-  @SuppressWarnings({ "unchecked" })
   private void addLog() {
-    Log.putData(name + ": Position, Velocity, Acceleration, Voltage, Current, CloseLoopError, CloseLoopSP",
-        new Data[] {
-            positionSignal,
-            velocitySignal,
-            accelerationSignal,
-            voltageSignal,
-            currentSignal, 
-            closedLoopErrorSignal,
-            closedLoopSPSignal },
-        Dashboard.ALWAYS, "motors", false);
-
+    Log.putData("motors/" + name + "/test Value", this::getTestValue, this::setTestValue);
     Log.putData("motors/" + name + "/wanted value", this::getWantedValue);
     Log.putData("motors/" + name + "/current value", this::getCurrentValue);
     Log.putData("motors/" + name + "/is Connected", this::isConnected);
@@ -137,14 +123,14 @@ public abstract class BaseMotor implements MotorInterface {
         new RunCommand(() -> applyControlModeValue(valueControlMode, testValue))
             .finallyDo(interrupted -> stop()));
 
+    valueControlModeChooser = Log.chooser("motors/" + name + "/Value Control Mode Chooser");
     valueControlModeChooser.addDefault(ControlMode.DUTYCYCLE.name(), ControlMode.DUTYCYCLE);
     for (ControlMode mode : ControlMode.class.getEnumConstants()) {
-      if (mode == ControlMode.DISABLE)
+      if (mode == ControlMode.DISABLE || mode == ControlMode.DUTYCYCLE)
         continue;
       valueControlModeChooser.add(mode.name(), mode);
     }
     valueControlModeChooser.onChange(mode -> this.valueControlMode = mode);
-    Log.putData("motors/" + getName() + "/Value Control Mode Chooser", valueControlModeChooser);
     
     if (config.highCurrentThreshold > 0) {
       Log.putData("motors/" + getName() + "/releaseStuck", new InstantCommand(() -> releaseStuck()).ignoringDisable(true));
@@ -161,7 +147,8 @@ public abstract class BaseMotor implements MotorInterface {
     if (config.highCurrentThreshold > 0) {
       if (!stallDetectionScheduled) {
         stallDetectionScheduled = true;
-        new RunCommand(BaseMotor::updateAllStuckStates).ignoringDisable(true).schedule();
+        CommandScheduler.getInstance().schedule(
+            new RunCommand(BaseMotor::updateAllStuckStates).ignoringDisable(true));
       }
 
       stallMonitoredMotors.add(this);
@@ -535,37 +522,25 @@ public abstract class BaseMotor implements MotorInterface {
       applyPidFfConfigs(slot);
     }).ignoringDisable(true);
 
-    SmartDashboard.putData("motors/" + getName() + "/PID+FF config slot " + slot, new Sendable() {
-      @Override
-      public void initSendable(SendableBuilder builder) {
-        builder.setSmartDashboardType("PID+FF Config");
-        boolean[] flags = getSysidFlags();
+    Log.putData("motors/" + getName() + "/PID+FF config slot " + slot, "PID+FF Config", table -> {
+      boolean[] flags = getSysidFlags();
 
-        builder.addDoubleProperty("KP", () -> config.pidFfParams[slot].kP(), (v) -> config.pidFfParams[slot].setKP(v));
-        builder.addDoubleProperty("KI", () -> config.pidFfParams[slot].kI(), (v) -> config.pidFfParams[slot].setKI(v));
-        builder.addDoubleProperty("KD", () -> config.pidFfParams[slot].kD(), (v) -> config.pidFfParams[slot].setKD(v));
-        builder.addBooleanProperty("USE_KS", () -> flags[0], (v) -> flags[0] = v);
-        builder.addDoubleProperty("KS", () -> config.pidFfParams[slot].kS(), (v) -> config.pidFfParams[slot].setKS(v));
-        builder.addBooleanProperty("USE_KV", () -> flags[1], (v) -> flags[1] = v);
-        builder.addDoubleProperty("KV", () -> config.pidFfParams[slot].kV(), (v) -> config.pidFfParams[slot].setKV(v));
-        builder.addBooleanProperty("USE_KA", () -> flags[2], (v) -> flags[2] = v);
-        builder.addDoubleProperty("KA", () -> config.pidFfParams[slot].kA(), (v) -> config.pidFfParams[slot].setKA(v));
-        builder.addBooleanProperty("USE_KG", () -> flags[3], (v) -> flags[3] = v);
-        builder.addDoubleProperty("KG", () -> config.pidFfParams[slot].kG(), (v) -> config.pidFfParams[slot].setKG(v));
-        builder.addBooleanProperty("USE_KCOS", () -> flags[4], (v) -> flags[4] = v);
-        builder.addDoubleProperty("KCOS", () -> config.pidFfParams[slot].kCos(), (v) -> config.pidFfParams[slot].setKCos(v));
-        builder.addBooleanProperty("USE_KV2", () -> flags[5], (v) -> flags[5] = v);
-        builder.addDoubleProperty("KV2", () -> config.pidFfParams[slot].kV2(), (v) -> config.pidFfParams[slot].setKV2(v));
-
-        builder.addBooleanProperty("Update", () -> configPidFfCmd.isScheduled(),
-            value -> {
-              if (value && !configPidFfCmd.isScheduled()) {
-                CommandScheduler.getInstance().schedule(configPidFfCmd);
-              } else if (!value && configPidFfCmd.isScheduled()) {
-                configPidFfCmd.cancel();
-              }
-            });
-      }
+      table.number("KP", () -> config.pidFfParams[slot].kP(), (v) -> config.pidFfParams[slot].setKP(v));
+      table.number("KI", () -> config.pidFfParams[slot].kI(), (v) -> config.pidFfParams[slot].setKI(v));
+      table.number("KD", () -> config.pidFfParams[slot].kD(), (v) -> config.pidFfParams[slot].setKD(v));
+      table.flag("USE_KS", () -> flags[0], (v) -> flags[0] = v);
+      table.number("KS", () -> config.pidFfParams[slot].kS(), (v) -> config.pidFfParams[slot].setKS(v));
+      table.flag("USE_KV", () -> flags[1], (v) -> flags[1] = v);
+      table.number("KV", () -> config.pidFfParams[slot].kV(), (v) -> config.pidFfParams[slot].setKV(v));
+      table.flag("USE_KA", () -> flags[2], (v) -> flags[2] = v);
+      table.number("KA", () -> config.pidFfParams[slot].kA(), (v) -> config.pidFfParams[slot].setKA(v));
+      table.flag("USE_KG", () -> flags[3], (v) -> flags[3] = v);
+      table.number("KG", () -> config.pidFfParams[slot].kG(), (v) -> config.pidFfParams[slot].setKG(v));
+      table.flag("USE_KCOS", () -> flags[4], (v) -> flags[4] = v);
+      table.number("KCOS", () -> config.pidFfParams[slot].kCos(), (v) -> config.pidFfParams[slot].setKCos(v));
+      table.flag("USE_KV2", () -> flags[5], (v) -> flags[5] = v);
+      table.number("KV2", () -> config.pidFfParams[slot].kV2(), (v) -> config.pidFfParams[slot].setKV2(v));
+      table.flag("Update", configPidFfCmd::isScheduled, value -> setScheduled(configPidFfCmd, value));
     });
   }
 
@@ -573,30 +548,26 @@ public abstract class BaseMotor implements MotorInterface {
    * Creates a command to configure Motion Magic parameters via the Dashboard.
    */
   private void configMotionMagic() {
-    Command configMotionMagicCmd = new InstantCommand(()-> {
+    Command configMotionMagicCmd = new InstantCommand(() -> {
       configMotionMagic(config.maxVelocity, config.maxAcceleration, config.maxJerk);
       applyMotionMagicConfigs();
-  }).ignoringDisable(true);
+    }).ignoringDisable(true);
 
-    SmartDashboard.putData("motors/" + getName() + "/Motion Magic Config", new Sendable() {
-      @Override
-      public void initSendable(SendableBuilder builder) {
-        builder.setSmartDashboardType("Motion Magic Config");
-
-        builder.addDoubleProperty("Vel", () -> config.maxVelocity, (maxVelocity) -> config.maxVelocity = maxVelocity);
-        builder.addDoubleProperty("Acc", () -> config.maxAcceleration,
-            (maxAcceleration) -> config.maxAcceleration = maxAcceleration);
-        builder.addDoubleProperty("Jerk", () -> config.maxJerk, (maxJerk) -> config.maxJerk = maxJerk);
-        builder.addBooleanProperty("Update", () -> configMotionMagicCmd.isScheduled(),
-            value -> {
-              if (value && !configMotionMagicCmd.isScheduled()) {
-                CommandScheduler.getInstance().schedule(configMotionMagicCmd);
-              } else if (!value && configMotionMagicCmd.isScheduled()) {
-                configMotionMagicCmd.cancel();
-              }
-            });
-      }
+    Log.putData("motors/" + getName() + "/Motion Magic Config", "Motion Magic Config", table -> {
+      table.number("Vel", () -> config.maxVelocity, (maxVelocity) -> config.maxVelocity = maxVelocity);
+      table.number("Acc", () -> config.maxAcceleration,
+          (maxAcceleration) -> config.maxAcceleration = maxAcceleration);
+      table.number("Jerk", () -> config.maxJerk, (maxJerk) -> config.maxJerk = maxJerk);
+      table.flag("Update", configMotionMagicCmd::isScheduled, value -> setScheduled(configMotionMagicCmd, value));
     });
+  }
+
+  private static void setScheduled(Command command, boolean scheduled) {
+    if (scheduled && !command.isScheduled()) {
+      CommandScheduler.getInstance().schedule(command);
+    } else if (!scheduled && command.isScheduled()) {
+      command.cancel();
+    }
   }
 
   public void applyControlModeValue(ControlMode mode, double value) {
@@ -664,27 +635,37 @@ public abstract class BaseMotor implements MotorInterface {
   }
 
   @Override
-  public void initSendable(SendableBuilder builder) {
-    builder.setSmartDashboardType("Motor");
-    builder.addBooleanProperty("Is Connected", this::isConnected, null);
-    builder.addDoubleProperty("CloseLoopError", this::getCurrentClosedLoopError, null);
-    builder.addDoubleProperty("Position", this::getDisplayPosition, null);
-    builder.addDoubleProperty("Velocity", this::getDisplayVelocity, null);
-    builder.addDoubleProperty("Acceleration", this::getCurrentAcceleration, null);
-    builder.addDoubleProperty("Voltage", this::getCurrentVoltage, null);
-    builder.addDoubleProperty("Current", this::getCurrentCurrent, null);
-    if (isRadiansMotor()) {
-      builder.addDoubleProperty("Angle", this::getCurrentAngle, null);
-    }
-    builder.addDoubleProperty("Value", this::getDisplayValue, null);
-    builder.addDoubleProperty("ControlMode", this::getCurrentControlModeInteger, null);
-    builder.addDoubleProperty("Wanted Value", this::getWantedValue, null);
+  public String logType() {
+    return "Motor";
+  }
 
-    builder.addDoubleProperty("test Value", this::getTestValue, (value) -> setTestValue(value));
-  
-    builder.addBooleanProperty("Is Ready", () -> isReady(), null);
+  @Override
+  public boolean groupInFile() {
+    return true;
+  }
+
+  @Override
+  public void log(LogTable table) {
+    table.put("Is Connected", isConnected());
+    table.put("CloseLoopError", getCurrentClosedLoopError());
+    table.put("Raw CloseLoopError", closedLoopErrorSignal.getDouble());
+    table.put("CloseLoopSP", getCurrentClosedLoopSP());
+    table.put("Raw Position", getCurrentPosition());
+    table.put("Raw Velocity", getCurrentVelocity());
+    table.put("Position", getDisplayPosition());
+    table.put("Velocity", getDisplayVelocity());
+    table.put("Acceleration", getCurrentAcceleration());
+    table.put("Voltage", getCurrentVoltage());
+    table.put("Current", getCurrentCurrent());
+    if (isRadiansMotor()) {
+      table.put("Angle", getCurrentAngle());
+    }
+    table.put("Value", getDisplayValue());
+    table.put("ControlMode", (double) getCurrentControlModeInteger());
+    table.put("Wanted Value", getWantedValue());
+    table.put("Is Ready", isReady());
     if (config.highCurrentThreshold > 0) {
-      builder.addBooleanProperty("Is Stuck", this::isStuck, null);
+      table.put("Is Stuck", isStuck());
     }
   }
 
