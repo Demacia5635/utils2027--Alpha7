@@ -82,7 +82,6 @@ public class Pigeon extends Pigeon2 implements SensorInterface{
     public Pigeon(PigeonConfig config){
         super(config.id, new CANBus(config.canbus));
         this.config = config;
-        setName(config.name);
         configPigeon();
         setStatusSignals();
         Log.putData("sensors/" + config.name, this);

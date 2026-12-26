@@ -46,7 +46,6 @@ public class LimitSwitch extends DigitalInput implements DigitalSensorInterface{
         if (RobotBase.isSimulation()) {
             sim = new DIOSim(this);
         }
-        setName(config.name);
         configLimitSwitch();
         Log.putData("sensors/" + config.name, this);
         if (RobotBase.isSimulation()) {

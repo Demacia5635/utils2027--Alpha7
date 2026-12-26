@@ -71,7 +71,6 @@ public class Cancoder extends CANcoder implements AnalogSensorInterface {
     public Cancoder(CancoderConfig config) {
         super(config.id, new CANBus(config.canbus));
         this.config = config;
-        setName(config.name);
         configCancoder();
         setStatusSignals();
         Log.putData("sensors/" + getName(), this);

@@ -45,18 +45,12 @@ public class ColorSensor extends ColorSensorV3 implements ColorSensorInterface {
         super(I2C.Port.PORT_0); 
         this.config = config;
         name = config.name;
-        setName(name);
         matcher = new ColorMatch();
 
         addDefaultColors();
         Log.putData("sensors/" + name, this);
         Log.log(name + " color sensor initialized");
         ElasticGenerator.getInstance().registerSensor(this);
-    }
-
-    @Override
-    public void setName(String name) {
-        ColorSensorInterface.super.setName(name);
     }
 
     private void addDefaultColors() {

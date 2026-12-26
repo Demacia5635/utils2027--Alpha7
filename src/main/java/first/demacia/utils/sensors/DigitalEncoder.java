@@ -50,7 +50,6 @@ public class DigitalEncoder extends DutyCycleEncoder implements AnalogSensorInte
         if (RobotBase.isSimulation()) {
             sim = new DutyCycleEncoderSim(this);
         }
-        setName(config.name);
         configEncoder();
         Log.putData("sensors/" + getName(), this);
         if (RobotBase.isSimulation()) {

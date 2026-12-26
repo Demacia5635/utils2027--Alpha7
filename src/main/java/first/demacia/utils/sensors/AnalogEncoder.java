@@ -50,7 +50,6 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
         if (RobotBase.isSimulation()) {
             sim = new AnalogEncoderSim(this);
         }
-        setName(config.name);
         configEncoder();
         Log.putData("sensors/" + config.name, this);
         Log.log(getName() + " analog encoder initialized");
@@ -99,8 +98,9 @@ public class AnalogEncoder extends org.wpilib.hardware.rotation.AnalogEncoder im
     
     @Override
     public void log(LogTable table) {
-        table.put("value", get());
-        table.put("Position", get());
+        double position = get();
+        table.put("Value", position);
+        table.put("Position", position);
     }
 
 }
