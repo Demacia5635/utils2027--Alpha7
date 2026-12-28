@@ -1,5 +1,6 @@
 package first.demacia.utils.sensors;
 
+import org.wpilib.hardware.bus.CANPort;
 
 /**
  * Base configuration for analog sensors.
@@ -14,8 +15,8 @@ public abstract class AnalogSensorConfig<T extends AnalogSensorConfig<T>> extend
     /**
      * Constructor for analog port sensors.
      * 
-     * @param channel Analog input port (0-3 on RoboRIO)
      * @param name Descriptive name for logging
+     * @param channel Smart I/O channel on SystemCore (0-5)
      */
     public AnalogSensorConfig(String name, int channel) {
         super(name, channel);
@@ -24,19 +25,19 @@ public abstract class AnalogSensorConfig<T extends AnalogSensorConfig<T>> extend
     /**
      * Constructor for CAN-based analog sensors.
      * 
-     * @param id CAN bus ID
-     * @param canbus CAN bus instance
      * @param name Descriptive name for logging
+     * @param id CAN device ID
+     * @param canbus CAN port the device is connected to
      */
-    public AnalogSensorConfig(String name, int id, Canbus canbus) {
+    public AnalogSensorConfig(String name, int id, CANPort canbus) {
         super(name, id, canbus);
     }
 
     /**
      * Sets sensor zero offset.
      * 
-     * <p>Offset is subtracted from raw reading for calibration.
-     * Use to zero encoders or distance sensors at known positions.</p>
+     * <p>The concrete sensor applies this value. For example, AnalogEncoder
+     * subtracts it in radians after scaling the input.</p>
      * 
      * @param offset Offset value in sensor's native units
      * @return this config for method chaining

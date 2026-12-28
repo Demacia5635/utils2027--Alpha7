@@ -1,5 +1,7 @@
 # SystemCore — מה צריך ורשימת בדיקות
 
+> [סקירת החיישנים ל־Alpha 8 ול־Beta](systemcore-sensors-2027.md) מעדכנת את המסמך המקורי. לפני חיבור מתגים יש לזהות את גרסת החומרה לפי [הנחיות WPILib](https://github.com/wpilibsuite/SystemCoreTesting#i2c). גרסת התוכנה לבדה אינה מזהה את סוג הלוח.
+
 מסמך הכנה לחיבור הקוד שלנו (`utils2027--Alpha7`, WPILib `2027.0.0-alpha-7`) לבקר SystemCore במקום ה-roboRIO. שלושה חלקים: מה צריך להכין, מה השתנה בבקר ואיך זה פוגע בקוד שלנו, ורשימת בדיקות לפי סדר. נכתב ב-2026-10-30.
 
 מקורות: התיעוד הרשמי של WPILib 2027 (alpha-7) — *New for 2027*, *Known Issues*, ודפי החומרה של Smart I/O. דברים שלא הצלחתי לאמת בתיעוד מסומנים **(לא מאומת)**, וצריך לבדוק אותם על הרובוט.
@@ -38,12 +40,12 @@
 |---|---|---|---|
 | **פורטים** | 10 DIO, 4 אנלוג, 10 PWM — כל סוג בנפרד | **6 פורטי Smart I/O (0–5)**. כל פורט מוגדר בקוד כ-DIO, אנלוג או PWM | ⚠️ **`LedConstants.PORT = 9` — פורט 9 לא קיים.** צריך פורט בין 0 ל-5. כל החיישנים, הלדים וה-encoders חולקים 6 פורטים בלבד — צריך לתכנן חלוקה. |
 | **מתח בפורטים** | 5V | **3.3V** (פין כוח ואות) | חיישנים שבנויים ל-5V (חלק מחיישני האור / beam break, MA3) לא בהכרח יעבדו. לבדוק כל חיישן. |
-| **כניסה דיגיטלית** | pull-**up**: פורט פתוח קורא `true` | pull-**down**: פורט פתוח קורא `false` | ⚠️ **`LimitSwitch` יתהפך.** החיבור משתנה: מתג מחובר בין אות ל-3.3V (לא לאדמה). צריך לבדוק מחדש את `withInvert` בכל מתג. |
-| **כניסה אנלוגית** | 0–5V, יש oversampling/averaging ו-accumulator | **0–3.3V**, 12 ביט, **בלי** averaging ובלי accumulator | `OpticalSensor`, `LidarSensorConfig`, `AnalogEncoder` — טווחי המתח וההמרות מניחים 5V (ה-Javadoc אומר "0–5V"). צפוי יותר רעש כי אין ממוצע. ג'ירו אנלוגי לא יעבוד. |
-| **Duty cycle** | החומרה מודדת תדר | החומרה **לא מודדת תדר**. בלי `setAssumedFrequency` יש קריסה. | `DigitalEncoder` כבר קורא `setAssumedFrequency(config.frequency)`. ברירת המחדל היא `1000` — לוודא שזה תואם לדאטהשיט של כל encoder. `getFrequency()` לא ישמש כבדיקת חיבור. |
+| **כניסה דיגיטלית** | pull-up | בחומרת Alpha יש pull-down. בחומרת Beta ובייצור סדרתי יש pull-up | במתג פשוט מחברים את האות ל־3.3V בסגירה ב־Alpha, ולאדמה ב־Beta ובייצור סדרתי. לבדוק את גרסת הלוח ואת `withInvert` לפני הפעלת מנוע. |
+| **כניסה אנלוגית** | 0–5V, יש oversampling/averaging ו-accumulator | **0–3.3V**, 12 ביט | `AnalogEncoder` מנרמל לפי מתח 3.3V דרך WPILib. `OpticalSensor` מחזיר וולטים. דוגמאות ה־5V בקוד מיושנות. בלוחות Alpha לבדוק סחיפה לאורך זמן. |
+| **Duty cycle** | החומרה מודדת תדר | ב־Alpha 8 אפשר למדוד תדר. התקלה תוקנה ב־Alpha 2 | `DigitalEncoder` מניח 1000Hz כברירת מחדל. לבדוק מול מפרט החיישן. השדה `connectedFrequencyThreshold` אינו מועבר ל־WPILib. |
 | **לדים** | תזמון WS2812 ניתן לשינוי | תזמון קבוע, **רק WS2812B ותואמים**. WS2815 ו-DotStar לא נתמכים. | לוודא שהפס שלנו הוא WS2812B. |
-| **CAN** | באס native אחד, `"rio"` | כמה באסים native. ב-WPILib יש enum `CANPort` (`CAN_S0`–`CAN_S4`, `CAN_D0`–`CAN_D19`). ב-Phoenix 2027 יש בנאי חדש `new CANBus(CANPort)` לבאסים של SystemCore. | ⚠️ **שתי שיטות כתובת לאותו באס:** TalonFX, Pigeon ו-CANcoder משתמשים ב-`new CANBus("rio")`, ו-Spark משתמש ב-`CANPort.CAN_D0`. לא ברור אם `"rio"` עדיין ממופה לבאס native ב-SystemCore, ולאיזה מחבר פיזי `CAN_D0` מתאים **(לא מאומת)**. |
-| **קיבוץ אותות CTRE** | — | — | `Data` מחלק אותות CTRE לשתי קבוצות: `rioSignals` ו-`canivoreSignals`. ב-Phoenix, רענון משותף דורש שכל האותות בקבוצה יהיו על אותו באס. אם התקני "Rio" יפוצלו בין כמה באסים native, הרענון ייכשל. |
+| **CAN** | באס native אחד, `"rio"` | `CAN_S0`–`CAN_S4` שייכים ל־SystemCore. `CAN_D0`–`CAN_D19` שייכים ל־MotionCore | ההגדרות של TalonFX, Pigeon ו־CANcoder מקבלות `CANPort`. הקבועים ב־`RobotChassisConstants` עדיין משתמשים ב־`Canbus` שכבר הוסר. ל־CANivore חיצוני צריך להעביר שם או מספר סידורי דרך Phoenix. |
+| **קיבוץ אותות CTRE** | — | Phoenix `26.70.0-alpha-2` תומך ברענון מכמה באסים יחד | `Data.refreshAll()` מרענן מערך משותף. יש לבדוק את תקינות האותות ואת גיל הדגימות לפני שימוש באודומטריה. |
 | **IMU** | `BuiltInAccelerometer` | **`OnboardIMU`** מובנה (yaw, quaternion, תאוצה). `BuiltInAccelerometer` לא נתמך. | אנחנו משתמשים ב-Pigeon, אז לא נפגענו. אפשר לשקול את `OnboardIMU` כגיבוי. צריך להגדיר `MountOrientation` (`FLAT` / `LANDSCAPE` / `PORTRAIT`). |
 | **I2C** | `Onboard` / `MXP` | פורטים ממוספרים | `ColorSensor` משתמש ב-`I2C.Port.PORT_0`. ב-alpha-1 המספור היה הפוך מהמדבקה על הבקר; תוקן ב-alpha-2. לוודא שהחיישן מחובר לפורט שמסומן 0. |
 | **Driver Station** | NI DS: Teleop / Auto / Test / Practice | FIRST DS: Teleop / Auto / **Utility** / **Match**, ובחירת OpMode | `Robot.java` נשאר `TimedRobot` (עדיין נתמך), ויש בו `utilityInit`/`utilityPeriodic`. ה-DS כולל מנגנוני בטיחות שיכולים לנטרל את הרובוט כשהחיבור האלחוטי חלש. |
@@ -63,7 +65,7 @@
 |---|---|---|
 | 0.1 | לשנות את `LedConstants.PORT` לפורט Smart I/O בין 0 ל-5 | הקוד מתקמפל, הפורט מתועד |
 | 0.2 | טבלת חלוקה של 6 פורטי Smart I/O: איזה חיישן או לד בכל פורט, ובאיזה מצב (DIO / אנלוג / PWM) | אין פורט כפול. כל החיישנים נכנסים. |
-| 0.3 | לעבור על כל `LimitSwitchConfig` ולבדוק את `withInvert` לאור ההחלפה ל-pull-down | מתועד מה הערך הצפוי בכל מתג |
+| 0.3 | לבדוק את `withInvert` בכל `LimitSwitchConfig` לפי גרסת הלוח וסוג המתג | מתועדים הערכים הצפויים בלחיצה, בשחרור ובניתוק |
 | 0.4 | לעבור על דאטהשיט של כל חיישן אנלוגי או דיגיטלי ולוודא שהוא עובד ב-3.3V | רשימה: עובד / צריך level shifter / להחליף |
 | 0.5 | לעדכן את `DigitalEncoderConfig.frequency` לכל encoder לפי הדאטהשיט | ערך מפורש בכל config ולא ברירת המחדל |
 | 0.6 | Build מלא ו-`./gradlew test` | 0 שגיאות, כל הטסטים עוברים |
@@ -87,11 +89,11 @@
 | # | מה | עובר אם |
 |---|---|---|
 | 2.1 | Phoenix Tuner X — לסרוק את כל הבאסים | כל ה-TalonFX, ה-CANcoders וה-Pigeon מופיעים עם ה-ID מ-`RobotChassisConstants` |
-| 2.2 | **Pigeon על `Canbus.Rio` (`"rio"`)** — הבדיקה הכי חשובה בשלב הזה | `chassis/gyro angle` משתנה כשמסובבים את הרובוט. אם לא — לעבור ל-`new CANBus(CANPort...)`. |
-| 2.3 | מנועים ו-CANcoders על CANivore (USB לבקר) | ה-CANivore מזוהה, כל 8 המנועים ו-4 ה-CANcoders עונים |
-| 2.4 | Spark (אם יש) על `CANPort.CAN_D0` | מופיע ב-REV Hardware Client ועונה מהקוד. לרשום לאיזה מחבר פיזי `CAN_D0` מתאים. |
-| 2.5 | התקני CTRE על "Rio" ו-Spark על אותו מחבר פיזי | שניהם עובדים יחד |
-| 2.6 | רענון אותות `Data` (`rioSignals` / `canivoreSignals`) | אין אזהרות Phoenix על רענון אותות מבאסים שונים |
+| 2.2 | לזהות את המחבר הפיזי של Pigeon 14 ולהגדיר אותו בקוד | `chassis/gyro angle` משתנה בכיוון הנכון כשמסובבים את הרובוט. |
+| 2.3 | לאמת את הבאס של המנועים וה־CANcoders. אם משתמשים ב־CANivore, נדרשת תמיכה בבחירה לפי שם או מספר סידורי | כל 8 המנועים ו־4 ה־CANcoders עונים בבאס המתוכנן |
+| 2.4 | Spark (אם יש) במחבר שהוגדר בקוד | מופיע ב־REV Hardware Client ועונה מהקוד. `CAN_D0` הוא מחבר D0 ב־MotionCore. |
+| 2.5 | אם התקני CTRE ו־Spark חולקים באס, לבדוק אותם יחד | שניהם עובדים יחד |
+| 2.6 | רענון אותות `Data` בכמה באסים | דגימות תקינות ועדכניות מכל באס. ניתוק חיישן מזוהה גם אם הערך האחרון עדיין שמור. |
 | 2.7 | ניצול CAN ומוני שגיאות (`CANBus.getStatus()`) | ניצול סביר (פחות מ-~70%), מוני השגיאות לא עולים |
 | 2.8 | לנתק מנוע אחד בזמן ריצה | `checkElectronics` / Alert מדווח עליו, שאר הרובוט ממשיך לעבוד |
 
@@ -99,14 +101,14 @@
 
 | # | מה | עובר אם |
 |---|---|---|
-| 3.1 | `LimitSwitch`: פתוח ↔ סגור | `sensors/<name>/value` מתחלף נכון. **לבדוק גם עם החוט מנותק** (pull-down → `false`). |
+| 3.1 | `LimitSwitch` פתוח, סגור ומנותק | לבדוק את `/Telemetry/sensors/<name>/Value` אחרי ההיפוך. לפני ההיפוך, קלט מנותק הוא `false` בלוח Alpha ו־`true` בלוח Beta או ייצור סדרתי. |
 | 3.2 | `DigitalEncoder` (duty cycle): לסובב סיבוב מלא | הערך רציף בטווח, אין קריסה, `isConnected` נכון |
 | 3.3 | לנתק את ה-`DigitalEncoder` | `isConnected` → `false`, נרשמת הודעה בלוג |
 | 3.4 | `AnalogEncoder`: לסובב סיבוב מלא | מכסה את כל הטווח (0 עד 3.3V ולא נעצר ב-66%) |
 | 3.5 | `OpticalSensor` / Lidar: חסום ↔ פתוח | יש הבדל ברור בין המצבים. לרשום את רמת הרעש (אין averaging). |
 | 3.6 | `ColorSensor` על I2C פורט 0 | הצבע ו-`proximity` מתעדכנים, `checkElectronics` מדווח "OK" |
 | 3.7 | לדים (`LedManager`) בפורט החדש | הפס נדלק בצבעים הנכונים, **גם ב-Disable** |
-| 3.8 | `Pneumatics` (אם יש) — ה-`CANPort` הנכון | הקומפרסור נדלק ונכבה לפי מתג הלחץ, הזרם נרשם |
+| 3.8 | `Pneumatics` במחבר המתאים. ב־CTRE PCM להשתמש במצב דיגיטלי בלבד | הקומפרסור נדלק ונכבה לפי מתג הלחץ, הזרם נרשם. ב־PCM פקודות אנלוגיות והיברידיות מכבות את הבקרה. |
 
 ### שלב 4 — שאסי (swerve)
 
@@ -117,7 +119,7 @@
 | 4.3 | `chassis/set coast` / `set brake` ב-Disable | אפשר לדחוף את הרובוט ב-coast ולא ב-brake |
 | 4.4 | נסיעה עם `DriveCommand` (כפתור `DRIVE COMMAND`) | הכיוונים נכונים (קדימה = קדימה, field-relative), אין רעידות בהיגוי |
 | 4.5 | אודומטריה: לנסוע מטר קדימה בסרגל | ה-pose ב-`chassis/field` זז בערך מטר |
-| 4.6 | `chassis/reset moduls` | המודולים חוזרים למצב ה-offset |
+| 4.6 | לבדוק את `resetModule()` כשההנעה מנוטרלת. כרגע הקוד כותב אפס ללא קריאת החיישן | אחרי תיקון, הזווית תואמת ל־CANcoder ולכיול גם כשהגלגל אינו ישר. |
 
 ### שלב 5 — לוג (בדיקות V1–V5 מ-`handOff.md` + SystemCore)
 
@@ -158,6 +160,6 @@
 
 ## 4. אחרי הבדיקות
 
-- לעדכן את המסמך הזה עם התוצאות (✅ / ❌ ומה ראינו), במיוחד בסעיפים שמסומנים **(לא מאומת)**: המיפוי של `"rio"`, המחבר הפיזי של `CAN_D0`, הפורמט של כונן ה-USB ותיקיית הלוגים.
+- לעדכן את המסמך הזה בתוצאות הבדיקות ובמיפוי המחברים בפועל, כולל גרסת הלוח, החיישנים, פורמט כונן ה־USB ותיקיית הלוגים.
 - כל באג ב-WPILib או בבקר לדווח ב-[wpilibsuite/SystemcoreTesting](https://github.com/wpilibsuite/SystemcoreTesting/).
 - את הממצאים בקוד (פורט הלדים, היפוך המתגים, טווחי המתח) לתקן בברנץ' נפרד מ-`log-infrastructure`.
