@@ -10,9 +10,9 @@ public class Pneumatics extends Compressor implements Loggable {
     String name;
 	
     public Pneumatics(PneumaticsConfig config) {
-        super(config.module, config.moduleType);
+        super(config.canbus, config.module, config.moduleType);
         this.config = config;
-        this.name= config.name;
+        this.name = config.name;
         Log.putData("sensors/" + getName(), this, Log.Dashboard.DEBUG);
         Log.log(name + " Pneumatics initialized");
     }

@@ -4,17 +4,13 @@
 
 package first.robot;
 
-importorg.wpilib.command2.CommandScheduler;
-importorg.wpilib.command2.InstantCommand;
+import org.wpilib.command2.CommandScheduler;
 import org.wpilib.driverstation.Gamepad;
 import org.wpilib.framework.TimedRobot;
-import org.wpilib.math.geometry.Rotation2d;
+
 
 import first.demacia.utils.chassis.Chassis;
-import first.demacia.utils.chassis.DriveCommand;
-import first.demacia.utils.log.Log;
-import first.demacia.utils.motors.TalonFXConfig;
-import first.demacia.utils.motors.TalonFXMotor;
+
 import first.robot.chassis.RobotChassisConstants;
 
 /**
@@ -28,8 +24,6 @@ public class Robot extends TimedRobot {
   /** Called once at the beginning of the robot program. */
   public Robot() {
     Chassis.initialize(RobotChassisConstants.CHASSIS_CONFIG);
-    Log.putData("publish", new DriveCommand(Chassis.getInstance(), controller));
-    Log.putData("DRIVE COMMAND", new DriveCommand(Chassis.getInstance(), controller));
     new LogDemo(); // checks the log infrastructure in simulation; remove when done
 
     // new TalonFXMotor(new TalonFXConfig("motor", 30, Canbus.Rio));
