@@ -15,9 +15,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-importorg.wpilib.command2.Command;
-importorg.wpilib.command2.CommandScheduler;
-importorg.wpilib.command2.Commands;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.Commands;
 import org.wpilib.datalog.DataLogWriter;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.tunable.MockTunableBackend;
@@ -44,7 +44,7 @@ class TuningTest {
     stream = new ByteArrayOutputStream();
     log = new DataLogWriter(stream);
     warnings = new ArrayList<>();
-    tuning = new Tuning(root, log, warnings::add);
+    tuning = new Tuning(root, log, warnings::add, new GroupPaths());
   }
 
   @AfterEach

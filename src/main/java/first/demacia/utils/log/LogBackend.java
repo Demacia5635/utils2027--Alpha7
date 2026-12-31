@@ -50,7 +50,7 @@ final class LogBackend implements TelemetryBackend {
   }
 
   /**
-   * Creates the backend used on the robot: NetworkTables under {@code /Telemetry} and the DataLog
+   * Creates the backend used on the robot: NetworkTables under {@code /Log} and the DataLog
    * under {@code Telemetry}.
    *
    * @param inst       The NetworkTables instance the dashboard reads
@@ -62,7 +62,7 @@ final class LogBackend implements TelemetryBackend {
    */
   static LogBackend create(NetworkTableInstance inst, DataLog log, DebugPaths debugPaths,
       GroupPaths groupPaths, BooleanSupplier isComp) {
-    return new LogBackend(new NetworkTablesTelemetryBackend(inst, "/Telemetry"),
+    return new LogBackend(new NetworkTablesTelemetryBackend(inst, Log.DASHBOARD_ROOT),
         new DataLogTelemetryBackend(log, "Telemetry"), debugPaths, groupPaths, isComp);
   }
 

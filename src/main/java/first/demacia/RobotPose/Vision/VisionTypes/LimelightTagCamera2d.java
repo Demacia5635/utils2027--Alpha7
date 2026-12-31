@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import org.wpilib.apriltag.AprilTagFieldLayout;
 import org.wpilib.apriltag.AprilTagFields;
-import org.wpilib.math.util.VecBuilder;
+import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -19,6 +19,7 @@ import first.demacia.RobotPose.Vision.BaseVisionSource;
 import first.demacia.RobotPose.Vision.LimelightHelpers;
 import first.demacia.RobotPose.Vision.TimestampedVisionMeasurement;
 import first.demacia.RobotPose.Vision.visionConfigs.LimelightTagCamera2dConfig;
+import first.demacia.utils.log.LogTable;
 
 /**
  * A Limelight used in 2D mode: the robot's position is calculated from the angles to one
@@ -226,8 +227,8 @@ public class LimelightTagCamera2d extends BaseVisionSource {
     }
 
     @Override
-    public void initSendable(SendableBuilder builder) {
-        super.initSendable(builder);
-        builder.addBooleanProperty("is see", () -> shouldUpdate(), null);
+    public void log(LogTable table) {
+        super.log(table);
+        table.put("is see", shouldUpdate());
     }
 }

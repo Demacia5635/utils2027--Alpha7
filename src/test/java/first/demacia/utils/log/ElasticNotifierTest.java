@@ -35,6 +35,7 @@ class ElasticNotifierTest {
         StringSubscriber subscriber = inst.getStringTopic("/Elastic/RobotNotifications")
             .subscribe("", PubSubOption.SEND_ALL, PubSubOption.KEEP_DUPLICATES)) {
       ElasticNotifier notifier = ElasticNotifier.networkTables(inst);
+      assertEquals(0, inst.getTopics("/Elastic/").length);
 
       notifier.notify(Log.Severity.WARNING, "Arm hot", "", 0);
 

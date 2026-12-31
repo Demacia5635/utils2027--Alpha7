@@ -7,7 +7,7 @@ package first.demacia.utils.chassis;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.util.kinematics.ChassisSpeeds;
-import org.wpilib.math.util.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.util.kinematics.SwerveModuleState;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.system.Timer;
@@ -78,11 +78,11 @@ public class Chassis extends SubsystemBase {
     public void addLog() {
         Log.putData("chassis/gyro angle", () -> getGyroAngle().getDegrees());
 
-        SmartDashboard.putData("chassis/set coast",
+        Log.putData("chassis/set coast",
                 new InstantCommand(() -> setNeutralMode(false)).ignoringDisable(true));
-        SmartDashboard.putData("chassis/set brake",
+        Log.putData("chassis/set brake",
                 new InstantCommand(() -> setNeutralMode(true)).ignoringDisable(true));
-        SmartDashboard.putData("chassis/reset moduls", new InstantCommand(()-> resetMudolse()).ignoringDisable(true));
+        Log.putData("chassis/reset moduls", new InstantCommand(()-> resetMudolse()).ignoringDisable(true));
     }
 
     public void checkElectronics() {

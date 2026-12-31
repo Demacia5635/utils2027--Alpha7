@@ -9,8 +9,9 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.geometry.Twist2d;
-import org.wpilib.math.util.kinematics.SwerveModulePosition;
-import org.wpilib.framework.smartdashboard.Field2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.smartdashboard.Field2d;
+import first.demacia.utils.log.Log;
 
 /**
  * Swerve odometry: turns gyro + module encoder readings into how far the robot moved since
@@ -34,7 +35,7 @@ public class DemaciaOdometry {
     /** Pure-odometry pose (no vision). */
     private Pose2d pose;
     /** Field heading minus raw gyro reading, set on reset so the reset heading is kept. */
-    private Rotation2d gyroOffset = Rotation2d.kZero;
+    private Rotation2d gyroOffset = Rotation2d.ZERO;
     /** Module readings from the previous update, to get this loop's change. */
     private SwerveModulePosition[] lastModulePositions;
     /** Robot-relative chord of each module this loop (meters). Reused every update. */
@@ -61,13 +62,13 @@ public class DemaciaOdometry {
         for (int i = 0; i < initialModulePositions.length; i++) {
             lastModulePositions[i] = initialModulePositions[i].copy();
             modulesWeights[i] = 1.0 / initialModulePositions.length;
-            moduleDisplacements[i] = Translation2d.kZero;
+            moduleDisplacements[i] = Translation2d.ZERO;
         }
-        this.pose = Pose2d.kZero;
+        this.pose = Pose2d.ZERO;
 
         odometryField = new Field2d();
         
-        SmartDashboard.putData("odometry/odometryField", odometryField);
+        Log.putData("odometry/odometryField", odometryField);
     }
 
     /**

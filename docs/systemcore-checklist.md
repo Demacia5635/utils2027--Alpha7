@@ -80,7 +80,7 @@
 | 1.4 | `ssh systemcore@robot.local` | נכנסים עם הסיסמה `systemcore` |
 | 1.5 | Deploy (`Shift+F5`) | "Build Successful", הלוג נפתח, הקוד עולה בלי exception |
 | 1.6 | קבצי `src/main/deploy` הגיעו | `Generated_Elastic_Layout.json` נמצא ב-`/home/systemcore/deploy` |
-| 1.7 | Elastic מתחבר | רואים את `/Telemetry/...` ואת `/Tunables/...` |
+| 1.7 | Elastic מתחבר | רואים את `/Log/...` |
 | 1.8 | Enable / Disable מה-DS ב-Teleop, Auto ו-Utility | הרובוט עובר בין המצבים. `utilityInit` נקרא במצב Utility. |
 | 1.9 | ניתוק DS באמצע Enable | הרובוט עובר ל-Disable תוך שבריר שנייה |
 
@@ -101,7 +101,7 @@
 
 | # | מה | עובר אם |
 |---|---|---|
-| 3.1 | `LimitSwitch` פתוח, סגור ומנותק | לבדוק את `/Telemetry/sensors/<name>/Value` אחרי ההיפוך. לפני ההיפוך, קלט מנותק הוא `false` בלוח Alpha ו־`true` בלוח Beta או ייצור סדרתי. |
+| 3.1 | `LimitSwitch` פתוח, סגור ומנותק | לבדוק את `/Log/sensors/<name>/Value` אחרי ההיפוך. לפני ההיפוך, קלט מנותק הוא `false` בלוח Alpha ו־`true` בלוח Beta או ייצור סדרתי. |
 | 3.2 | `DigitalEncoder` (duty cycle): לסובב סיבוב מלא | הערך רציף בטווח, אין קריסה, `isConnected` נכון |
 | 3.3 | לנתק את ה-`DigitalEncoder` | `isConnected` → `false`, נרשמת הודעה בלוג |
 | 3.4 | `AnalogEncoder`: לסובב סיבוב מלא | מכסה את כל הטווח (0 עד 3.3V ולא נעצר ב-66%) |

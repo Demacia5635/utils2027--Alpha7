@@ -28,7 +28,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Steer/Value Control Mode Chooser",
+              "topic": "/Log/motors/Front Left Steer/Value Control Mode Chooser",
               "period": 0.06
             }
           },
@@ -40,7 +40,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Steer/test Value",
+              "topic": "/Log/motors/Front Left Steer/test Value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
             }
@@ -53,7 +53,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Steer/test Value",
+              "topic": "/Log/motors/Front Left Steer/test Value",
               "period": 0.06,
               "data_type": "double", "update_continuously": true
             }
@@ -66,7 +66,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Steer/test value command",
+              "topic": "/Log/motors/Front Left Steer/test value command",
               "period": 0.06,
               "show_type": true
             }
@@ -105,7 +105,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Drive/Value Control Mode Chooser",
+              "topic": "/Log/motors/Front Left Drive/Value Control Mode Chooser",
               "period": 0.06
             }
           },
@@ -117,7 +117,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Drive/test Value",
+              "topic": "/Log/motors/Front Left Drive/test Value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
             }
@@ -130,7 +130,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Drive/test Value",
+              "topic": "/Log/motors/Front Left Drive/test Value",
               "period": 0.06,
               "data_type": "double", "update_continuously": true
             }
@@ -143,7 +143,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Left Drive/test value command",
+              "topic": "/Log/motors/Front Left Drive/test value command",
               "period": 0.06,
               "show_type": true
             }
@@ -182,7 +182,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Steer/Value Control Mode Chooser",
+              "topic": "/Log/motors/Front Right Steer/Value Control Mode Chooser",
               "period": 0.06
             }
           },
@@ -194,7 +194,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Steer/test Value",
+              "topic": "/Log/motors/Front Right Steer/test Value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
             }
@@ -207,7 +207,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Steer/test Value",
+              "topic": "/Log/motors/Front Right Steer/test Value",
               "period": 0.06,
               "data_type": "double", "update_continuously": true
             }
@@ -220,7 +220,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Steer/test value command",
+              "topic": "/Log/motors/Front Right Steer/test value command",
               "period": 0.06,
               "show_type": true
             }
@@ -259,7 +259,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Drive/Value Control Mode Chooser",
+              "topic": "/Log/motors/Front Right Drive/Value Control Mode Chooser",
               "period": 0.06
             }
           },
@@ -271,7 +271,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Drive/test Value",
+              "topic": "/Log/motors/Front Right Drive/test Value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
             }
@@ -284,7 +284,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Drive/test Value",
+              "topic": "/Log/motors/Front Right Drive/test Value",
               "period": 0.06,
               "data_type": "double", "update_continuously": true
             }
@@ -297,7 +297,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Front Right Drive/test value command",
+              "topic": "/Log/motors/Front Right Drive/test value command",
               "period": 0.06,
               "show_type": true
             }
@@ -344,7 +344,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Steer/Value Control Mode Chooser",
+              "topic": "/Log/motors/Back Left Steer/Value Control Mode Chooser",
               "period": 0.06
             }
           },
@@ -356,7 +356,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Steer/test Value",
+              "topic": "/Log/motors/Back Left Steer/test Value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
             }
@@ -369,7 +369,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Steer/test Value",
+              "topic": "/Log/motors/Back Left Steer/test Value",
               "period": 0.06,
               "data_type": "double", "update_continuously": true
             }
@@ -382,7 +382,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Steer/test value command",
+              "topic": "/Log/motors/Back Left Steer/test value command",
               "period": 0.06,
               "show_type": true
             }
@@ -421,7 +421,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Drive/Value Control Mode Chooser",
+              "topic": "/Log/motors/Back Left Drive/Value Control Mode Chooser",
               "period": 0.06
             }
           },
@@ -433,7 +433,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Drive/test Value",
+              "topic": "/Log/motors/Back Left Drive/test Value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
             }
@@ -446,7 +446,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Drive/test Value",
+              "topic": "/Log/motors/Back Left Drive/test Value",
               "period": 0.06,
               "data_type": "double", "update_continuously": true
             }
@@ -459,7 +459,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Left Drive/test value command",
+              "topic": "/Log/motors/Back Left Drive/test value command",
               "period": 0.06,
               "show_type": true
             }
@@ -498,7 +498,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Steer/Value Control Mode Chooser",
+              "topic": "/Log/motors/Back Right Steer/Value Control Mode Chooser",
               "period": 0.06
             }
           },
@@ -510,7 +510,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Steer/test Value",
+              "topic": "/Log/motors/Back Right Steer/test Value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
             }
@@ -523,7 +523,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Steer/test Value",
+              "topic": "/Log/motors/Back Right Steer/test Value",
               "period": 0.06,
               "data_type": "double", "update_continuously": true
             }
@@ -536,7 +536,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Steer/test value command",
+              "topic": "/Log/motors/Back Right Steer/test value command",
               "period": 0.06,
               "show_type": true
             }
@@ -575,7 +575,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Drive/Value Control Mode Chooser",
+              "topic": "/Log/motors/Back Right Drive/Value Control Mode Chooser",
               "period": 0.06
             }
           },
@@ -587,7 +587,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Drive/test Value",
+              "topic": "/Log/motors/Back Right Drive/test Value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
             }
@@ -600,7 +600,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Drive/test Value",
+              "topic": "/Log/motors/Back Right Drive/test Value",
               "period": 0.06,
               "data_type": "double", "update_continuously": true
             }
@@ -613,7 +613,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/Back Right Drive/test value command",
+              "topic": "/Log/motors/Back Right Drive/test value command",
               "period": 0.06,
               "show_type": true
             }
@@ -660,7 +660,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/motor/Value Control Mode Chooser",
+              "topic": "/Log/motors/motor/Value Control Mode Chooser",
               "period": 0.06
             }
           },
@@ -672,7 +672,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/motor/test Value",
+              "topic": "/Log/motors/motor/test Value",
               "period": 0.06,
               "data_type": "double", "show_submit_button": true
             }
@@ -685,7 +685,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/motor/test Value",
+              "topic": "/Log/motors/motor/test Value",
               "period": 0.06,
               "data_type": "double", "update_continuously": true
             }
@@ -698,7 +698,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/motors/motor/test value command",
+              "topic": "/Log/motors/motor/test value command",
               "period": 0.06,
               "show_type": true
             }
@@ -724,7 +724,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/Front Left Cancoder/is Connected",
+              "topic": "/Log/sensors/Front Left Cancoder/is Connected",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -737,7 +737,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/Front Right Cancoder/is Connected",
+              "topic": "/Log/sensors/Front Right Cancoder/is Connected",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -750,7 +750,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/Back Left Cancoder/is Connected",
+              "topic": "/Log/sensors/Back Left Cancoder/is Connected",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -763,7 +763,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/Back Right Cancoder/is Connected",
+              "topic": "/Log/sensors/Back Right Cancoder/is Connected",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -776,7 +776,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/robot Chassis pigeon/is Connected",
+              "topic": "/Log/sensors/robot Chassis pigeon/is Connected",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -797,7 +797,7 @@
             "width": 256.0,
             "height": 512.0,
             "properties": {
-              "topic": "/SmartDashboard/chassis/field",
+              "topic": "/Log/chassis/field",
               "period": 0.06,
               "field_rotation": 90.0
             }
@@ -810,7 +810,7 @@
             "width": 256.0,
             "height": 256.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/robot Chassis pigeon/yaw Degree",
+              "topic": "/Log/sensors/robot Chassis pigeon/yaw Degree",
               "period": 0.06,
               "data_type": "double"
             }
@@ -823,7 +823,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/chassis/reset gyro",
+              "topic": "/Log/chassis/reset gyro",
               "period": 0.06,
               "show_type": true
             }
@@ -836,20 +836,20 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/chassis/reset gyro 180",
+              "topic": "/Log/chassis/reset gyro 180",
               "period": 0.06,
               "show_type": true
             }
           },
           {
             "type": "Command",
-            "title": "Reset Odometry",
+            "title": "Reset Pose",
             "x": 1024.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/chassis/reset odmetry",
+              "topic": "/Log/chassis/reset pose",
               "period": 0.06,
               "show_type": true
             }
@@ -862,7 +862,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/Front Left Cancoder/Abs Position",
+              "topic": "/Log/sensors/Front Left Cancoder/Abs Position",
               "period": 0.06,
               "data_type": "double"
             }
@@ -875,7 +875,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/Front Right Cancoder/Abs Position",
+              "topic": "/Log/sensors/Front Right Cancoder/Abs Position",
               "period": 0.06,
               "data_type": "double"
             }
@@ -888,7 +888,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/Back Left Cancoder/Abs Position",
+              "topic": "/Log/sensors/Back Left Cancoder/Abs Position",
               "period": 0.06,
               "data_type": "double"
             }
@@ -901,7 +901,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sensors/Back Right Cancoder/Abs Position",
+              "topic": "/Log/sensors/Back Right Cancoder/Abs Position",
               "period": 0.06,
               "data_type": "double"
             }
@@ -914,7 +914,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/chassis/set coast",
+              "topic": "/Log/chassis/set coast",
               "period": 0.06,
               "show_type": true
             }
@@ -927,7 +927,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/chassis/set brake",
+              "topic": "/Log/chassis/set brake",
               "period": 0.06,
               "show_type": true
             }
@@ -948,7 +948,7 @@
             "width": 256.0,
             "height": 384.0,
             "properties": {
-              "topic": "/SmartDashboard/quest/Quest Robot Field",
+              "topic": "/Log/vision/quest/field",
               "period": 0.06,
               "field_rotation": 90.0
             }
@@ -961,7 +961,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/quest/Reset Quest Pose",
+              "topic": "/Log/vision/quest/Reset Quest Pose",
               "period": 0.06,
               "show_type": true
             }
@@ -974,7 +974,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/Log/quest/is connected",
+              "topic": "/Log/vision/quest/is Connected",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -987,7 +987,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/Log/quest/is working",
+              "topic": "/Log/vision/quest/should update",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -1000,7 +1000,7 @@
             "width": 256.0,
             "height": 384.0,
             "properties": {
-              "topic": "/SmartDashboard/tags/name 1/field-tag name 1",
+              "topic": "/Log/vision/name 1/field",
               "period": 0.06,
               "field_rotation": 90.0
             }
@@ -1013,7 +1013,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/tags/name 1/name 1 see tag",
+              "topic": "/Log/vision/name 1/is see",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -1026,7 +1026,7 @@
             "width": 256.0,
             "height": 384.0,
             "properties": {
-              "topic": "/SmartDashboard/tags/name 2/field-tag name 2",
+              "topic": "/Log/vision/name 2/field",
               "period": 0.06,
               "field_rotation": 90.0
             }
@@ -1039,7 +1039,7 @@
             "width": 128.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/tags/name 2/name 2 see tag",
+              "topic": "/Log/vision/name 2/is see",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -1070,7 +1070,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/KP",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/KP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1084,7 +1084,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/KI",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/KI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1098,7 +1098,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/KD",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/KD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1112,7 +1112,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/USE_KS",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/USE_KS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1125,7 +1125,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/KS",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/KS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1139,7 +1139,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/USE_KV",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/USE_KV",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1152,7 +1152,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/KV",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/KV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1166,7 +1166,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/USE_KA",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/USE_KA",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1179,7 +1179,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/KA",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/KA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1193,7 +1193,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/USE_KG",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/USE_KG",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1206,34 +1206,34 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/KG",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/KG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
                 }
               },
               {
-                "title": "USE_KSIN",
+                "title": "USE_KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/USE_KSIN",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/USE_KCOS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
               },
               {
-                "title": "KSIN",
+                "title": "KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/KSIN",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/KCOS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1247,7 +1247,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/USE_KV2",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/USE_KV2",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1260,7 +1260,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/KV2",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/KV2",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1274,7 +1274,7 @@
                 "height": 128.0,
                 "type": "Toggle Button",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Steer/PID+FF config slot 0/Update",
+                  "topic": "/Log/motors/Front Left Steer/PID+FF config slot 0/Update",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1300,7 +1300,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/KP",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/KP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1314,7 +1314,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/KI",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/KI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1328,7 +1328,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/KD",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/KD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1342,7 +1342,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/USE_KS",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/USE_KS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1355,7 +1355,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/KS",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/KS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1369,7 +1369,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/USE_KV",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/USE_KV",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1382,7 +1382,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/KV",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/KV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1396,7 +1396,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/USE_KA",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/USE_KA",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1409,7 +1409,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/KA",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/KA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1423,7 +1423,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/USE_KG",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/USE_KG",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1436,34 +1436,34 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/KG",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/KG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
                 }
               },
               {
-                "title": "USE_KSIN",
+                "title": "USE_KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/USE_KSIN",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/USE_KCOS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
               },
               {
-                "title": "KSIN",
+                "title": "KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/KSIN",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/KCOS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1477,7 +1477,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/USE_KV2",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/USE_KV2",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1490,7 +1490,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/KV2",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/KV2",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1504,7 +1504,7 @@
                 "height": 128.0,
                 "type": "Toggle Button",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Left Drive/PID+FF config slot 0/Update",
+                  "topic": "/Log/motors/Front Left Drive/PID+FF config slot 0/Update",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1530,7 +1530,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/KP",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/KP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1544,7 +1544,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/KI",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/KI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1558,7 +1558,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/KD",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/KD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1572,7 +1572,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/USE_KS",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/USE_KS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1585,7 +1585,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/KS",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/KS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1599,7 +1599,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/USE_KV",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/USE_KV",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1612,7 +1612,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/KV",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/KV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1626,7 +1626,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/USE_KA",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/USE_KA",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1639,7 +1639,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/KA",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/KA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1653,7 +1653,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/USE_KG",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/USE_KG",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1666,34 +1666,34 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/KG",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/KG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
                 }
               },
               {
-                "title": "USE_KSIN",
+                "title": "USE_KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/USE_KSIN",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/USE_KCOS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
               },
               {
-                "title": "KSIN",
+                "title": "KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/KSIN",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/KCOS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1707,7 +1707,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/USE_KV2",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/USE_KV2",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1720,7 +1720,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/KV2",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/KV2",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1734,7 +1734,7 @@
                 "height": 128.0,
                 "type": "Toggle Button",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Steer/PID+FF config slot 0/Update",
+                  "topic": "/Log/motors/Front Right Steer/PID+FF config slot 0/Update",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1760,7 +1760,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/KP",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/KP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1774,7 +1774,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/KI",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/KI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1788,7 +1788,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/KD",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/KD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1802,7 +1802,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/USE_KS",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/USE_KS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1815,7 +1815,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/KS",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/KS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1829,7 +1829,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/USE_KV",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/USE_KV",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1842,7 +1842,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/KV",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/KV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1856,7 +1856,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/USE_KA",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/USE_KA",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1869,7 +1869,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/KA",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/KA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1883,7 +1883,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/USE_KG",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/USE_KG",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1896,34 +1896,34 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/KG",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/KG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
                 }
               },
               {
-                "title": "USE_KSIN",
+                "title": "USE_KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/USE_KSIN",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/USE_KCOS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
               },
               {
-                "title": "KSIN",
+                "title": "KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/KSIN",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/KCOS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1937,7 +1937,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/USE_KV2",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/USE_KV2",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1950,7 +1950,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/KV2",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/KV2",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -1964,7 +1964,7 @@
                 "height": 128.0,
                 "type": "Toggle Button",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Front Right Drive/PID+FF config slot 0/Update",
+                  "topic": "/Log/motors/Front Right Drive/PID+FF config slot 0/Update",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -1981,7 +1981,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sysID/sysidCommand",
+              "topic": "/Log/sysID/sysidCommand",
               "period": 0.06,
               "show_type": true, "maximize_button_space": false
             }
@@ -2012,7 +2012,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/KP",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/KP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2026,7 +2026,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/KI",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/KI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2040,7 +2040,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/KD",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/KD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2054,7 +2054,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/USE_KS",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/USE_KS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2067,7 +2067,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/KS",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/KS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2081,7 +2081,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/USE_KV",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/USE_KV",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2094,7 +2094,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/KV",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/KV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2108,7 +2108,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/USE_KA",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/USE_KA",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2121,7 +2121,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/KA",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/KA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2135,7 +2135,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/USE_KG",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/USE_KG",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2148,34 +2148,34 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/KG",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/KG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
                 }
               },
               {
-                "title": "USE_KSIN",
+                "title": "USE_KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/USE_KSIN",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/USE_KCOS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
               },
               {
-                "title": "KSIN",
+                "title": "KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/KSIN",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/KCOS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2189,7 +2189,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/USE_KV2",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/USE_KV2",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2202,7 +2202,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/KV2",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/KV2",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2216,7 +2216,7 @@
                 "height": 128.0,
                 "type": "Toggle Button",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Steer/PID+FF config slot 0/Update",
+                  "topic": "/Log/motors/Back Left Steer/PID+FF config slot 0/Update",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2242,7 +2242,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/KP",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/KP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2256,7 +2256,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/KI",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/KI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2270,7 +2270,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/KD",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/KD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2284,7 +2284,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/USE_KS",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/USE_KS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2297,7 +2297,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/KS",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/KS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2311,7 +2311,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/USE_KV",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/USE_KV",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2324,7 +2324,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/KV",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/KV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2338,7 +2338,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/USE_KA",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/USE_KA",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2351,7 +2351,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/KA",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/KA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2365,7 +2365,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/USE_KG",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/USE_KG",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2378,34 +2378,34 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/KG",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/KG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
                 }
               },
               {
-                "title": "USE_KSIN",
+                "title": "USE_KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/USE_KSIN",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/USE_KCOS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
               },
               {
-                "title": "KSIN",
+                "title": "KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/KSIN",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/KCOS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2419,7 +2419,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/USE_KV2",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/USE_KV2",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2432,7 +2432,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/KV2",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/KV2",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2446,7 +2446,7 @@
                 "height": 128.0,
                 "type": "Toggle Button",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Left Drive/PID+FF config slot 0/Update",
+                  "topic": "/Log/motors/Back Left Drive/PID+FF config slot 0/Update",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2472,7 +2472,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/KP",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/KP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2486,7 +2486,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/KI",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/KI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2500,7 +2500,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/KD",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/KD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2514,7 +2514,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/USE_KS",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/USE_KS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2527,7 +2527,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/KS",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/KS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2541,7 +2541,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/USE_KV",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/USE_KV",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2554,7 +2554,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/KV",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/KV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2568,7 +2568,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/USE_KA",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/USE_KA",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2581,7 +2581,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/KA",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/KA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2595,7 +2595,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/USE_KG",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/USE_KG",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2608,34 +2608,34 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/KG",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/KG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
                 }
               },
               {
-                "title": "USE_KSIN",
+                "title": "USE_KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/USE_KSIN",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/USE_KCOS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
               },
               {
-                "title": "KSIN",
+                "title": "KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/KSIN",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/KCOS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2649,7 +2649,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/USE_KV2",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/USE_KV2",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2662,7 +2662,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/KV2",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/KV2",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2676,7 +2676,7 @@
                 "height": 128.0,
                 "type": "Toggle Button",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Steer/PID+FF config slot 0/Update",
+                  "topic": "/Log/motors/Back Right Steer/PID+FF config slot 0/Update",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2702,7 +2702,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/KP",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/KP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2716,7 +2716,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/KI",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/KI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2730,7 +2730,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/KD",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/KD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2744,7 +2744,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/USE_KS",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/USE_KS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2757,7 +2757,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/KS",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/KS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2771,7 +2771,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/USE_KV",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/USE_KV",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2784,7 +2784,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/KV",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/KV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2798,7 +2798,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/USE_KA",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/USE_KA",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2811,7 +2811,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/KA",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/KA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2825,7 +2825,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/USE_KG",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/USE_KG",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2838,34 +2838,34 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/KG",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/KG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
                 }
               },
               {
-                "title": "USE_KSIN",
+                "title": "USE_KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/USE_KSIN",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/USE_KCOS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
               },
               {
-                "title": "KSIN",
+                "title": "KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/KSIN",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/KCOS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2879,7 +2879,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/USE_KV2",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/USE_KV2",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2892,7 +2892,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/KV2",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/KV2",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2906,7 +2906,7 @@
                 "height": 128.0,
                 "type": "Toggle Button",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/Back Right Drive/PID+FF config slot 0/Update",
+                  "topic": "/Log/motors/Back Right Drive/PID+FF config slot 0/Update",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -2923,7 +2923,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sysID/sysidCommand",
+              "topic": "/Log/sysID/sysidCommand",
               "period": 0.06,
               "show_type": true, "maximize_button_space": false
             }
@@ -2954,7 +2954,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/KP",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/KP",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2968,7 +2968,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/KI",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/KI",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2982,7 +2982,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/KD",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/KD",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2996,7 +2996,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/USE_KS",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/USE_KS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -3009,7 +3009,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/KS",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/KS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -3023,7 +3023,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/USE_KV",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/USE_KV",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -3036,7 +3036,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/KV",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/KV",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -3050,7 +3050,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/USE_KA",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/USE_KA",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -3063,7 +3063,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/KA",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/KA",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -3077,7 +3077,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/USE_KG",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/USE_KG",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -3090,34 +3090,34 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/KG",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/KG",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
                 }
               },
               {
-                "title": "USE_KSIN",
+                "title": "USE_KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/USE_KSIN",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/USE_KCOS",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
               },
               {
-                "title": "KSIN",
+                "title": "KCOS",
                 "x": 0.0,
                 "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/KSIN",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/KCOS",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -3131,7 +3131,7 @@
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/USE_KV2",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/USE_KV2",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -3144,7 +3144,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/KV2",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/KV2",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -3158,7 +3158,7 @@
                 "height": 128.0,
                 "type": "Toggle Button",
                 "properties": {
-                  "topic": "/SmartDashboard/motors/motor/PID+FF config slot 0/Update",
+                  "topic": "/Log/motors/motor/PID+FF config slot 0/Update",
                   "period": 0.06,
                   "data_type": "boolean"
                 }
@@ -3175,7 +3175,7 @@
             "width": 256.0,
             "height": 128.0,
             "properties": {
-              "topic": "/SmartDashboard/sysID/sysidCommand",
+              "topic": "/Log/sysID/sysidCommand",
               "period": 0.06,
               "show_type": true, "maximize_button_space": false
             }

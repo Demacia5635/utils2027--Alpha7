@@ -17,6 +17,7 @@ import first.demacia.RobotPose.Vision.VisionConfig;
 import first.demacia.RobotPose.Vision.VisionSource;
 import first.demacia.RobotPose.Vision.VisionTypes.Quest;
 import first.demacia.utils.chassis.Chassis;
+import first.demacia.utils.log.Log;
 
 /**
  * The robot's field pose. This is the only class the rest of the robot code should use
@@ -60,12 +61,12 @@ public final class RobotPose {
     }
 
     private void addLog() {
-        SmartDashboard.putData("chassis/reset gyro",
+        Log.putData("chassis/reset gyro",
                 new InstantCommand(() -> setYaw(Rotation2d.ZERO)).ignoringDisable(true));
-        SmartDashboard.putData("chassis/reset gyro 180",
+        Log.putData("chassis/reset gyro 180",
                 new InstantCommand(() -> setYaw(Rotation2d.PI)).ignoringDisable(true));
-        SmartDashboard.putData("chassis/field", field);
-        SmartDashboard.putData("chassis/reset pose",
+        Log.putData("chassis/field", field);
+        Log.putData("chassis/reset pose",
             new InstantCommand(() -> resetPose(new Pose2d())).ignoringDisable(true));
     }
 

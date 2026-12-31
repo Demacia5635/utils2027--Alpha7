@@ -151,15 +151,16 @@ class LogBackendTest {
   }
 
   @Test
-  void createKeepsDashboardPath() {
+  void createPublishesUnderLogOnly() {
     try (NetworkTableInstance inst = NetworkTableInstance.create();
         DataLogWriter log = new DataLogWriter(new ByteArrayOutputStream());
-        DoubleSubscriber subscriber = inst.getDoubleTopic("/Telemetry/motors/arm/Voltage").subscribe(0)) {
+        DoubleSubscriber subscriber = inst.getDoubleTopic("/Log/motors/arm/Voltage").subscribe(0)) {
       TelemetryRegistry.registerBackend("", LogBackend.create(inst, log, debugPaths, groupPaths, () -> isComp));
 
       Telemetry.log("motors/arm/Voltage", 3.5);
 
       assertEquals(3.5, subscriber.get());
+      assertFalse(inst.getTopic("/Telemetry/motors/arm/Voltage").exists());
       TelemetryRegistry.reset();
     }
   }

@@ -2,7 +2,7 @@ package first.demacia.RobotPose.Vision.VisionTypes;
 
 import java.util.List;
 
-import org.wpilib.math.util.VecBuilder;
+import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.system.Timer;
 import first.demacia.RobotPose.RobotPose;
@@ -11,6 +11,7 @@ import first.demacia.RobotPose.Vision.LimelightHelpers;
 import first.demacia.RobotPose.Vision.LimelightHelpers.PoseEstimate;
 import first.demacia.RobotPose.Vision.TimestampedVisionMeasurement;
 import first.demacia.RobotPose.Vision.visionConfigs.LimelightTagCamera3dConfig;
+import first.demacia.utils.log.LogTable;
 
 /**
  * A Limelight using MegaTag2: the Limelight itself calculates the robot pose from every tag it
@@ -122,8 +123,8 @@ public class LimelightTagCamera3d extends BaseVisionSource {
     }
 
     @Override
-    public void initSendable(SendableBuilder builder) {
-        super.initSendable(builder);
-        builder.addBooleanProperty("is see", () -> shouldUpdate(), null);
+    public void log(LogTable table) {
+        super.log(table);
+        table.put("is see", shouldUpdate());
     }
 }

@@ -2,7 +2,7 @@ package first.demacia.RobotPose.Vision.VisionTypes;
 
 import java.util.List;
 
-import org.wpilib.math.util.VecBuilder;
+import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.system.Timer;
@@ -12,6 +12,7 @@ import first.demacia.RobotPose.Vision.BaseVisionSource;
 import first.demacia.RobotPose.Vision.TimestampedVisionMeasurement;
 import first.demacia.RobotPose.Vision.visionConfigs.QuestConfig;
 import first.demacia.utils.log.Log;
+import first.demacia.utils.log.LogTable;
 import gg.questnav.questnav.PoseFrame;
 import gg.questnav.questnav.QuestNav;
 
@@ -81,7 +82,7 @@ public class Quest extends BaseVisionSource {
     @Override
     protected void addLog() {
         super.addLog();
-        SmartDashboard.putData("vision/" + getName() + "/Reset Quest Pose", new InstantCommand(
+        Log.putData("vision/" + getName() + "/Reset Quest Pose", new InstantCommand(
             ()->setPose(RobotPose.getInstance().getEstimatedPose())).ignoringDisable(true));
     }
 
@@ -183,9 +184,9 @@ public class Quest extends BaseVisionSource {
     }
 
     @Override
-    public void initSendable(SendableBuilder builder) {
-        super.initSendable(builder);
-        builder.addBooleanProperty("should update", () -> shouldUpdate(), null);
-        builder.addIntegerProperty("battery", () -> getBattery(), null);
+    public void log(LogTable table) {
+        super.log(table);
+        table.put("should update", shouldUpdate());
+        table.put("battery", (double) getBattery());
     }
 }

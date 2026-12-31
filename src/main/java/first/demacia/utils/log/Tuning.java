@@ -1,22 +1,26 @@
 package first.demacia.utils.log;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
+import org.wpilib.backend.NetworkTablesTunableBackend;
 import org.wpilib.command2.Command;
 import org.wpilib.datalog.BooleanLogEntry;
 import org.wpilib.datalog.DataLog;
 import org.wpilib.datalog.DoubleArrayLogEntry;
 import org.wpilib.datalog.DoubleLogEntry;
 import org.wpilib.datalog.StringLogEntry;
+import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.tunable.ComplexTunable;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.TunableConfig;
+import org.wpilib.tunable.TunableOption;
+import org.wpilib.tunable.TunableRegistry;
 import org.wpilib.tunable.TunableTable;
 import org.wpilib.util.function.BooleanConsumer;
 
@@ -29,13 +33,19 @@ final class Tuning {
   private final TunableTable root;
   private final DataLog file;
   private final Consumer<String> warn;
-  private final Set<String> paths = new HashSet<>();
+  private final GroupPaths paths;
   private final Map<String, DoubleLogEntry> numberEntries = new HashMap<>();
   private final Map<String, BooleanLogEntry> flagEntries = new HashMap<>();
   private final Map<String, DoubleArrayLogEntry> arrayEntries = new HashMap<>();
   private final Map<String, StringLogEntry> stringEntries = new HashMap<>();
 
-  Tuning(TunableTable root, DataLog file, Consumer<String> warn) {
+  static Tuning create(NetworkTableInstance inst, DataLog file, Consumer<String> warn, GroupPaths paths) {
+    TunableRegistry.registerBackend("", new NetworkTablesTunableBackend(inst, Log.DASHBOARD_ROOT));
+    return new Tuning(TunableRegistry.getTable("/"), file, warn, paths);
+  }
+
+  Tuning(TunableTable root, DataLog file, Consumer<String> warn, GroupPaths paths) {
+    this.paths = paths;
     this.root = root;
     this.file = file;
     this.warn = warn;
@@ -97,7 +107,13 @@ final class Tuning {
             .append(name),
         e -> warnRejected(key, e));
     if (claim(key)) {
-      root.publish(key, chooser.selectable());
+      // Publishing a Selectable as a complex tunable also creates a legacy copy under
+      // /SmartDashboard. Publish its native type and children directly at the one Log path.
+      TunableTable table = root.getTable(key);
+      var selectable = chooser.selectable();
+      table.publish(".type", Tunable.createConfig(selectable.getTunableType(),
+          TunableConfig.of(TunableOption.IMMUTABLE)));
+      selectable.publishTunable(table);
     }
     return chooser;
   }
@@ -118,7 +134,7 @@ final class Tuning {
 
   /** Reserves a path; returns false and warns when it is already published. */
   boolean claim(String normalizedPath) {
-    if (paths.add(normalizedPath)) {
+    if (paths.claimTunable(normalizedPath)) {
       return true;
     }
     warn.accept("Tunable already published, keeping the first: " + normalizedPath);

@@ -32,8 +32,8 @@ import first.demacia.utils.sysid.SysidCommand;
  * The robot's logging entry point: values written every loop, values edited from the dashboard,
  * dashboard buttons, console messages and alerts.
  * <p>
- * Everything is written to the log file. Values go to NetworkTables under {@code /Telemetry},
- * editable values under {@code /Tunables}. Values registered as {@link Dashboard#DEBUG} stop
+ * Telemetry and editable values share the NetworkTables root {@code /Log}.
+ * Values registered as {@link Dashboard#DEBUG} stop
  * updating the dashboard while the robot is in competition.
  * </p>
  * <p>
@@ -44,6 +44,8 @@ import first.demacia.utils.sysid.SysidCommand;
  * </p>
  */
 public class Log extends SubsystemBase {
+  /** NetworkTables root shared by robot publishers and the Elastic layout. */
+  public static final String DASHBOARD_ROOT = "/Log";
 
   /**
    * Where a logged value is shown.
@@ -125,7 +127,7 @@ public class Log extends SubsystemBase {
     Consumer<String> warn = message -> log(message, Severity.WARNING);
     root = new LogTable(Telemetry.getTable());
     values = new LoggedValues(root, debugPaths, groupPaths, warn, RobotCommon::getIsComp);
-    tuning = new Tuning(TunableRegistry.getTable("/"), log, warn);
+    tuning = Tuning.create(NetworkTableInstance.getDefault(), log, warn, groupPaths);
     alerts = new Alerts(ElasticNotifier.networkTables(NetworkTableInstance.getDefault()),
         Timer::getTimestamp, Log::isElasticConnected, DataLogManager::log);
 

@@ -25,8 +25,9 @@ public interface ElasticNotifier {
    * @return the notifier
    */
   static ElasticNotifier networkTables(NetworkTableInstance inst) {
+    // An entry only starts publishing the protocol topic when the first alert is sent.
     StringPublisher publisher = inst.getStringTopic("/Elastic/RobotNotifications")
-        .publish(PubSubOption.SEND_ALL, PubSubOption.KEEP_DUPLICATES);
+        .getEntry("", PubSubOption.SEND_ALL, PubSubOption.KEEP_DUPLICATES);
     return (severity, title, description, displaySeconds) ->
         publisher.set(toJson(severity, title, description, displaySeconds));
   }
