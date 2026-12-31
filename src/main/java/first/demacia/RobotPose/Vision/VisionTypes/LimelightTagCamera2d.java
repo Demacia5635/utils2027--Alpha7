@@ -3,8 +3,8 @@ package first.demacia.RobotPose.Vision.VisionTypes;
 import java.util.List;
 import java.util.Optional;
 
-import org.wpilib.apriltag.AprilTagFieldLayout;
-import org.wpilib.apriltag.AprilTagFields;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.Fields;
 import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
@@ -49,7 +49,7 @@ public class LimelightTagCamera2d extends BaseVisionSource {
     /** Heartbeat of the last frame processed; it increments once per camera frame. */
     private double lastHeartbeat = Double.NaN;
 
-    private final AprilTagFieldLayout aprilTagFieldLayout;
+    private final Field aprilTagFieldLayout;
 
     private double lastFrameCounterValue = 0;
     private double lastFrameCounterChangeTime = -1;
@@ -66,7 +66,7 @@ public class LimelightTagCamera2d extends BaseVisionSource {
         super(config);
         limelightName = "limelight-" + config.name;
         Table = NetworkTableInstance.getDefault().getTable(limelightName);
-        aprilTagFieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
+        aprilTagFieldLayout = Field.loadField(Fields.DEFAULT_FIELD);
     }
 
     /**

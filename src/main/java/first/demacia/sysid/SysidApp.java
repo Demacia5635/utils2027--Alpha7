@@ -100,7 +100,7 @@ class SysidMain {
             try {
                 msg("Opening file explorer...");
                 
-                groupedEntries = LogReader.getGroups(false, info -> info.metadata().contains("motor"));
+                groupedEntries = LogReader.getGroups(false, Sysid::isMotorEntry);
                 
                 SwingUtilities.invokeLater(() -> {
                     fileChooser.field.setText("WPILOG File Loaded");

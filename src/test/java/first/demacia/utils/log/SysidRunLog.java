@@ -22,7 +22,7 @@ public final class SysidRunLog {
   public static final double KA = 0.5;
 
   private static final double DT = 0.02;
-  private static final int LOOPS = 500;
+  public static final int LOOPS = 500;
 
   private SysidRunLog() {}
 

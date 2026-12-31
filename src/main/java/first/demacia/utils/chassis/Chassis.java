@@ -6,9 +6,9 @@ package first.demacia.utils.chassis;
 
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.util.kinematics.ChassisSpeeds;
+import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.util.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.system.Timer;
 import org.wpilib.command2.InstantCommand;
@@ -39,7 +39,7 @@ public class Chassis extends SubsystemBase {
     
     private DemaciaKinematics demaciaKinematics;
 
-    private ChassisSpeeds lastSpeedsFieldRel = new ChassisSpeeds();
+    private ChassisVelocities lastSpeedsFieldRel = new ChassisVelocities();
     private double lastAccelTime = Timer.getTimestamp();
 
     private double lastOmega = 0;
@@ -166,15 +166,15 @@ public class Chassis extends SubsystemBase {
         }
     }
 
-    public void setSpeedsRobotRel(ChassisSpeeds robotRelSpeeds) {
-        boolean isStopped = Math.abs(robotRelSpeeds.vxMetersPerSecond) < 0.01 &&
-            Math.abs(robotRelSpeeds.vyMetersPerSecond) < 0.01 &&
-            Math.abs(robotRelSpeeds.omegaRadiansPerSecond) < 0.01;
+    public void setSpeedsRobotRel(ChassisVelocities robotRelSpeeds) {
+        boolean isStopped = Math.abs(robotRelSpeeds.vx) < 0.01 &&
+            Math.abs(robotRelSpeeds.vy) < 0.01 &&
+            Math.abs(robotRelSpeeds.omega) < 0.01;
 
-        SwerveModuleState[] states = new SwerveModuleState[4];
+        SwerveModuleVelocity[] states = new SwerveModuleVelocity[4];
         if (isStopped) {
             for (int i = 0; i < states.length; i++) {
-                states[i] = new SwerveModuleState(0, lastAngles[i]);
+                states[i] = new SwerveModuleVelocity(0, lastAngles[i]);
             }
         } else {
             states = demaciaKinematics.toSwerveModuleStates(robotRelSpeeds);
@@ -186,12 +186,12 @@ public class Chassis extends SubsystemBase {
         setModuleStates(states);
 
         if (RobotBase.isSimulation()) {
-            gyro.getSimState().addYaw(Math.toDegrees(robotRelSpeeds.omegaRadiansPerSecond * 0.02));
+            gyro.getSimState().addYaw(Math.toDegrees(robotRelSpeeds.omega * 0.02));
         }
     }
 
-    public void setSpeedsFieldRel(ChassisSpeeds fieldRelSpeeds) {
-        setSpeedsRobotRel(ChassisSpeeds.fromFieldRelativeSpeeds(fieldRelSpeeds, getGyroAngle()));
+    public void setSpeedsFieldRel(ChassisVelocities fieldRelSpeeds) {
+        setSpeedsRobotRel(fieldRelSpeeds.toRobotRelative(getGyroAngle()));
     }
 
     public void setSteerPositions(double[] positions) {
@@ -200,7 +200,7 @@ public class Chassis extends SubsystemBase {
         }
     }
 
-    public void setModuleStates(SwerveModuleState[] states) {
+    public void setModuleStates(SwerveModuleVelocity[] states) {
         for (int i = 0; i < states.length; i++) {
             modules[i].setState(states[i]);
         }
@@ -216,12 +216,12 @@ public class Chassis extends SubsystemBase {
 
     public Translation2d getVelocityAsVector() {
         return new Translation2d(
-                getChassisSpeedsFieldRel().vxMetersPerSecond,
-                getChassisSpeedsFieldRel().vyMetersPerSecond);
+                getChassisSpeedsFieldRel().vx,
+                getChassisSpeedsFieldRel().vy);
     }
 
-    public ChassisSpeeds getSpeedsRobotRel() {
-        return ChassisSpeeds.fromFieldRelativeSpeeds(getChassisSpeedsFieldRel(), getGyroAngle());
+    public ChassisVelocities getSpeedsRobotRel() {
+        return getChassisSpeedsFieldRel().toRobotRelative(getGyroAngle());
     }
 
     /**
@@ -232,11 +232,11 @@ public class Chassis extends SubsystemBase {
         double now = Timer.getTimestamp();
         double dt = now - lastAccelTime;
 
-        ChassisSpeeds currentSpeedsFieldRel = getChassisSpeedsFieldRel();
+        ChassisVelocities currentSpeedsFieldRel = getChassisSpeedsFieldRel();
 
-        double ax = (currentSpeedsFieldRel.vxMetersPerSecond - lastSpeedsFieldRel.vxMetersPerSecond) / dt;
-        double ay = (currentSpeedsFieldRel.vyMetersPerSecond - lastSpeedsFieldRel.vyMetersPerSecond) / dt;
-        double aOmga = (currentSpeedsFieldRel.omegaRadiansPerSecond - lastSpeedsFieldRel.omegaRadiansPerSecond) / dt;
+        double ax = (currentSpeedsFieldRel.vx - lastSpeedsFieldRel.vx) / dt;
+        double ay = (currentSpeedsFieldRel.vy - lastSpeedsFieldRel.vy) / dt;
+        double aOmga = (currentSpeedsFieldRel.omega - lastSpeedsFieldRel.omega) / dt;
 
         lastSpeedsFieldRel = currentSpeedsFieldRel;
         lastAccelTime = now;
@@ -260,21 +260,19 @@ public class Chassis extends SubsystemBase {
         return alpha;
     }
 
-    public ChassisSpeeds getChassisSpeedsRobotRel() {
+    public ChassisVelocities getChassisSpeedsRobotRel() {
         return demaciaKinematics.toChassisSpeeds(
                 getModuleStates(),
                 getGyroAngularVelocity());
     }
 
-    public ChassisSpeeds getChassisSpeedsFieldRel() {
-        return ChassisSpeeds.fromRobotRelativeSpeeds(
-                demaciaKinematics.toChassisSpeeds(getModuleStates(), getGyroAngularVelocity()),
-                getGyroAngle());
+    public ChassisVelocities getChassisSpeedsFieldRel() {
+        return getChassisSpeedsRobotRel().toFieldRelative(getGyroAngle());
     }
 
     public Translation2d getChassisSpeedsVector() {
-        ChassisSpeeds s = getChassisSpeedsFieldRel();
-        return new Translation2d(s.vxMetersPerSecond, s.vyMetersPerSecond);
+        ChassisVelocities s = getChassisSpeedsFieldRel();
+        return new Translation2d(s.vx, s.vy);
     }
 
     public SwerveModulePosition[] getModulePositions() {
@@ -293,8 +291,8 @@ public class Chassis extends SubsystemBase {
         return res;
     }
 
-    public SwerveModuleState[] getModuleStates() {
-        SwerveModuleState[] res = new SwerveModuleState[modules.length];
+    public SwerveModuleVelocity[] getModuleStates() {
+        SwerveModuleVelocity[] res = new SwerveModuleVelocity[modules.length];
         for (int i = 0; i < modules.length; i++) {
             res[i] = modules[i].getState();
         }

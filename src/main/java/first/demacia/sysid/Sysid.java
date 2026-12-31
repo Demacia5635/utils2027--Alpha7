@@ -8,6 +8,7 @@ import java.util.NoSuchElementException;
 import org.ejml.simple.SimpleMatrix;
 import first.demacia.utils.log.LogReader.Entry;
 import first.demacia.utils.log.LogReader.EntryPoint;
+import first.demacia.utils.log.LogReader.EntryInfo;
 import first.demacia.utils.motors.CloseLoopParam;
 import first.demacia.utils.motors.MotorInterface;
 
@@ -144,6 +145,11 @@ public class Sysid {
         public static double v2Function(double vel) {
             return vel * Math.abs(vel);
         }
+    }
+
+    /** Current logs identify motors by path. Older logs use the motor metadata tag. */
+    public static boolean isMotorEntry(EntryInfo info) {
+        return info.name().startsWith("Telemetry/motors/") || info.metadata().contains("motor");
     }
 
     public static void registerMotor(MotorInterface motor) {

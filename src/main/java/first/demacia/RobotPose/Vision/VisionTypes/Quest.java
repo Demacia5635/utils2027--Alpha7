@@ -115,7 +115,7 @@ public class Quest extends BaseVisionSource {
         if (questNav == null) {
             return 0;
         }
-        return questNav.getBatteryPercent().getAsInt();
+        return questNav.getBatteryPercent().orElse(0);
     }
 
     /**

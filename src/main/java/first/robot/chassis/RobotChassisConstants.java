@@ -1,5 +1,6 @@
 package first.robot.chassis;
 
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Translation2d;
 
 import first.demacia.utils.chassis.ChassisConfig;
@@ -13,8 +14,9 @@ public class RobotChassisConstants {
   public static final String NAME = "robot Chassis";
 
   public static final int PIGEON_ID = 14; 
-  public static final Canbus CAN_BUS = Canbus.CANIvore; 
-  public static final Canbus PIGEON_CAN_BUS = Canbus.Rio; 
+  // Verify these ports against the robot wiring before deployment.
+  public static final CANPort CAN_BUS = CANPort.CAN_D0;
+  public static final CANPort PIGEON_CAN_BUS = CANPort.CAN_S0;
   public static final double STEER_GEAR_RATIO = 287d / 11d; 
   public static final double DRIVE_GEAR_RATIO = 6.03; 
   public static final double WHEEL_DIAMETER = 0.1016; 
@@ -55,7 +57,7 @@ public class RobotChassisConstants {
         0 //BACK RIGHT  // TODO
       });
 
-  public static final PigeonConfig PIGEON_CONFIG = new PigeonConfig(PIGEON_ID, PIGEON_CAN_BUS, NAME + " pigeon");
+  public static final PigeonConfig PIGEON_CONFIG = new PigeonConfig(NAME + " pigeon", PIGEON_ID, PIGEON_CAN_BUS);
 
   public static final ChassisConfig CHASSIS_CONFIG = new ChassisConfig(
       NAME,
@@ -87,7 +89,7 @@ public class RobotChassisConstants {
               .withBrake(true)
               .withInvert(true)
               .withMeterMotor(DRIVE_GEAR_RATIO, WHEEL_DIAMETER),
-          new CancoderConfig(i * 3 + 3, CAN_BUS, name + " Cancoder"))
+          new CancoderConfig(name + " Cancoder", i * 3 + 3, CAN_BUS))
           .withPosion(MODULE_LOCATIONS[i])
           .withSteerOffset(offsets[i]);
     }

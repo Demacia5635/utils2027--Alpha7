@@ -5,14 +5,14 @@ import java.util.List;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
-import org.wpilib.math.util.Matrix;
+import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.geometry.Twist2d;
-import org.wpilib.math.util.kinematics.SwerveModulePosition;
-import org.wpilib.math.util.numbers.N1;
-import org.wpilib.math.util.numbers.N3;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 import org.wpilib.system.Timer;
 
 /**
@@ -216,7 +216,7 @@ public class DemaciaPoseEstimator {
             if (!Double.isNaN(prevKey)) {
                 Twist2d twist = entry.getValue().twist;
                 double frac = (timestampSeconds - prevKey) / (key - prevKey);
-                pose = pose.exp(new Twist2d(twist.dx * frac, twist.dy * frac, twist.dtheta * frac));
+                pose = pose.plus(new Twist2d(twist.dx * frac, twist.dy * frac, twist.dtheta * frac).exp());
             }
             break;
         }
@@ -280,7 +280,7 @@ public class DemaciaPoseEstimator {
          * </ol>
          */
         private Pose2d apply(Pose2d lastPose, double[] stateVarianceByAxis) {
-            Pose2d pose = lastPose.exp(twist);
+            Pose2d pose = lastPose.plus(twist.exp());
             if (visionUpdates.isEmpty()) {
                 return pose;
             }

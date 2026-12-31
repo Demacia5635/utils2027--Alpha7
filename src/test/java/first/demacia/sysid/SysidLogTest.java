@@ -13,30 +13,30 @@ import org.junit.jupiter.api.io.TempDir;
 
 import first.demacia.utils.log.LogReader;
 import first.demacia.utils.log.SysidRunLog;
+import first.demacia.utils.motors.CloseLoopParam;
 
 /** The laptop SysId (SysidApp) on a log read the way SysidApp reads it. */
 class SysidLogTest {
   @TempDir Path dir;
 
-  private Sysid.BucketResult analyze(boolean grouped) throws Exception {
+  private CloseLoopParam analyze(boolean grouped) throws Exception {
     File file = dir.resolve("sysid.wpilog").toFile();
     SysidRunLog.write(file, grouped);
 
-    // The same filter SysidApp uses
-    Map<String, List<LogReader.Entry>> groups =
-        LogReader.getGroups(file, info -> info.name().startsWith("Telemetry/motors/"));
-    Sysid.BucketResult result = Sysid.getResult(groups).get("Telemetry/motors/arm");
-
-    assertNotNull(result, "no result for the motor; groups: " + groups.keySet());
-    System.out.printf("%s: kS=%.4f kV=%.4f kA=%.4f points=%d%n",
-        grouped ? "grouped" : "per value", result.ks, result.kv, result.ka, result.points);
+    Map<String, List<LogReader.Entry>> groups = LogReader.getGroups(file, Sysid::isMotorEntry);
+    String motor = "Telemetry/motors/arm";
+    assertNotNull(groups.get(motor), "missing motor in " + groups.keySet());
+    Sysid analyzer = new Sysid(motor, groups.get(motor), new boolean[] {true, true, true, false, false, false});
+    CloseLoopParam result = analyzer.getParams();
+    assertNotNull(result, "no result for the motor");
+    assertEquals(SysidRunLog.LOOPS, analyzer.getRawPoints(), "samples read");
     return result;
   }
 
-  private static void assertFindsTheMotor(Sysid.BucketResult result) {
-    assertEquals(SysidRunLog.KS, result.ks, 0.05 * SysidRunLog.KS + 0.02, "kS");
-    assertEquals(SysidRunLog.KV, result.kv, 0.05 * SysidRunLog.KV, "kV");
-    assertEquals(SysidRunLog.KA, result.ka, 0.10 * SysidRunLog.KA, "kA");
+  private static void assertFindsTheMotor(CloseLoopParam result) {
+    assertEquals(SysidRunLog.KS, result.kS(), 0.05 * SysidRunLog.KS + 0.02, "kS");
+    assertEquals(SysidRunLog.KV, result.kV(), 0.05 * SysidRunLog.KV, "kV");
+    assertEquals(SysidRunLog.KA, result.kA(), 0.10 * SysidRunLog.KA, "kA");
   }
 
   @Test

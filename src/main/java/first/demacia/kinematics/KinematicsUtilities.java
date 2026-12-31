@@ -5,7 +5,7 @@
 package first.demacia.kinematics;
 
 import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.util.kinematics.ChassisSpeeds;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /** Add your docs here. */
 public class KinematicsUtilities {
@@ -29,7 +29,7 @@ public class KinematicsUtilities {
     public static boolean isInRange(double value, double limit){
         return Math.abs(value) <= limit;
     }
-    public static boolean isInRange(ChassisSpeeds speeds, double limit){
-        return Math.abs(speeds.vxMetersPerSecond) <= limit && Math.abs(speeds.vyMetersPerSecond) <= limit && Math.abs(speeds.omegaRadiansPerSecond) <= limit;
+    public static boolean isInRange(ChassisVelocities speeds, double limit){
+        return Math.abs(speeds.vx) <= limit && Math.abs(speeds.vy) <= limit && Math.abs(speeds.omega) <= limit;
     }
 }

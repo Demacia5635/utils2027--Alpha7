@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
@@ -130,12 +131,12 @@ public final class RobotPose {
 
     public Pose2d getFuturePose(double sec) {
         Pose2d pose = getEstimatedPose();
-        ChassisSpeeds speed = Chassis.getInstance().getChassisSpeedsFieldRel();
+        ChassisVelocities speed = Chassis.getInstance().getChassisSpeedsFieldRel();
         
         return new Pose2d(
-            pose.getX() + speed.vxMetersPerSecond * sec,
-            pose.getY() + speed.vyMetersPerSecond * sec,
-            pose.getRotation().plus(Rotation2d.fromRadians(speed.omegaRadiansPerSecond * sec)));
+            pose.getX() + speed.vx * sec,
+            pose.getY() + speed.vy * sec,
+            pose.getRotation().plus(Rotation2d.fromRadians(speed.omega * sec)));
     }
 
     /**

@@ -45,9 +45,15 @@ class LogReaderTest {
 
   @AfterEach
   void tearDown() {
+    finishWriting();
+    inst.close();
+  }
+
+  private void finishWriting() {
+    if (writer == null) return;
     TelemetryRegistry.reset();
     writer.close();
-    inst.close();
+    writer = null;
   }
 
   private static Loggable motor() {
@@ -88,9 +94,7 @@ class LogReaderTest {
     for (int i = 0; i < 5; i++) {
       values.update();
     }
-    writer.flush();
-    TelemetryRegistry.reset();
-    writer.close();
+    finishWriting();
   }
 
   private Map<String, List<LogReader.Entry>> readAfterFiveUpdates(String path, Loggable loggable) {
@@ -169,9 +173,7 @@ class LogReaderTest {
     for (int i = 0; i < 5; i++) {
       values.update();
     }
-    writer.flush();
-    TelemetryRegistry.reset();
-    writer.close();
+    finishWriting();
 
     Map<String, List<LogReader.Entry>> groups =
         LogReader.getGroups(file, info -> info.name().startsWith("Telemetry/"));
@@ -186,9 +188,7 @@ class LogReaderTest {
     values.add("chassis", table -> table.put("Pose", new double[] {1.0, 2.5, -3.0}),
         Log.Dashboard.ALWAYS);
     values.update();
-    writer.flush();
-    TelemetryRegistry.reset();
-    writer.close();
+    finishWriting();
 
     List<LogReader.Entry> chassis =
         LogReader.getGroups(file, info -> true).get("Telemetry/chassis");
@@ -197,5 +197,28 @@ class LogReaderTest {
     Object value = chassis.get(0).data.get(0).value;
     assertTrue(value instanceof double[]);
     assertArrayEquals(new double[] {1.0, 2.5, -3.0}, (double[]) value);
+  }
+
+  @Test
+  void legacyGroupFilterRetainsTheOriginalArrayIndicesAndTimestamp() {
+    int id = writer.start("Double/arm:pos,vel|lift:pos,vel", "double[]", "motor|motor");
+    writer.appendDoubleArray(id, new double[] {1.0, 2.0, 3.0, 4.0}, 123_456_000L);
+    finishWriting();
+
+    var groups = LogReader.getGroups(file, info -> info.name().equals("lift/vel"));
+
+    assertEquals(1, groups.size());
+    var velocity = named(groups.get("motor/lift"), "vel");
+    assertEquals(4.0, velocity.data.getFirst().value);
+    assertEquals(123_456L, velocity.data.getFirst().time);
+  }
+
+  @Test
+  void readingAnotherLogDoesNotClearPreviousResults() {
+    var all = readAfterFiveUpdates("motors/arm", groupedMotor());
+    var voltageOnly = LogReader.getGroups(file, info -> info.name().endsWith("/Voltage"));
+
+    assertEquals(1, voltageOnly.get("Telemetry/motors/arm").size());
+    assertEquals(5, all.get("Telemetry/motors/arm").size());
   }
 }

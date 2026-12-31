@@ -1,9 +1,9 @@
 package first.demacia.RobotPose.Vision.visionConfigs;
 
-import org.wpilib.math.util.Matrix;
+import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.geometry.Transform3d;
-import org.wpilib.math.util.numbers.N1;
-import org.wpilib.math.util.numbers.N3;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 import first.demacia.RobotPose.Vision.VisionSource;
 import first.demacia.RobotPose.Vision.VisionTypes.LimelightTagCamera2d;
 import first.demacia.RobotPose.Vision.VisionTypes.LimelightTagCamera3d;

@@ -2,8 +2,8 @@ package first.demacia.utils.chassis;
 
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.util.kinematics.SwerveModulePosition;
-import org.wpilib.math.util.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.system.Timer;
 import first.demacia.utils.log.Log;
 import first.demacia.utils.motors.MotorInterface;
@@ -150,10 +150,10 @@ public class SwerveModule {
      * 
      * @param state Target state with speed (m/s) and angle (Rotation2d)
      */
-    public void setState(SwerveModuleState state) {
+    public void setState(SwerveModuleVelocity state) {
         double wantedAngle = state.angle.getRadians();
         double diff = wantedAngle - steerMotor.getCurrentPosition();
-        double vel = state.speedMetersPerSecond;
+        double vel = state.velocity;
         diff = MathUtil.angleModulus(diff);
         if (diff > 0.5 * Math.PI) {
             vel = -vel;
@@ -218,8 +218,8 @@ public class SwerveModule {
      * 
      * @return Current velocity (m/s) and angle (Rotation2d)
      */
-    public SwerveModuleState getState() {
-        return new SwerveModuleState(getDriveVel(), getSteerRotation());
+    public SwerveModuleVelocity getState() {
+        return new SwerveModuleVelocity(getDriveVel(), getSteerRotation());
     }
 
     public void checkMotorAndCancoderOposite() {

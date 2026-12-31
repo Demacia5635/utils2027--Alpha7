@@ -80,11 +80,11 @@ public class DemaciaOdometry {
      * <li>dtheta from the gyro (with the reset offset), wrapped to [-pi, pi].</li>
      * <li>The robot-center displacement: weighted average of the modules, with the part
      * caused by rotation removed (see {@link #calculateRobotDisplacement}).</li>
-     * <li>{@code pose = pose.exp(twist)}.</li>
+     * <li>{@code pose = pose.plus(twist.exp())}.</li>
      * </ol>
      *
      * The returned twist is exactly the one applied to {@code pose}, so the pose estimator can
-     * replay it with {@code Pose2d.exp()} from any starting pose and get the same motion.
+     * replay it with {@code Twist2d.exp()} from any starting pose and get the same motion.
      *
      * @param gyroAngle       The current raw gyro heading.
      * @param modulePositions The current swerve module positions.
@@ -103,7 +103,7 @@ public class DemaciaOdometry {
         Twist2d twist = new Twist2d(robotDisplacementRobotRelative.getX(),
                 robotDisplacementRobotRelative.getY(), dtheta);
 
-        pose = pose.exp(twist);
+        pose = pose.plus(twist.exp());
 
         for (int i = 0; i < lastModulePositions.length; i++) {
             lastModulePositions[i] = modulePositions[i].copy();
@@ -123,7 +123,7 @@ public class DemaciaOdometry {
      */
     private Translation2d calculateModuleDisplacement(SwerveModulePosition lastPosition,
             SwerveModulePosition currentPosition) {
-        double arcLength = currentPosition.distanceMeters - lastPosition.distanceMeters;
+        double arcLength = currentPosition.distance - lastPosition.distance;
         double deltaAngle = MathUtil.angleModulus(currentPosition.angle.getRadians() - lastPosition.angle.getRadians());
 
         if (Math.abs(Math.toDegrees(deltaAngle)) < 1E-6){
@@ -177,7 +177,7 @@ public class DemaciaOdometry {
      * @param newWeight The new weight for that module, clamped to [0, 1].
      */
     public void changeModuleWeight(int index, double newWeight) {
-        double clampedNewWeight = MathUtil.clamp(newWeight, 0, 1);
+        double clampedNewWeight = Math.clamp(newWeight, 0, 1);
 
         double remainingWeightSum = 0;
         for (int i = 0; i < modulesWeights.length; i++) {
