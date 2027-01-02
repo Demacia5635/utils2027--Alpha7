@@ -33,7 +33,7 @@ Sources: `Demacia5635/DemaciaCode` (2026 library, `frc.demacia` → `first.demac
      | `withPID(kP, kI, kD, kS, kV, kA, kG)` | 9 values: add `kSin, kV2` (0 if unused) |
      | `!limitSwitch.get()` | `limitSwitch.get()` (true when pressed) |
      | `new DigitalInput(7)` in a subsystem | `LimitSwitch` from a `LimitSwitchConfig` in the constants |
-     | `motor.configSoftwareLimit(min, max)` | not in the 2027 wrappers: `MathUtil.clamp` the target |
+     | `motor.configSoftwareLimit(min, max)` | not in the 2027 wrappers: `Math.clamp` the target |
 4. Don't carry over 2026 game code (reef, hub, speaker...) into `first.demacia`.
 5. Compile with `./gradlew compileJava` and fix only what the port broke.
 6. Reply with: what was ported, every API that had no direct 2027 equivalent and what you chose instead, and anything left as `// TODO: verify on alpha-7`.
